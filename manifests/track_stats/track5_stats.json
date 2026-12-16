@@ -1,0 +1,219 @@
+{
+  "track": "track5_knowledge",
+  "generator_version": "track5-knowledge/2.2.0",
+  "generated_at": "2026-12-16T05:55:40Z",
+  "scale": "full",
+  "seed": 20261215,
+  "include_tier2": true,
+  "elapsed_seconds": 2747.16,
+  "output_file": "/data/home/sczc457/run/yhj/ai4s_corpus_v2/synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
+  "output_sha256": "73a004f6a8cc312d586ee0b62092c62683f3592dca62a599b428a32bd3f3cafc",
+  "output_bytes": 6701506,
+  "sandbox_capabilities": {
+    "qiskit": "2.6.3",
+    "pennylane": "0.45.1",
+    "networkx": "3.7",
+    "scipy": "1.18.1",
+    "numpy": "2.5.5"
+  },
+  "live_execution_enabled": true,
+  "eval_index_summary": {
+    "eval_sources": [
+      "general_antiforgetting_eval_suite",
+      "qcircuitbench",
+      "qiskit_humaneval",
+      "quanbench_plus",
+      "quantum_api_drift"
+    ],
+    "eval_record_count": 44046,
+    "indexed_exact_hashes": 58749,
+    "indexed_short_token_spans": 4033,
+    "indexed_ngram_keys": 1385747,
+    "indexed_code_hashes": 56127,
+    "indexed_code_ngram_keys": 1343881,
+    "indexed_qasm_fingerprints": 15937
+  },
+  "dual_guard_summary": {
+    "qco_canonical_hashes": 7016,
+    "qco_relabel_hashes": 6550,
+    "blocked_feynman_stems": 52,
+    "eval_isolated_records": 44046,
+    "eval_qasm_canon_hashes": 16142,
+    "layer5_struct_hashes": 5432
+  },
+  "seed_discovery_counts": {
+    "excluded_holdout_qwalk_token": 6,
+    "excluded_layer5_structural_circuit_fingerprint": 8,
+    "excluded_qco_eval_canonical_hash": 11,
+    "excluded_qco_eval_relabel_hash": 10,
+    "excluded_random_qv_seed": 17,
+    "seen_alg_circuits": 1017,
+    "seen_arxiv_research": 342,
+    "seen_arxiv_tier1": 437,
+    "seen_baqis_zap_circuits": 150,
+    "seen_domestic_sdks": 1088,
+    "seen_hamlib": 5363,
+    "seen_mnisq_circuits": 2100,
+    "seen_na_circuits": 414,
+    "seen_na_core": 2018,
+    "seen_na_pulse": 530,
+    "seen_pennylane_datasets": 155,
+    "seen_qaoakit": 868,
+    "seen_qcse_qa": 7924,
+    "seen_queko_circuits": 647,
+    "seen_sdk_docs": 901,
+    "total_scanned": 31730
+  },
+  "seed_pool_sizes": {
+    "alg_circuits": 1017,
+    "arxiv_research": 342,
+    "arxiv_tier1": 437,
+    "baqis_zap_circuits": 150,
+    "domestic_sdks": 1088,
+    "hamlib": 3000,
+    "mnisq_circuits": 2100,
+    "na_circuits": 414,
+    "na_core": 2018,
+    "na_pulse": 530,
+    "pennylane_datasets": 155,
+    "qaoakit": 868,
+    "qcse_qa": 3000,
+    "queko_circuits": 647,
+    "sdk_docs": 901
+  },
+  "python_fence_ast_audit": {
+    "total_blocks_checked": 48122,
+    "rejected_python_ast_records": 0,
+    "ast_failures_emitted": 0
+  },
+  "totals": {
+    "attempted": 17158,
+    "kept": 14191,
+    "rejected_sandbox": 0,
+    "rejected_python_ast": 0,
+    "rejected_decontam": 2725,
+    "rejected_exact_dedup": 242,
+    "rejected_schema_or_license": 0,
+    "total_est_tokens": 8816185,
+    "cjk_records": 1978,
+    "cjk_record_share": 0.1394
+  },
+  "by_subtrack": {
+    "5A": {
+      "attempted": 4000,
+      "kept": 2137,
+      "rejected_sandbox": 0,
+      "rejected_python_ast": 0,
+      "rejected_decontam": 1799,
+      "rejected_exact_dedup": 64,
+      "rejected_schema": 0
+    },
+    "5B": {
+      "attempted": 3000,
+      "kept": 2349,
+      "rejected_sandbox": 0,
+      "rejected_python_ast": 0,
+      "rejected_decontam": 512,
+      "rejected_exact_dedup": 139,
+      "rejected_schema": 0
+    },
+    "5C": {
+      "attempted": 2504,
+      "kept": 2499,
+      "rejected_sandbox": 0,
+      "rejected_python_ast": 0,
+      "rejected_decontam": 0,
+      "rejected_exact_dedup": 5,
+      "rejected_schema": 0
+    },
+    "5D": {
+      "attempted": 1979,
+      "kept": 1977,
+      "rejected_sandbox": 0,
+      "rejected_python_ast": 0,
+      "rejected_decontam": 2,
+      "rejected_exact_dedup": 0,
+      "rejected_schema": 0
+    },
+    "5E": {
+      "attempted": 1800,
+      "kept": 1605,
+      "rejected_sandbox": 0,
+      "rejected_python_ast": 0,
+      "rejected_decontam": 193,
+      "rejected_exact_dedup": 2,
+      "rejected_schema": 0
+    },
+    "5F": {
+      "attempted": 1800,
+      "kept": 1549,
+      "rejected_sandbox": 0,
+      "rejected_python_ast": 0,
+      "rejected_decontam": 219,
+      "rejected_exact_dedup": 32,
+      "rejected_schema": 0
+    },
+    "5G": {
+      "attempted": 2075,
+      "kept": 2075,
+      "rejected_sandbox": 0,
+      "rejected_python_ast": 0,
+      "rejected_decontam": 0,
+      "rejected_exact_dedup": 0,
+      "rejected_schema": 0
+    }
+  },
+  "by_split_role": {
+    "train_pretrain": 7441,
+    "train_sft": 6750
+  },
+  "by_modality": {
+    "doc_markdown": 7220,
+    "paper_latex": 221,
+    "qa_benchmark": 6750
+  },
+  "by_language": {
+    "en": 4099,
+    "en+latex": 442,
+    "en+openqasm3": 2454,
+    "en+python": 5219,
+    "en+zh": 170,
+    "zh+en": 1805,
+    "zh+en+python": 2
+  },
+  "by_oracle_tier": {
+    "V-Code": 4521,
+    "V-Deterministic": 7216,
+    "V-L1": 804,
+    "V-L2": 1650
+  },
+  "sandbox_stats": {
+    "cache_hits": 1306,
+    "live_executed": 9580,
+    "live_passed": 9580,
+    "snippets_submitted": 10886
+  },
+  "sandbox_fail_reasons": {},
+  "decontam_samples": [
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13",
+    "5A:decontam_hit:eval_isolated_contam:ngram_13,normalized_code_ngram_13"
+  ]
+}

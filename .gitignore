@@ -1,0 +1,54 @@
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Large corpus binaries & release archives (hosted via GitHub Releases, NEVER committed to git)
+*.jsonl
+*.jsonl.zst
+*.jsonl.gz
+*.parquet
+*.h5
+*.hdf5
+*.tar
+*.tar.gz
+*.tar.zst
+*.zst
+*.zip
+data/
+raw/
+cleaned/
+deduped/
+final/
+quarantine/
+quarantine_v2/
+exports/
+replay/
+release_*/
+logs/
+*.log
+*.out
+*.err
+
+# Local environments & secrets
+.env
+.env.*
+venv/
+.venv/

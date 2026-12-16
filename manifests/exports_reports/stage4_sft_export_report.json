@@ -1,0 +1,72 @@
+{
+  "report_type": "ai4s_v2_stage4_sft_export",
+  "exporter_version": "2.2.0",
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:09:51Z",
+  "policy_mode": "pure_research_unified",
+  "include_tier2": true,
+  "eval_hashes_loaded": {
+    "canonical": 206,
+    "relabel": 206
+  },
+  "totals": {
+    "all_messages_records": 35283,
+    "qco_dsl_cot_records": 21536,
+    "all_messages_irreducible_certificates": 835,
+    "qco_dsl_cot_irreducible_certificates": 835,
+    "qco_dsl_cot_irreducible_pct": 3.88,
+    "cjk_records": 410,
+    "skipped_train_pretrain_records": 50932,
+    "skipped_license_tier_records": 0,
+    "skipped_malformed_records": 0,
+    "leaks_blocked": 0
+  },
+  "by_license_tier": {
+    "tier1_permissive": 33811,
+    "tier2_research": 1472
+  },
+  "by_track_all_messages": {
+    "track1_rosetta": 403,
+    "track2_algebra": 9220,
+    "track3_causal_cot": 9573,
+    "track4_windowed_perturb": 9337,
+    "track5_crossmodal_zh": 6750
+  },
+  "by_track_qco_dsl_cot": {
+    "track2_algebra": 4042,
+    "track3_causal_cot": 9573,
+    "track4_windowed_perturb": 7921
+  },
+  "by_track5_subtrack": {
+    "5A": 716,
+    "5B": 1648,
+    "5C": 1252,
+    "5D": 409,
+    "5E": 910,
+    "5F": 777,
+    "5G": 1038
+  },
+  "by_phase_all_messages": {
+    "general_quantum_sft": 5530,
+    "phase1_easy_20_60g": 17271,
+    "phase2_medium_60_120g": 6771,
+    "phase3_hard_xl_120g_plus": 5711
+  },
+  "by_phase_qco_dsl_cot": {
+    "phase1_easy_20_60g": 9054,
+    "phase2_medium_60_120g": 6771,
+    "phase3_hard_xl_120g_plus": 5711
+  },
+  "files": {
+    "stage4_sft_all_messages": {
+      "path": "exports/stage4_sft/stage4_sft_all_messages.jsonl.zst",
+      "bytes": 14108863,
+      "sha256": "1df900cf491448572d446fbbb548c0ea496659253f0d97be6c79ee50a3fa4fa2"
+    },
+    "stage4_sft_qco_dsl_cot": {
+      "path": "exports/stage4_sft/stage4_sft_qco_dsl_cot.jsonl",
+      "bytes": 108000577,
+      "sha256": "c9deb50f1f3dbad8f864c8f3131ae7a43d0ed1d4d8d6daedb557ed529e076111"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "report_type": "ai4s_v2_stage5_rlvr_export",
+  "exporter_version": "2.2.0",
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T06:09:51Z",
+  "policy_mode": "pure_research_unified",
+  "include_tier2": true,
+  "eval_hashes_loaded": {
+    "canonical": 206,
+    "relabel": 206
+  },
+  "totals": {
+    "reducible_circuit_prompts_total": 28313,
+    "code_execution_qiskit2_prompts": 2381,
+    "excluded_irreducible_fixed_points": 835,
+    "excluded_non_improving_teacher": 620,
+    "excluded_unparseable_or_over_64q": 0,
+    "excluded_invalid_python_code_prompts": 0,
+    "excluded_leaks": 10,
+    "dedup_collapsed": 392
+  },
+  "by_curriculum_phase": {
+    "phase1_easy_20_60g": 12849,
+    "phase2_medium_60_120g": 9615,
+    "phase3_hard_xl_120g_plus": 5849
+  },
+  "by_source_track": {
+    "f1_circuits_alg": 411,
+    "track2_algebra": 7310,
+    "track3_causal_cot": 11161,
+    "track4_windowed_perturb": 9431
+  },
+  "files": {
+    "phase1_easy_20_60g": {
+      "path": "exports/stage5_rlvr/phase1_easy_20_60g.jsonl",
+      "bytes": 7436625,
+      "sha256": "072b557bceac14c5856db46b465d23df806586c9591cb51c58a82e3295a11ce5"
+    },
+    "phase2_medium_60_120g": {
+      "path": "exports/stage5_rlvr/phase2_medium_60_120g.jsonl",
+      "bytes": 10130349,
+      "sha256": "abae16a748f13777969c0b98b19bd9a103c9c17d9ab0e405c82da4c35d36190e"
+    },
+    "phase3_hard_xl_120g_plus": {
+      "path": "exports/stage5_rlvr/phase3_hard_xl_120g_plus.jsonl",
+      "bytes": 11711939,
+      "sha256": "f2d10d3a618b44cc7b9780e412ca3b9ff0127927f307d58a24c10ec42c967b55"
+    },
+    "rlvr_circuits_all_reducible": {
+      "path": "exports/stage5_rlvr/rlvr_circuits_all_reducible.jsonl",
+      "bytes": 29278913,
+      "sha256": "b8dc359a6e2248a8538d6457a080aa96cff87e9b6ae9bf3dd2515786561a173a"
+    },
+    "code_execution_qiskit2_prompts": {
+      "path": "exports/stage5_rlvr/code_execution_qiskit2_prompts.jsonl",
+      "bytes": 4701935,
+      "sha256": "cc361a5f7a70eb7ec1a4a8d0974fb622bfca6330275fae80b48ede72ae3f882d"
+    }
+  }
+}

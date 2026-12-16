@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-15T17:42:37Z",
+  "scale": "full",
+  "seed": 20261215,
+  "workers": 8,
+  "tracks_requested": [
+    2
+  ],
+  "backends": {
+    "numpy_exact": true,
+    "qiskit": true,
+    "qiskit_qasm3": true,
+    "pyzx": true,
+    "mqt_qcec": true,
+    "pytket": true,
+    "luwu": true,
+    "zstandard": false,
+    "zstd_cli": true
+  },
+  "anti_leakage_guard": {
+    "qco_canonical_hashes": 7016,
+    "qco_relabel_hashes": 6550,
+    "blocked_feynman_stems": 52,
+    "eval_isolated_records": 44046,
+    "eval_qasm_canon_hashes": 16142,
+    "layer5_struct_hashes": 5432
+  },
+  "loaded_seeds": {
+    "small_medium_qasm": 1682,
+    "large_qasm": 1200,
+    "qaoakit_graphs": 127
+  },
+  "tracks": {
+    "track2": {
+      "track": "track2",
+      "output_file": "track2_algebra_axioms_contrastive.jsonl.zst",
+      "file_sha256": "2a279eced267dd6fd196d4409dd1231dc42b251fb2dc7a29c20e4ec0196f3683",
+      "byte_size": 6298494,
+      "target_count": 22500,
+      "attempted": 23377,
+      "verified_pass": 22500,
+      "rejected_equiv": 0,
+      "rejected_leakage": 580,
+      "rejected_dup": 297,
+      "exact_qasm3_rate": 1.0,
+      "cz_rate": 0.4565,
+      "avg_tokens": 268.14,
+      "total_est_tokens": 6033158,
+      "oracle_tiers": {
+        "V-L2": 22338,
+        "V-L1": 162
+      },
+      "elapsed_s": 91.359
+    }
+  },
+  "totals": {
+    "verified_pass": 22500,
+    "total_est_tokens": 6033158,
+    "rejected_equiv": 0,
+    "rejected_leakage": 580,
+    "elapsed_s": 457.102
+  }
+}

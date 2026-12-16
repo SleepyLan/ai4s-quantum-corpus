@@ -1,0 +1,103 @@
+{
+  "report_type": "ai4s_v2_replay_pool_scheme_b",
+  "builder_version": "2.1.0",
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T03:54:17Z",
+  "replay_scheme": "scheme_b_code_math_stem_en",
+  "chinese_general_replay_ratio": 0.0,
+  "eval_anti_contam_indexed_records": 36659,
+  "exact_qwen3_tokenizer_used": true,
+  "cpt_totals": {
+    "records": 190091,
+    "est_tokens": 180002525,
+    "exact_qwen3_tokens": 187919031,
+    "bytes": 257351915,
+    "contaminated_blocked": 0
+  },
+  "cpt_shards": {
+    "replay_code_python_cpp": {
+      "name": "general_code_python_cpp",
+      "path": "replay_code_python_cpp.jsonl.zst",
+      "records": 47266,
+      "est_tokens": 75001039,
+      "exact_qwen3_tokens": 72174799,
+      "bytes": 81297639,
+      "sha256": "b4f5652855887d1be1846042f8ca96926665346a0ec980e1c61287602281bbfa",
+      "skipped_non_permissive_license": 35989,
+      "skipped_contaminated": 0,
+      "skipped_quality": 3909,
+      "licenses": {
+        "apache-2.0": 18092,
+        "mit": 14186,
+        "bsd-3-clause": 12685,
+        "bsd-2-clause": 1354,
+        "unlicense": 675,
+        "cc0-1.0": 144,
+        "isc": 130
+      },
+      "exact_to_est_ratio": 0.9623
+    },
+    "replay_math_symbolic": {
+      "name": "general_math_symbolic",
+      "path": "replay_math_symbolic.jsonl.zst",
+      "records": 58313,
+      "est_tokens": 60000776,
+      "exact_qwen3_tokens": 72391327,
+      "bytes": 91474870,
+      "sha256": "87cde36badefbabfd4a47dd6fc99a016329d2422ffc9668ab6117e9776494c90",
+      "skipped_contaminated": 0,
+      "skipped_quality": 1833,
+      "exact_to_est_ratio": 1.2065
+    },
+    "replay_stem_edu_en": {
+      "name": "general_stem_edu_en",
+      "path": "replay_stem_edu_en.jsonl.zst",
+      "records": 84512,
+      "est_tokens": 45000710,
+      "exact_qwen3_tokens": 43352905,
+      "bytes": 84579406,
+      "sha256": "ad8df4d468bca481dcbcaa2e81b7b54c73c899a1163bc0751c2c944ddde13808",
+      "by_subsource_records": {
+        "dolmino_pes2o": 52446,
+        "fineweb_edu": 32066
+      },
+      "by_subsource_est_tokens": {
+        "dolmino_pes2o": 15000280,
+        "fineweb_edu": 30000430
+      },
+      "skipped_contaminated": 0,
+      "skipped_quality": 84240,
+      "exact_to_est_ratio": 0.9634
+    }
+  },
+  "sft_replay": {
+    "name": "replay_sft_code_math_ifeval_en",
+    "path": "replay_sft_code_math_ifeval_en.jsonl.zst",
+    "records": 8000,
+    "est_tokens": 3816766,
+    "exact_qwen3_tokens": 4247192,
+    "bytes": 5245265,
+    "sha256": "f365c3ea76a3feb7b8de6861b590fe84a74e19b71159fff034e8841dcb7a46f5",
+    "by_bucket": {
+      "math_reasoning": 2400,
+      "code": 3200,
+      "ifeval_guard": 1600,
+      "general_en": 800
+    },
+    "top_tulu_sources": {
+      "ai2-adapt-dev/personahub_code_v2_34999": 1600,
+      "ai2-adapt-dev/evol_codealpaca_heval_decontaminated": 1600,
+      "ai2-adapt-dev/personahub_ifdata_manual_seed_v3_29980": 1600,
+      "ai2-adapt-dev/numinamath_tir_math_decontaminated": 800,
+      "ai2-adapt-dev/tulu_v3.9_personahub_math_interm_algebra_20k": 800,
+      "ai2-adapt-dev/tulu_v3.9_sciriff_10k": 800,
+      "ai2-adapt-dev/tulu_v3.9_table_gpt_5k": 400,
+      "ai2-adapt-dev/oasst1_converted": 400
+    },
+    "skipped_contaminated": 0,
+    "skipped_quality": 446,
+    "exact_to_est_ratio": 1.1128
+  },
+  "exact_qwen3_tokenizer_path": "/data/home/sczc457/run/yhj/models/Qwen3-1.7B/tokenizer.json",
+  "exact_qwen3_calibrated_at": "2026-12-16T03:52:12Z"
+}

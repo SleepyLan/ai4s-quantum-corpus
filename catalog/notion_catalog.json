@@ -1,0 +1,3478 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-15T03:51:51Z",
+  "notion_source": {
+    "database_id": "43483b2d-76d8-8110-b4d8-d248d2b9f0b1",
+    "data_source_url": "collection://43483b2d-76d8-81e2-be89-000bc4c80f19",
+    "title": "语料与数据集采集库",
+    "description": "量子计算与中性原子编译 CPT 全部 45 项数据资产（F1–F6）。",
+    "total_entries": 45
+  },
+  "collection_policy": {
+    "user_directive": "Collect and prepare ALL external datasets/corpora EXCEPT existing project data ('除了现有项目数据不收集以外，把数据都准备好').",
+    "train_eval_isolation": "All `included_eval_isolated` entries MUST be downloaded exclusively into `raw/eval_isolated/`, NEVER mixed into `raw/train/` or `cleaned/train/`, and indexed for exact + 13-gram + code/circuit decontamination.",
+    "existing_project_decontam_reminder": "Although `NA-CompBench` is excluded from external download as existing project data, its held-out algorithm families H01–H05 (explicitly `qwalk` = H01 from MQT Bench) and Test-Tier3 must STILL be excluded/decontaminated from training sets.",
+    "tier2_research_review": "The 4 `ambiguous` entries correspond 1:1 with Notion's `科研限流/需核查许可` status (CC BY-SA 4.0 copyleft, AGPL-3.0 upstream KetGPT, paid AWS S3 / per-paper arXiv licenses, or sampling caps). All 4 have verified working download methods ready once coordinator/user confirms licensing & sampling policy."
+  },
+  "summary": {
+    "total_entries": 45,
+    "counts_by_classification": {
+      "included_train": 31,
+      "included_eval_isolated": 5,
+      "ambiguous": 4,
+      "excluded_existing_project": 5
+    },
+    "counts_by_functional_category": {
+      "F3｜中性原子硬件与调度": 7,
+      "F6｜评测Benchmark（隔离）": 6,
+      "F5｜手册教程与论文语料": 7,
+      "F4｜等价验证与测试工具": 3,
+      "F1｜量子线路与算法库": 13,
+      "F2｜通用编译与IR框架": 9
+    },
+    "counts_by_notion_domain": {
+      "中性原子专属": 11,
+      "通用量子": 33,
+      "通用底座（非量子）": 1
+    },
+    "counts_by_stage_tag": {
+      "stage_2_neutral_atom": 7,
+      "eval_isolated": 5,
+      "stage_1_quantum_base": 20,
+      "stage_3_high_quality_upsample": 6,
+      "tool_verification_and_stage_1": 2,
+      "excluded_existing_project": 5
+    },
+    "total_resolved_download_targets": 64,
+    "estimated_download_footprint_mb": {
+      "included_train_tier1_mb": 4809,
+      "included_eval_isolated_mb": 909,
+      "ambiguous_optional_tier2_mb": 4879,
+      "total_recommended_immediate_mb": 5718,
+      "notes": "Assumes `--depth 1` shallow git clones and sparse checkout for Qiskit/documentation. HamLib full NERSC HDF5 mirror accounts for ~2.5 GB of the Tier-1 estimate; arXiv quant-ph accounts for ~3 GB of the optional Tier-2 estimate."
+    },
+    "verified_url_anomalies_and_redirects": [
+      {
+        "source_id": "qiskit_transpiler_migration_docs",
+        "issue": "redirect",
+        "from": "https://docs.quantum.ibm.com/guides/transpile",
+        "to": "https://quantum.cloud.ibm.com/docs/en/qiskit/transpile",
+        "resolution": "Use GitHub sparse checkout of https://github.com/Qiskit/documentation"
+      },
+      {
+        "source_id": "pennylane_official_demos",
+        "issue": "redirect",
+        "from": "https://github.com/PennyLaneAI/qml",
+        "to": "https://github.com/PennyLaneAI/demos",
+        "resolution": "Clone https://github.com/PennyLaneAI/demos with --depth 1"
+      },
+      {
+        "source_id": "queko_benchmark",
+        "issue": "redirect",
+        "from": "https://github.com/tbcdebug/QUEKO-benchmark",
+        "to": "https://github.com/qu-tan-um/QUEKO-benchmark",
+        "resolution": "Clone https://github.com/qu-tan-um/QUEKO-benchmark"
+      },
+      {
+        "source_id": "quantinuum_tket_pytket",
+        "issue": "redirect",
+        "from": "https://github.com/CQCL/tket",
+        "to": "https://github.com/Quantinuum/tket",
+        "resolution": "Clone https://github.com/Quantinuum/tket with --depth 1 (contains both tket/ and pytket/)"
+      },
+      {
+        "source_id": "quantum_computing_stackexchange",
+        "issue": "http_403_live_site",
+        "from": "https://quantumcomputing.stackexchange.com/",
+        "to": "https://archive.org/download/stackexchange/quantumcomputing.stackexchange.com.7z",
+        "resolution": "Archive.org dump verified 200 OK (28.7 MB, Apr 2024) + HF Mar-2023 Parquet fallback"
+      },
+      {
+        "source_id": "originq_qpanda2_qpanda3",
+        "issue": "missing_license_file",
+        "from": "https://github.com/OriginQ/pyqpanda3-skill",
+        "to": null,
+        "resolution": "Repo root has no LICENSE file (companion QPanda-2 / QPanda3-doc / pyqpanda-algorithm are verified Apache-2.0)"
+      },
+      {
+        "source_id": "quspect_arxiv_circuits",
+        "issue": "scale_and_split_note",
+        "from": "https://github.com/QuSpect/arxiv-circuits",
+        "to": null,
+        "resolution": "Repo contains 55 circuits (41 papers), not 'hundreds'; confirm whether all go to Stage 3 train or if a paper-grouped time window is reserved for Test-Tier3 eval"
+      },
+      {
+        "source_id": "existing_project_* (5 entries)",
+        "issue": "http_404_private_repo",
+        "from": "https://github.com/Xiao-diLi/na-compiler-agent-llm",
+        "to": null,
+        "resolution": "Private existing-project repo; excluded per user directive"
+      }
+    ],
+    "items_requiring_coordinator_review": [
+      {
+        "source_id": "quantum_computing_stackexchange",
+        "classification": "ambiguous",
+        "decision_needed": "Approve CC BY-SA 4.0 (ShareAlike) Apr-2024 Archive.org dump (28.7 MB) for internal research Tier-2 vs exclude from commercial vendor pre-training."
+      },
+      {
+        "source_id": "arxiv_quant_ph_compilation_papers",
+        "classification": "ambiguous",
+        "decision_needed": "Confirm free polite `export.arxiv.org` API targeted pull (e.g., 3,000–5,000 papers) instead of paid AWS S3 bulk, and whether to enforce strict CC-BY/CC0 per-paper license filter."
+      },
+      {
+        "source_id": "pennylane_datasets",
+        "classification": "ambiguous",
+        "decision_needed": "Confirm CC BY-SA 4.0 research Tier-2 policy, target subsets (`qchem`, `qspin`, `qsvt`) + size cap, and whether to omit `ketgpt` (upstream repo is AGPL-3.0)."
+      },
+      {
+        "source_id": "mnisq_circuits",
+        "classification": "ambiguous",
+        "decision_needed": "Confirm CC-BY-SA-4.0 research Tier-2 policy and subsampling cap (recommended: fetch 3 `base_test_*` S3 zips ~150 MB and cap to <=2,000 skeleton-diverse circuits)."
+      },
+      {
+        "source_id": "quspect_arxiv_circuits",
+        "classification": "included_train",
+        "decision_needed": "Optional split confirmation: keep all 55 circuits (41 papers) in Stage 3 training, or reserve a paper-grouped time window for Test-Tier3 blind eval."
+      },
+      {
+        "source_id": "originq_qpanda2_qpanda3",
+        "classification": "included_train",
+        "decision_needed": "Confirm keeping `OriginQ/pyqpanda3-skill` despite missing root LICENSE file (companion QPanda-2/QPanda3-doc/pyqpanda-algorithm are Apache-2.0)."
+      }
+    ]
+  },
+  "entries": [
+    {
+      "index": 1,
+      "source_id": "pasqal_pulser",
+      "source_name": "Pasqal Pulser（脉冲级中性原子仿真）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88103a6acebb7c7a422a0",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/pasqal_pulser",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F3｜中性原子硬件与调度",
+        "领域归属": "中性原子专属",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千行源码与教程｜1K–3K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/pasqal-io/Pulser"
+      },
+      "notion_details": {
+        "概述与规模": "数千行脉冲仿真源码与官方教程（GitHub 开源）；约 1K–3K Token/文档；中性原子脉冲级编程、里德堡阻塞哈密顿量仿真、原子寄存器几何排布源码及手册。",
+        "推荐使用方式": "重点采集物理约束文档、寄存器几何定义与脉冲调度教程，用于阶段 B 补强硬件物理直觉",
+        "避坑与合规注意": "脉冲级仿真与门级编译抽象层级不同，需与门级语料加清晰元数据前缀区分。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_pulse_control",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "notebook"
+      ],
+      "language": "python+en",
+      "stage_tag": "stage_2_neutral_atom",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/pasqal-io/Pulser",
+      "est_download_size_mb": 60,
+      "official_url_probe": {
+        "url": "https://github.com/pasqal-io/Pulser",
+        "http_status": 200,
+        "final_url": "https://github.com/pasqal-io/Pulser",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "pasqal_pulser_repo",
+          "url": "https://github.com/pasqal-io/Pulser",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "develop",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 60190,
+          "notes": "Pulse-level neutral-atom Rydberg simulation SDK, tutorials, and docs."
+        }
+      ],
+      "cleaning_rules": [
+        "Add explicit abstraction-level metadata prefix (`abstraction: pulse_level_neutral_atom`) to separate from gate-level compilation corpora.",
+        "Prioritize physics constraint docs, register geometry definitions, and pulse scheduling notebooks/tutorials.",
+        "Strip binary/base64 image outputs from Jupyter notebooks while preserving LaTeX and code."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 2,
+      "source_id": "quanbench_plus",
+      "source_name": "QuanBench+（跨三框架对齐基准）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881118462ef3324148aeb",
+      "classification": "included_eval_isolated",
+      "split_role": "eval_only_isolated",
+      "target_subdir": "raw/eval_isolated/quanbench_plus",
+      "never_mix_into_training": true,
+      "register_for_decontamination": true,
+      "notion_properties": {
+        "功能分类": "F6｜评测Benchmark（隔离）",
+        "领域归属": "通用量子",
+        "开源协议": "开源学术基准",
+        "合规与状态": "仅作评测隔离（严禁入训）",
+        "数据规模": "42 道跨三框架题｜0.5K–1.5K tok",
+        "推荐喂入阶段": "隔离｜仅作评测严禁入训",
+        "官方链接": "https://arxiv.org/abs/2604.08570"
+      },
+      "notion_details": {
+        "概述与规模": "42 道跨 Qiskit / PennyLane / Cirq 对齐量子编程题（arXiv:2601 基准，链接 arXiv:2604.08570）；约 0.5K–1.5K Token/题；同一量子算法在三框架下的对齐评测题，支持单轮直出与接报错多轮修复双模式。",
+        "推荐使用方式": "用于 CPT 后跨框架量子编程能力对照评测，区分“单轮直出”与“结合报错多轮自修”",
+        "避坑与合规注意": "严禁以任何形式混入训练集，采集与合成全流程需对该题库做源头隔离。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "cross_framework_code_benchmark",
+      "modality": "qa_benchmark",
+      "primary_modality": "qa_benchmark",
+      "modalities": [
+        "qa_benchmark",
+        "code"
+      ],
+      "language": "python+en",
+      "stage_tag": "eval_isolated",
+      "license": "MIT",
+      "license_verified": "MIT",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/JawadKotaichh/quanbench-plus",
+      "est_download_size_mb": 1,
+      "official_url_probe": {
+        "url": "https://arxiv.org/abs/2604.08570",
+        "http_status": 200,
+        "final_url": "https://arxiv.org/abs/2604.08570",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "quanbench_plus_github",
+          "url": "https://github.com/JawadKotaichh/quanbench-plus",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "repo_size_kb": 54,
+          "resolved_from": "https://arxiv.org/abs/2604.08570",
+          "notes": "42 aligned Qiskit / PennyLane / Cirq quantum programming benchmark tasks with functional tests."
+        }
+      ],
+      "cleaning_rules": [
+        "Store strictly under `raw/eval_isolated/quanbench_plus` and `cleaned/eval_isolated/`.",
+        "Extract all 42 problem prompts, reference code, and test cases into decontamination index (exact + 13-gram + normalized code)."
+      ],
+      "compliance_flags": [
+        "STRICT_EVAL_ISOLATION: NEVER mix into training/pre-training/SFT/synthetic pipelines.",
+        "Notion prose mentions 'arXiv:2601' alongside link 'arXiv:2604.08570'; verified actual paper is arXiv:2604.08570."
+      ]
+    },
+    {
+      "index": 3,
+      "source_id": "dasatom",
+      "source_name": "DasAtom（动态原子穿梭编译器）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881169757e423dcd522d5",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/dasatom",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F3｜中性原子硬件与调度",
+        "领域归属": "中性原子专属",
+        "开源协议": "BSD-3-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千行源码与基准｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/Huangyunqi/DasAtom"
+      },
+      "notion_details": {
+        "概述与规模": "数千行动态穿梭编译源码与图基准线路（BSD-3-Clause）；约 1.5K–4K Token/文件；面向中性原子阵列的动态分区、AOD 原子穿梭代价建模与路由调度源码（DasAtom.py 等）。",
+        "推荐使用方式": "按仓库依赖打包穿梭代价建模与路由调度源码，补充阶段 B 中性原子调度策略多样性",
+        "避坑与合规注意": "需显式标注硬件参数假设（晶格间距、阻塞半径）, 避免模型混淆不同编译器坐标系。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_shuttling_compiler",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "circuit_qasm",
+        "doc_markdown"
+      ],
+      "language": "python+openqasm2",
+      "stage_tag": "stage_2_neutral_atom",
+      "license": "BSD-3-Clause",
+      "license_verified": "BSD-3-Clause",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/Huangyunqi/DasAtom",
+      "est_download_size_mb": 56,
+      "official_url_probe": {
+        "url": "https://github.com/Huangyunqi/DasAtom",
+        "http_status": 200,
+        "final_url": "https://github.com/Huangyunqi/DasAtom",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "dasatom_github",
+          "url": "https://github.com/Huangyunqi/DasAtom",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "BSD-3-Clause",
+          "repo_size_kb": 56508,
+          "notes": "Dynamic partitioning and AOD atom-shuttling cost modeling/routing compiler + benchmark circuits."
+        }
+      ],
+      "cleaning_rules": [
+        "Pack dependency-coupled modules together (DasAtom.py + routing/cost modeling helpers).",
+        "Preserve explicit hardware parameter assumptions (lattice spacing, Rydberg blockade radius, coordinate system) in file headers to prevent cross-compiler coordinate confusion.",
+        "Clean and validate included QASM circuits separately from Python source."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 4,
+      "source_id": "deepmind_formal_quantum",
+      "source_name": "Google DeepMind Formal Quantum Computation",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8812c9c5dc578cbc8b3f3",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/deepmind_formal_quantum",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F5｜手册教程与论文语料",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千行形式化定理库｜0.8K–2.5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://arxiv.org/abs/2611.09822"
+      },
+      "notion_details": {
+        "概述与规模": "数千行形式化量子计算定理库与机器可验证证明（Apache-2.0，arXiv:2611.09822）；约 0.8K–2.5K Token/文件；基于形式化证明助手的量子门代数性质、等价恒等式与线路正确性定理。",
+        "推荐使用方式": "作为阶段 A 的严密数学与门恒等式推理补强源，提升模型对相位、对易律与幺正等价的底层理解",
+        "避坑与合规注意": "形式化语法较紧凑，建议与自然语言定理注释成对保留，避免纯符号堆砌。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "formal_verification_lean4",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown"
+      ],
+      "language": "lean4+en",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/google-deepmind/formal-quantum-computation",
+      "est_download_size_mb": 36,
+      "official_url_probe": {
+        "url": "https://arxiv.org/abs/2611.09822",
+        "http_status": 200,
+        "final_url": "https://arxiv.org/abs/2611.09822",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "deepmind_formal_quantum_github",
+          "url": "https://github.com/google-deepmind/formal-quantum-computation",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 35903,
+          "resolved_from": "https://arxiv.org/abs/2611.09822",
+          "notes": "Lean 4 formalization of quantum computation, Quantum Hoare Logic (QHL), gate identities, and verified quantum programs (arXiv:2611.09822)."
+        }
+      ],
+      "cleaning_rules": [
+        "Include `.lean` source files alongside natural-language docstrings/comments and READMEs.",
+        "Keep theorem statements paired with inline comments to avoid dense symbol-only chunks."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 5,
+      "source_id": "quantum_computing_stackexchange",
+      "source_name": "Quantum Computing Stack Exchange",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8813c897dc40ce04d17ee",
+      "classification": "ambiguous",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/pending_review/quantum_computing_stackexchange",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F5｜手册教程与论文语料",
+        "领域归属": "通用量子",
+        "开源协议": "CC BY-SA 4.0",
+        "合规与状态": "科研限流/需核查许可",
+        "数据规模": "约 2.5 万+ 问答帖｜0.4K–1.2K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://quantumcomputing.stackexchange.com/"
+      },
+      "notion_details": {
+        "概述与规模": "约 2.5 万+ 问答帖（CC BY-SA 4.0 数据转储）；约 0.4K–1.2K Token/帖；高质量真实量子开发者问答、物理概念辨析、线路化简推导与编译报错排查讨论。",
+        "推荐使用方式": "用于阶段 A 补强自然语言原理讲解与问题排查能力，适合保留“高赞问题 + 精选回答”问答结构",
+        "避坑与合规注意": "必须按时间戳与关键词剔除早期废弃 SDK 回答（如旧版 Qiskit 0.x），仅保留高赞且原理准确的条目。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "developer_qa",
+      "modality": "doc_markdown",
+      "primary_modality": "doc_markdown",
+      "modalities": [
+        "doc_markdown",
+        "structured_data"
+      ],
+      "language": "en",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "CC-BY-SA-4.0",
+      "license_verified": "CC-BY-SA-4.0",
+      "license_tier": "tier_2_copyleft_research_review",
+      "source_url": "https://archive.org/download/stackexchange/quantumcomputing.stackexchange.com.7z",
+      "est_download_size_mb": 29,
+      "official_url_probe": {
+        "url": "https://quantumcomputing.stackexchange.com/",
+        "http_status": 403,
+        "final_url": null,
+        "error": "HTTP Error 403: Forbidden"
+      },
+      "download_targets": [
+        {
+          "id": "qc_se_archive_org_dump",
+          "url": "https://archive.org/download/stackexchange/quantumcomputing.stackexchange.com.7z",
+          "method": "http_direct",
+          "http_status": 200,
+          "content_length_bytes": 30143745,
+          "last_modified": "2024-04-06",
+          "verified_license": "CC-BY-SA-4.0",
+          "resolved_from": "https://quantumcomputing.stackexchange.com/",
+          "notes": "Official Internet Archive XML dump (28.7 MB compressed, snapshot up to Apr 2024). Live site returns HTTP 403 to automated HTTP clients."
+        },
+        {
+          "id": "qc_se_hf_mar2023_fallback",
+          "url": "https://huggingface.co/datasets/HuggingFaceGECLM/StackExchange_Mar2023",
+          "method": "huggingface_dataset",
+          "hf_files": [
+            "data/quantumcomputing-00000-of-00001-05139fc6a40b4d8d.parquet"
+          ],
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "CC-BY-SA-4.0",
+          "notes": "Pre-parsed Parquet fallback (Mar 2023 snapshot) if 7z extraction unavailable."
+        }
+      ],
+      "cleaning_rules": [
+        "Parse Posts.xml into structured `Question + Accepted/Top-Voted Answer` documents.",
+        "Filter out low-score/unanswered posts and timestamp/keyword-filter deprecated SDK 0.x API answers (e.g., Qiskit 0.x `execute()`, `Aer.get_backend()`).",
+        "Preserve MathJax/LaTeX equations and fenced code blocks; strip HTML boilerplate."
+      ],
+      "compliance_flags": [
+        "AMBIGUOUS_LICENSE_AND_ACCESS: Marked '科研限流/需核查许可' in Notion. Licensed under CC BY-SA 4.0 (ShareAlike copyleft) — requires coordinator/user decision on whether to isolate into research-only Tier-2 or include in commercial vendor trillion-scale pre-training.",
+        "Live site https://quantumcomputing.stackexchange.com/ returns HTTP 403 (Cloudflare); Archive.org dump (2024-04, 28.7 MB) is verified HTTP 200 OK."
+      ],
+      "ambiguity_reason": "CC BY-SA 4.0 ShareAlike copyleft boundary for commercial joint pre-training + live URL returns HTTP 403 (Archive.org Apr-2024 dump is downloadable and verified 200 OK).",
+      "recommended_resolution": "Download Archive.org 28.7 MB dump into `raw/train_tier2_cc_by_sa/` so it is ready for internal R&D models, and confirm with legal/LLM vendor partners before mixing into commercial trillion-scale pre-training."
+    },
+    {
+      "index": 6,
+      "source_id": "qiskit_transpiler_migration_docs",
+      "source_name": "Qiskit Transpiler & 1.x→2.x 迁移指南",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8813c8ca3d9f78a3231b2",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/qiskit_transpiler_migration_docs",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F5｜手册教程与论文语料",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数百篇官方迁移文档｜1K–3.5K tok",
+        "推荐喂入阶段": "阶段 3｜末段精品上采样",
+        "官方链接": "https://docs.quantum.ibm.com/guides/transpile"
+      },
+      "notion_details": {
+        "概述与规模": "数百篇官方转译器文档与完整迁移指南（Apache-2.0）；约 1K–3.5K Token/篇；Qiskit Transpiler 原理、自定义 Pass 编写指南及 1.x→2.x 破坏性接口迁移对照手册。",
+        "推荐使用方式": "末段 10–20% 精品上采样核心语料，专治基座对旧版 Qiskit 0.x/1.x 的接口惯性",
+        "避坑与合规注意": "文档头部务必显式标注版本号（如 qiskit==2.x），并将旧→新迁移对照与可运行 2.x 示例成对喂入。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "sdk_transpiler_docs_v2",
+      "modality": "doc_markdown",
+      "primary_modality": "doc_markdown",
+      "modalities": [
+        "doc_markdown",
+        "notebook",
+        "code"
+      ],
+      "language": "en+python",
+      "stage_tag": "stage_3_high_quality_upsample",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/Qiskit/documentation",
+      "est_download_size_mb": 120,
+      "official_url_probe": {
+        "url": "https://docs.quantum.ibm.com/guides/transpile",
+        "http_status": 200,
+        "final_url": "https://quantum.cloud.ibm.com/docs/en/qiskit/transpile",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "qiskit_documentation_github",
+          "url": "https://github.com/Qiskit/documentation",
+          "method": "git_sparse_checkout",
+          "git_args": [
+            "--depth",
+            "1",
+            "--filter=blob:none",
+            "--sparse"
+          ],
+          "sparse_paths": [
+            "docs/guides",
+            "docs/migration-guides",
+            "docs/api/qiskit"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 654031,
+          "resolved_from": "https://docs.quantum.ibm.com/guides/transpile",
+          "notes": "Official open-source MDX/ipynb sources for IBM Quantum / Qiskit docs (docs.quantum.ibm.com redirects to quantum.cloud.ibm.com/docs/en/qiskit/transpile). Use sparse shallow clone to avoid 654 MB full git history."
+        }
+      ],
+      "cleaning_rules": [
+        "Prepend explicit SDK version header (e.g., `sdk: qiskit==2.x`) to every cleaned document.",
+        "Keep 1.x->2.x breaking-change migration tables paired with runnable Qiskit 2.x examples.",
+        "Strip MDX/JSX UI components (Admonition/Tabs/Card boilerplate) while preserving Markdown, LaTeX, and Python code blocks."
+      ],
+      "compliance_flags": [
+        "URL redirect observed: https://docs.quantum.ibm.com/guides/transpile -> https://quantum.cloud.ibm.com/docs/en/qiskit/transpile (200 OK). Prefer Qiskit/documentation GitHub repo for clean MDX/ipynb ingestion."
+      ]
+    },
+    {
+      "index": 7,
+      "source_id": "mqt_qmap",
+      "source_name": "MQT QMAP（中性原子分区路由）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8815c901adb1b0aded43b",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/mqt_qmap",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F3｜中性原子硬件与调度",
+        "领域归属": "中性原子专属",
+        "开源协议": "MIT",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行 C++/Py 源码｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 3｜末段精品上采样",
+        "官方链接": "https://github.com/munich-quantum-toolkit/qmap"
+      },
+      "notion_details": {
+        "概述与规模": "数万行 C++/Python 路由源码与测试集（MIT，慕尼黑工大）；约 1.5K–4K Token/文件；中性原子分区路由器（na.zoned，导出 @+ load/move/store/cz）与单区混合映射器（HybridNAMapper），含 src/na 与 test/na。",
+        "推荐使用方式": "中性原子编译核心对口语料，按仓库依赖打包并在末段 10–20% 精品上采样，也可用于 S3 通道生成参考调度轨迹",
+        "避坑与合规注意": "na.zoned 仅支持两比特 cz（不支持 ccz），需先完成门集分解再调用。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_zoned_routing",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "circuit_qasm"
+      ],
+      "language": "cpp+python",
+      "stage_tag": "stage_3_high_quality_upsample",
+      "license": "MIT",
+      "license_verified": "MIT",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/munich-quantum-toolkit/qmap",
+      "est_download_size_mb": 16,
+      "official_url_probe": {
+        "url": "https://github.com/munich-quantum-toolkit/qmap",
+        "http_status": 200,
+        "final_url": "https://github.com/munich-quantum-toolkit/qmap",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "mqt_qmap_github",
+          "url": "https://github.com/munich-quantum-toolkit/qmap",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "repo_size_kb": 15957,
+          "notes": "Neutral-atom zoned router (na.zoned, @+ load/move/store/cz), HybridNAMapper, src/na and test/na."
+        }
+      ],
+      "cleaning_rules": [
+        "Group related C++/Python files (`src/na/`, `include/na/`, `test/na/`, `docs/`) by dependency context.",
+        "Note downstream synthesis constraint: `na.zoned` supports 2-qubit `cz` only (not `ccz`); decompose before calling."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 8,
+      "source_id": "ucla_vast_enola",
+      "source_name": "UCLA-VAST Enola",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8816ebc60e2317e6cbe23",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/ucla_vast_enola",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F3｜中性原子硬件与调度",
+        "领域归属": "中性原子专属",
+        "开源协议": "BSD-3-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千行路由源码与图库｜1K–3K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/UCLA-VAST/Enola"
+      },
+      "notion_details": {
+        "概述与规模": "数千行路由调度源码与多组图基准（BSD-3-Clause）；约 1K–3K Token/文件；面向中性原子可重构阵列（DPQA）的 Enola 编译框架（enola/、graphs.json 等），含图着色分层与 AOD 移动求解。",
+        "推荐使用方式": "用于阶段 B 补强中性原子可重构阵列路由、并行度调度与保真度估算能力",
+        "避坑与合规注意": "Enola 仅接收纯两比特图态门列表，采集或合成调用前需先做单比特吸收与门集转换。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_dpqa_compiler",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "structured_data",
+        "doc_markdown"
+      ],
+      "language": "python+json",
+      "stage_tag": "stage_2_neutral_atom",
+      "license": "BSD-3-Clause",
+      "license_verified": "BSD-3-Clause",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/UCLA-VAST/Enola",
+      "est_download_size_mb": 11,
+      "official_url_probe": {
+        "url": "https://github.com/UCLA-VAST/Enola",
+        "http_status": 200,
+        "final_url": "https://github.com/UCLA-VAST/Enola",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "ucla_vast_enola_github",
+          "url": "https://github.com/UCLA-VAST/Enola",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "BSD-3-Clause",
+          "repo_size_kb": 10722,
+          "notes": "DPQA neutral-atom compiler (`enola/`, `graphs.json`) with graph-coloring layering and AOD routing."
+        }
+      ],
+      "cleaning_rules": [
+        "Retain routing solver code, fidelity estimator, and benchmark graph specs (`graphs.json`).",
+        "Annotate gate-input requirement: Enola accepts pure 2-qubit graph-state gate lists (absorb single-qubit gates prior to execution)."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 9,
+      "source_id": "mqt_qcec",
+      "source_name": "MQT QCEC（量子线路等价性验证）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881768d1cc9892c428ab1",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/mqt_qcec",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F4｜等价验证与测试工具",
+        "领域归属": "通用量子",
+        "开源协议": "MIT",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行校验源码与文档｜1K–3K tok",
+        "推荐喂入阶段": "工具｜等价校验与排错",
+        "官方链接": "https://github.com/munich-quantum-toolkit/qcec"
+      },
+      "notion_details": {
+        "概述与规模": "数万行 C++/Python 校验源码与文档（MIT，慕尼黑工大）；约 1K–3K Token/文件；基于决策图（DD）与 ZX 演算的工业级量子线路等价性验证库，支持忽略全局相位的精确判定。",
+        "推荐使用方式": "全流程核心等价校验引擎，用于合成数据 100% 过检与编译前后数学等价核验；其校验源码亦可入阶段 A",
+        "避坑与合规注意": "在连续角乱序 QAOA 上默认 ZX 检查器偶发 no_information，脚本需自动切换 run_zx_checker=False 兜底。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "circuit_equivalence_checking",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown"
+      ],
+      "language": "cpp+python",
+      "stage_tag": "tool_verification_and_stage_1",
+      "license": "MIT",
+      "license_verified": "MIT",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/munich-quantum-toolkit/qcec",
+      "est_download_size_mb": 10,
+      "official_url_probe": {
+        "url": "https://github.com/munich-quantum-toolkit/qcec",
+        "http_status": 200,
+        "final_url": "https://github.com/munich-quantum-toolkit/qcec",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "mqt_qcec_github",
+          "url": "https://github.com/munich-quantum-toolkit/qcec",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "repo_size_kb": 10058,
+          "notes": "Decision-diagram & ZX-calculus quantum circuit equivalence checker (source/docs for Stage A + runtime verification engine)."
+        }
+      ],
+      "cleaning_rules": [
+        "Ingest C++/Python equivalence checker source and docs into Stage A training corpus.",
+        "Runtime verification caveat: on continuous-angle out-of-order QAOA circuits, ZX checker can return `no_information` — fallback to `run_zx_checker=False`."
+      ],
+      "compliance_flags": [],
+      "dual_role": [
+        "train_pretrain",
+        "verification_tool"
+      ]
+    },
+    {
+      "index": 10,
+      "source_id": "stim_and_qiskit_aer",
+      "source_name": "Google Stim & Qiskit Aer（仿真/Clifford校验）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881778460d268e1545f3e",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/stim_and_qiskit_aer",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F4｜等价验证与测试工具",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行仿真源码与教程｜1K–3K tok",
+        "推荐喂入阶段": "工具｜等价校验与排错",
+        "官方链接": "https://github.com/quantumlib/Stim"
+      },
+      "notion_details": {
+        "概述与规模": "数万行高性能仿真源码与官方教程（Apache-2.0）；约 1K–3K Token/文件；Stim 支持千比特 Clifford 线路毫秒级 Stabilizer 校验；Qiskit Aer 支持中等比特态矢量与含噪仿真。",
+        "推荐使用方式": "作为大规模 Clifford/纠错码（Stim）与中等规模态矢量/噪声（Aer）的快速校验与仿真兜底引擎",
+        "避坑与合规注意": "Stim 仅支持 Clifford 门与 Pauli 测量，含非 Clifford 连续旋转角的线路需交由 QCEC 或 Aer 处理。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "simulation_and_qec_verification",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "notebook"
+      ],
+      "language": "cpp+python",
+      "stage_tag": "tool_verification_and_stage_1",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/quantumlib/Stim",
+      "est_download_size_mb": 62,
+      "official_url_probe": {
+        "url": "https://github.com/quantumlib/Stim",
+        "http_status": 200,
+        "final_url": "https://github.com/quantumlib/Stim",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "google_stim_github",
+          "url": "https://github.com/quantumlib/Stim",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 13564,
+          "notes": "Fast stabilizer simulator for Clifford / QEC circuits + documentation & tutorials."
+        },
+        {
+          "id": "qiskit_aer_github",
+          "url": "https://github.com/Qiskit/qiskit-aer",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 48713,
+          "notes": "Companion repo from bundle: high-performance statevector/noisy quantum simulator for Qiskit."
+        }
+      ],
+      "cleaning_rules": [
+        "Ingest C++/Python simulator source, QEC docs, and tutorials into Stage A corpus.",
+        "Runtime caveat: Stim supports Clifford gates & Pauli measurements only; route non-Clifford continuous-angle circuits to QCEC or Qiskit Aer."
+      ],
+      "compliance_flags": [],
+      "dual_role": [
+        "train_pretrain",
+        "verification_tool"
+      ]
+    },
+    {
+      "index": 11,
+      "source_id": "qiskit_humaneval",
+      "source_name": "Qiskit HumanEval（IBM）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88184bfe3d2680eb9edcd",
+      "classification": "included_eval_isolated",
+      "split_role": "eval_only_isolated",
+      "target_subdir": "raw/eval_isolated/qiskit_humaneval",
+      "never_mix_into_training": true,
+      "register_for_decontamination": true,
+      "notion_properties": {
+        "功能分类": "F6｜评测Benchmark（隔离）",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "仅作评测隔离（严禁入训）",
+        "数据规模": "151 道专家单测题｜0.4K–1K tok",
+        "推荐喂入阶段": "隔离｜仅作评测严禁入训",
+        "官方链接": "https://arxiv.org/abs/2406.14712"
+      },
+      "notion_details": {
+        "概述与规模": "151 道量子专家手写可执行单测编程题（Apache-2.0，标准版 + 无模板 Hard 版）；约 0.4K–1K Token/题；覆盖线路构建、转译优化、仿真与测量分析的权威外部量子编程评测基准。",
+        "推荐使用方式": "作为外部量子编程核心对照基准，评估 CPT 前后单轮通过率与代码规范性",
+        "避坑与合规注意": "严禁入训，需在采集源头直接拉黑隔离，并在去污染阶段对其函数签名与测试文本做严格排查。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_code_benchmark",
+      "modality": "qa_benchmark",
+      "primary_modality": "qa_benchmark",
+      "modalities": [
+        "qa_benchmark",
+        "code"
+      ],
+      "language": "python+en",
+      "stage_tag": "eval_isolated",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/qiskit-community/qiskit-human-eval",
+      "est_download_size_mb": 2,
+      "official_url_probe": {
+        "url": "https://arxiv.org/abs/2406.14712",
+        "http_status": 200,
+        "final_url": "https://arxiv.org/abs/2406.14712",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "qiskit_humaneval_github",
+          "url": "https://github.com/qiskit-community/qiskit-human-eval",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 463,
+          "resolved_from": "https://arxiv.org/abs/2406.14712",
+          "notes": "Official IBM Qiskit HumanEval harness and 151 hand-authored unit-tested tasks."
+        },
+        {
+          "id": "qiskit_humaneval_hf_standard",
+          "url": "https://huggingface.co/datasets/Qiskit/qiskit_humaneval",
+          "method": "huggingface_dataset",
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "Apache-2.0",
+          "notes": "Standard split Parquet (`data/test-00000-of-00001.parquet`)."
+        },
+        {
+          "id": "qiskit_humaneval_hf_hard",
+          "url": "https://huggingface.co/datasets/Qiskit/qiskit_humaneval_hard",
+          "method": "huggingface_dataset",
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "Apache-2.0",
+          "notes": "Hard split without pre-written imports/templates (`data/test-00000-of-00001.parquet`)."
+        }
+      ],
+      "cleaning_rules": [
+        "Store strictly under `raw/eval_isolated/qiskit_humaneval` and `cleaned/eval_isolated/`.",
+        "Index all 151 function signatures, docstrings, canonical solutions, and test assertions for decontamination."
+      ],
+      "compliance_flags": [
+        "STRICT_EVAL_ISOLATION: NEVER mix into training corpora; enforce exact + 13-gram + signature decontamination."
+      ]
+    },
+    {
+      "index": 12,
+      "source_id": "general_antiforgetting_eval_suite",
+      "source_name": "MMLU-Pro / HumanEval+ / LiveCodeBench / IFEval",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8818e877ddb3c8daf3120",
+      "classification": "included_eval_isolated",
+      "split_role": "eval_only_isolated",
+      "target_subdir": "raw/eval_isolated/general_antiforgetting_eval_suite",
+      "never_mix_into_training": true,
+      "register_for_decontamination": true,
+      "notion_properties": {
+        "功能分类": "F6｜评测Benchmark（隔离）",
+        "领域归属": "通用底座（非量子）",
+        "开源协议": "MIT / Apache-2.0",
+        "合规与状态": "仅作评测隔离（严禁入训）",
+        "数据规模": "数千道通用防退化题｜0.3K–1.2K tok",
+        "推荐喂入阶段": "隔离｜仅作评测严禁入训",
+        "官方链接": "https://github.com/TIGER-AI-Lab/MMLU-Pro"
+      },
+      "notion_details": {
+        "概述与规模": "数千道通用理化推理、严苛单测代码、防污染新代码题与程序判卷硬格式遵循题（MIT / Apache-2.0）；约 0.3K–1.2K Token/题；四大通用防遗忘与防退化基准组合。",
+        "推荐使用方式": "每次 CPT 训练后必跑的通用能力防退化基线，监测是否出现灾难性遗忘或指令退化",
+        "避坑与合规注意": "严禁入训；评测时须冻结统一提示词模板与解码参数，确保不同数据配方横向可比。"
+      },
+      "domain": "general_reasoning_and_code",
+      "subdomain": "anti_forgetting_benchmarks",
+      "modality": "qa_benchmark",
+      "primary_modality": "qa_benchmark",
+      "modalities": [
+        "qa_benchmark",
+        "code"
+      ],
+      "language": "en+python",
+      "stage_tag": "eval_isolated",
+      "license": "MIT / Apache-2.0 / CC (per sub-benchmark)",
+      "license_verified": "MIT / Apache-2.0 / CC (per sub-benchmark)",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+      "est_download_size_mb": 85,
+      "official_url_probe": {
+        "url": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+        "http_status": 200,
+        "final_url": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "mmlu_pro_hf",
+          "url": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+          "method": "huggingface_dataset",
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "MIT",
+          "notes": "12K 10-choice reasoning questions (Parquet). Prefer HF dataset over 365 MB TIGER-AI-Lab/MMLU-Pro repo unless eval scripts are also needed."
+        },
+        {
+          "id": "mmlu_pro_github",
+          "url": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 365197,
+          "optional_harness": true,
+          "notes": "Official evaluation harness repo (listed in Notion)."
+        },
+        {
+          "id": "humaneval_plus_hf",
+          "url": "https://huggingface.co/datasets/evalplus/humanevalplus",
+          "method": "huggingface_dataset",
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "Apache-2.0",
+          "notes": "HumanEval+ augmented unit-test coding benchmark (Parquet/JSONL). Harness repo: https://github.com/evalplus/evalplus (Apache-2.0, 5.5 MB)."
+        },
+        {
+          "id": "livecodebench_hf",
+          "url": "https://huggingface.co/datasets/livecodebench/code_generation_lite",
+          "method": "huggingface_dataset",
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "CC (dataset) / MIT (harness)",
+          "notes": "Contamination-free competitive coding benchmark. Harness repo: https://github.com/LiveCodeBench/LiveCodeBench (MIT, 3.4 MB)."
+        },
+        {
+          "id": "ifeval_hf",
+          "url": "https://huggingface.co/datasets/google/IFEval",
+          "method": "huggingface_dataset",
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "Apache-2.0",
+          "notes": "Instruction-following verifiable constraint benchmark (`ifeval_input_data.jsonl`). Avoid cloning 1.2 GB google-research monorepo; pull sparse `instruction_following_eval/` only if verifier script is needed."
+        }
+      ],
+      "cleaning_rules": [
+        "Store all 4 sub-benchmarks strictly under `raw/eval_isolated/general_antiforgetting_eval_suite/<sub_benchmark>`.",
+        "Freeze prompt templates & decoding params for reproducible CPT anti-forgetting comparisons.",
+        "Register all prompts/problems in decontamination index."
+      ],
+      "compliance_flags": [
+        "STRICT_EVAL_ISOLATION: NEVER mix into training corpora.",
+        "LiveCodeBench HF dataset carries `license:cc` tag (eval-only usage unaffected)."
+      ]
+    },
+    {
+      "index": 13,
+      "source_id": "qcircuitbench",
+      "source_name": "QCircuitBench（北大）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881978c4becb0f977cdc7",
+      "classification": "included_eval_isolated",
+      "split_role": "eval_only_isolated",
+      "target_subdir": "raw/eval_isolated/qcircuitbench",
+      "never_mix_into_training": true,
+      "register_for_decontamination": true,
+      "notion_properties": {
+        "功能分类": "F6｜评测Benchmark（隔离）",
+        "领域归属": "通用量子",
+        "开源协议": "MIT",
+        "合规与状态": "仅作评测隔离（严禁入训）",
+        "数据规模": "25 类算法 / 12 万+ 样本｜0.5K–2K tok",
+        "推荐喂入阶段": "隔离｜仅作评测严禁入训",
+        "官方链接": "https://arxiv.org/abs/2410.07961"
+      },
+      "notion_details": {
+        "概述与规模": "覆盖 25 类量子算法、超 12 万样本（NeurIPS 2024，MIT）；约 0.5K–2K Token/题；面向 LLM 的大规模量子算法设计、线路生成与自动验证评测基准。",
+        "推荐使用方式": "适合基座摸底与开发期分算法族能力画像，测试集部分严禁入训",
+        "避坑与合规注意": "公开度高且部分算法族与本项目留出测试族重叠，须按算法族与拓扑哈希做好评测隔离。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_algorithm_design_benchmark",
+      "modality": "qa_benchmark",
+      "primary_modality": "qa_benchmark",
+      "modalities": [
+        "qa_benchmark",
+        "code",
+        "circuit_qasm"
+      ],
+      "language": "python+openqasm2+en",
+      "stage_tag": "eval_isolated",
+      "license": "MIT",
+      "license_verified": "MIT",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/EstelYang/QCircuitBench",
+      "est_download_size_mb": 820,
+      "official_url_probe": {
+        "url": "https://arxiv.org/abs/2410.07961",
+        "http_status": 200,
+        "final_url": "https://arxiv.org/abs/2410.07961",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "qcircuitbench_github",
+          "url": "https://github.com/EstelYang/QCircuitBench",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "repo_size_kb": 819984,
+          "resolved_from": "https://arxiv.org/abs/2410.07961",
+          "notes": "NeurIPS 2024 PKU QCircuitBench (25 algorithm families, 120K+ samples across Algorithm_Design, Cirq_Version, Oracle_Construction, Random_Circuits, benchmark_subset, lm_eval_tasks)."
+        }
+      ],
+      "cleaning_rules": [
+        "Store strictly under `raw/eval_isolated/qcircuitbench` and `cleaned/eval_isolated/`.",
+        "Ignore rendered `.png` circuit diagrams during text/code decontamination indexing.",
+        "Build both text n-gram AND circuit topology hash index to prevent leakage into training sets (overlaps held-out algorithm families)."
+      ],
+      "compliance_flags": [
+        "STRICT_EVAL_ISOLATION: NEVER mix test/benchmark samples into training corpora."
+      ]
+    },
+    {
+      "index": 14,
+      "source_id": "neura_parse_quantum_v3_1_0",
+      "source_name": "Neura Parse 量子编译与编程 v3.1.0",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8819ba4e2d82b39ae816d",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/neura_parse_quantum_v3_1_0",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F5｜手册教程与论文语料",
+        "领域归属": "通用量子",
+        "开源协议": "CC-BY-4.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "约 10.3 万条 Parquet｜0.8K–2.5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://huggingface.co/datasets/Neura-parse/quantum-compilation-and-programming"
+      },
+      "notion_details": {
+        "概述与规模": "约 10.3 万条开源 Parquet 文档记录（CC-BY-4.0）；约 0.8K–2.5K Token/条；量子编译原理、量子编程文档、QASM 代码片段与技术解析混合语料。",
+        "推荐使用方式": "用于阶段 A 宽口径量子语言与编译知识打底，补充海量自然语言与代码混排样本",
+        "避坑与合规注意": "同系列硬件物理子集需逐项核查许可；入库前须过版本号筛选与拓扑/语义去重。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_compilation_and_programming",
+      "modality": "structured_data",
+      "primary_modality": "structured_data",
+      "modalities": [
+        "structured_data",
+        "doc_markdown",
+        "code",
+        "circuit_qasm"
+      ],
+      "language": "en+python+openqasm3",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "CC-BY-4.0",
+      "license_verified": "CC-BY-4.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://huggingface.co/datasets/Neura-parse/quantum-compilation-and-programming",
+      "est_download_size_mb": 21,
+      "official_url_probe": {
+        "url": "https://huggingface.co/datasets/Neura-parse/quantum-compilation-and-programming",
+        "http_status": 200,
+        "final_url": "https://huggingface.co/datasets/Neura-parse/quantum-compilation-and-programming",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "neura_parse_hf",
+          "url": "https://huggingface.co/datasets/Neura-parse/quantum-compilation-and-programming",
+          "method": "huggingface_dataset",
+          "hf_files": [
+            "data/train-00000-of-00001.parquet",
+            "data/test-00000-of-00001.parquet",
+            "sources.yaml",
+            "taxonomy.yaml",
+            "audit/release_audit.json"
+          ],
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "CC-BY-4.0",
+          "size_bytes_verified": 20521718,
+          "notes": "Release v3.1.0: 115,025 total rows (train 18.4 MB + test 2.1 MB Parquet; Notion estimate ~103K corresponds to train split)."
+        }
+      ],
+      "cleaning_rules": [
+        "Filter out deprecated SDK version mentions (Qiskit 0.x) and run exact + MinHash near-dedup + QASM/code decontamination against eval benchmarks.",
+        "Keep `sources.yaml` and `audit/release_audit.json` in provenance manifest; do NOT blindly pull other Neura Parse hardware-physics subsets without checking their individual licenses."
+      ],
+      "compliance_flags": [
+        "Inspect `data/test-00000-of-00001.parquet` split separately (keep as held-out validation or verify non-overlap before training)."
+      ]
+    },
+    {
+      "index": 15,
+      "source_id": "baqis_zap",
+      "source_name": "北京量子院 ZAP（中性原子编译）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881a19a05d8ccda582f80",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/baqis_zap",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F3｜中性原子硬件与调度",
+        "领域归属": "中性原子专属",
+        "开源协议": "MIT",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千行分区编译源码｜1.5K–3.5K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/BAQIS-Quantum/neutral-atom-compilation"
+      },
+      "notion_details": {
+        "概述与规模": "数千行中性原子分区编译源码与架构配置（MIT）；约 1.5K–3.5K Token/文件；中性原子分区架构建模（zap/、architecture/）、原子穿梭调度与编译参考实现。",
+        "推荐使用方式": "用于阶段 B 中性原子编译聚焦，并与 MQT QMAP 联合作为 S3 通道参考调度轨迹生成器",
+        "避坑与合规注意": "采集时保留完整架构配置与路由函数上下文，避免截断硬件约束定义。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_zoned_compiler",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "structured_data"
+      ],
+      "language": "python+en+zh",
+      "stage_tag": "stage_2_neutral_atom",
+      "license": "MIT",
+      "license_verified": "MIT",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/BAQIS-Quantum/neutral-atom-compilation",
+      "est_download_size_mb": 14,
+      "official_url_probe": {
+        "url": "https://github.com/BAQIS-Quantum/neutral-atom-compilation",
+        "http_status": 200,
+        "final_url": "https://github.com/BAQIS-Quantum/neutral-atom-compilation",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "baqis_zap_github",
+          "url": "https://github.com/BAQIS-Quantum/neutral-atom-compilation",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "repo_size_kb": 13450,
+          "notes": "BAQIS ZAP zoned neutral-atom architecture compiler (`zap/`, `architecture/`)."
+        }
+      ],
+      "cleaning_rules": [
+        "Keep architecture specification files (`architecture/`) bundled with routing/scheduling functions (`zap/`) without truncating hardware constraint definitions."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 16,
+      "source_id": "arxiv_quant_ph_compilation_papers",
+      "source_name": "arXiv quant-ph 量子编译与中性原子论文",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881a69209c10c9fb16373",
+      "classification": "ambiguous",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/pending_review/arxiv_quant_ph_compilation_papers",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F5｜手册教程与论文语料",
+        "领域归属": "通用量子",
+        "开源协议": "按单篇核对（CC BY / arXiv）",
+        "合规与状态": "科研限流/需核查许可",
+        "数据规模": "数千篇论文 .tex 源码｜6K–15K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/arXiv/arxiv-docs/blob/develop/source/help/bulk_data_s3.md"
+      },
+      "notion_details": {
+        "概述与规模": "数千篇精选量子编译、门综合与中性原子硬件论文 .tex 源码（按单篇核对许可）；约 6K–15K Token/篇；里德堡门物理、分区路由算法、ZX 化简与容错编译前沿论文。",
+        "推荐使用方式": "阶段 A 深度原理补强源，拉取 .tex 或保公式解析；建议改写为“原文 + 阅读理解问答”并与代码混喂",
+        "避坑与合规注意": "单喂生硬学术纯文本对指令与代码能力提分有限，且须核对单篇开源许可并隔离评测引用线路。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "research_papers_latex",
+      "modality": "paper_latex",
+      "primary_modality": "paper_latex",
+      "modalities": [
+        "paper_latex"
+      ],
+      "language": "latex+en",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Per-paper (arXiv non-exclusive default vs CC-BY-4.0 / CC0 subset)",
+      "license_verified": "Per-paper (arXiv non-exclusive default vs CC-BY-4.0 / CC0 subset)",
+      "license_tier": "tier_2_per_paper_license_check",
+      "source_url": "https://export.arxiv.org/api/query",
+      "est_download_size_mb": 3000,
+      "official_url_probe": {
+        "url": "https://github.com/arXiv/arxiv-docs/blob/develop/source/help/bulk_data_s3.md",
+        "http_status": 200,
+        "final_url": "https://github.com/arXiv/arxiv-docs/blob/develop/source/help/bulk_data_s3.md",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "arxiv_export_api_targeted",
+          "url": "https://export.arxiv.org/api/query",
+          "method": "arxiv_api_eprint",
+          "http_status": 200,
+          "verified_license": "Per-paper (filter via OAI-PMH license metadata to CC-BY-4.0/CC0 for commercial use)",
+          "resolved_from": "https://github.com/arXiv/arxiv-docs/blob/develop/source/help/bulk_data_s3.md",
+          "notes": "Free polite alternative (1 req / 3s): query cat:quant-ph with targeted compilation/neutral-atom/ZX/transpiler keywords and fetch `.tex` via `https://arxiv.org/e-print/<arxiv_id>`."
+        },
+        {
+          "id": "arxiv_s3_bulk_requester_pays",
+          "url": "s3://arxiv/src/",
+          "docs_url": "https://github.com/arXiv/arxiv-docs/blob/develop/source/help/bulk_data_s3.md",
+          "method": "aws_s3_requester_pays",
+          "http_status": 200,
+          "requires_aws_credentials_and_payment": true,
+          "notes": "Full arXiv S3 bulk source bucket requires AWS credentials and pays egress fees (terabytes total); unnecessary if targeting a few thousand quant-ph papers."
+        }
+      ],
+      "cleaning_rules": [
+        "Filter strictly by OAI-PMH per-paper license (keep CC-BY-4.0 / CC0 for commercial pre-training; quarantine default arXiv non-exclusive license unless approved for internal R&D).",
+        "Parse `.tex` with formula-preserving cleaner; strip bibliography bloat, TikZ boilerplate, and author/email PII.",
+        "Decontaminate against `QuSpect/arxiv-circuits` and `NA-CompBench Test-Tier3` paper IDs!"
+      ],
+      "compliance_flags": [
+        "AMBIGUOUS_ACCESS_AND_LICENSE: Listed URL points to paid AWS S3 Requester-Pays bulk docs; no fixed paper ID list is specified; most arXiv papers use non-exclusive distribution license rather than CC-BY."
+      ],
+      "ambiguity_reason": "Paid AWS S3 requester-pays bulk link + open-ended topic scope ('数千篇') + per-paper license filtering required (CC-BY vs default arXiv license).",
+      "recommended_resolution": "Confirm (1) using free polite `export.arxiv.org` API + OAI-PMH metadata query for targeted quant-ph compilation/neutral-atom/Rydberg/ZX papers (cap e.g. 3,000–5,000 papers), and (2) whether to restrict strictly to CC-BY/CC0 papers for commercial vendor compatibility."
+    },
+    {
+      "index": 17,
+      "source_id": "existing_project_na_verifier_v2",
+      "source_name": "本项目 NA-Verifier-v2（分层硬校验器）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881a89462d89e59b9563c",
+      "classification": "excluded_existing_project",
+      "split_role": null,
+      "target_subdir": null,
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F4｜等价验证与测试工具",
+        "领域归属": "中性原子专属",
+        "开源协议": "项目自有",
+        "合规与状态": "已有/可直接使用",
+        "数据规模": "项目自研分层校验器｜0.3K–1K tok",
+        "推荐喂入阶段": "工具｜等价校验与排错",
+        "官方链接": "https://github.com/Xiao-diLi/na-compiler-agent-llm"
+      },
+      "notion_details": {
+        "概述与规模": "项目自研核心校验工具集（支持 ≤30q 精确校验与 >30q 局部切片兜底）；约 0.3K–1K Token/条报错日志；分层量子线路数学等价校验、中性原子硬件约束检查与结构化报错日志生成器。",
+        "推荐使用方式": "合成数据 100% 过检守门工具；可将拦截下来的“错误线路 + 报错日志 + 物理原因 + 修正线路”编成 CPT 排错语料",
+        "避坑与合规注意": "排错语料回流仅按抽象错因补充，严禁针对留出测试题定制造题。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_verification",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code"
+      ],
+      "language": "python",
+      "stage_tag": "excluded_existing_project",
+      "license": "项目自有",
+      "license_verified": "项目自有",
+      "license_tier": "excluded_existing_project",
+      "source_url": "https://github.com/Xiao-diLi/na-compiler-agent-llm",
+      "est_download_size_mb": 0,
+      "official_url_probe": {
+        "url": "https://github.com/Xiao-diLi/na-compiler-agent-llm",
+        "http_status": 404,
+        "final_url": null,
+        "error": "HTTP Error 404: Not Found"
+      },
+      "download_targets": [],
+      "cleaning_rules": [],
+      "compliance_flags": [
+        "EXCLUDED_EXISTING_PROJECT"
+      ],
+      "exclusion_reason": "Existing project-owned tool/dataset (`开源协议: 项目自有`, `合规与状态: 已有/可直接使用`, private repo `Xiao-diLi/na-compiler-agent-llm` -> HTTP 404). Excluded per user instruction ('除了现有项目数据不收集以外')."
+    },
+    {
+      "index": 18,
+      "source_id": "ucla_vast_zac",
+      "source_name": "UCLA-VAST ZAC",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881acb11ad44e24aab2a1",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/ucla_vast_zac",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F3｜中性原子硬件与调度",
+        "领域归属": "中性原子专属",
+        "开源协议": "BSD-3-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千行双区编译源码｜1.5K–3.5K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/UCLA-VAST/ZAC"
+      },
+      "notion_details": {
+        "概述与规模": "数千行双区编译源码与测试基准（BSD-3-Clause）；约 1.5K–3.5K Token/文件；计算区—存储区双区中性原子架构编译器与纠缠区驻留复用调度器源码。",
+        "推荐使用方式": "用于阶段 B 补强双区中性原子架构下的原子驻留复用与穿梭距离压缩能力，并作为 S3 调度轨迹来源",
+        "避坑与合规注意": "支持 CZ/U3 驻留复用但不支持 CCZ，调用前需确保输入线路已分解为两比特门集。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_dual_zone_compiler",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "circuit_qasm"
+      ],
+      "language": "python+en",
+      "stage_tag": "stage_2_neutral_atom",
+      "license": "BSD-3-Clause",
+      "license_verified": "BSD-3-Clause",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/UCLA-VAST/ZAC",
+      "est_download_size_mb": 3,
+      "official_url_probe": {
+        "url": "https://github.com/UCLA-VAST/ZAC",
+        "http_status": 200,
+        "final_url": "https://github.com/UCLA-VAST/ZAC",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "ucla_vast_zac_github",
+          "url": "https://github.com/UCLA-VAST/ZAC",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "BSD-3-Clause",
+          "repo_size_kb": 2662,
+          "notes": "Dual-zone (storage + entanglement zone) neutral-atom compiler with reuse-aware shuttling scheduler."
+        }
+      ],
+      "cleaning_rules": [
+        "Preserve full compiler modules and test benchmarks; annotate hardware gate constraint (supports CZ/U3 reuse, not CCZ)."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 19,
+      "source_id": "qiskit_textbook_and_quantumkatas",
+      "source_name": "Qiskit Textbook 归档 & Microsoft QuantumKatas",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881b9877cdc46141de83c",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/qiskit_textbook_and_quantumkatas",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F5｜手册教程与论文语料",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0 / MIT",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数百节教学与练习题｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/microsoft/QuantumKatas"
+      },
+      "notion_details": {
+        "概述与规模": "数百节教学 Notebook 与算法分步练习题（Apache-2.0 / MIT）；约 1.5K–4K Token/节；经典量子算法原理推导、量子门几何直觉、分步编程练习与标准解答。",
+        "推荐使用方式": "用于阶段 A 补强经典量子算法与门级推导的清晰教学表述",
+        "避坑与合规注意": "Qiskit Textbook 归档中的旧版 0.x 代码严禁直接入训，须仅保留物理/数学推导正文，或先迁移至 Qiskit 2.x 并通过校验。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_pedagogy_tutorials",
+      "modality": "notebook",
+      "primary_modality": "notebook",
+      "modalities": [
+        "notebook",
+        "doc_markdown",
+        "code"
+      ],
+      "language": "en+qsharp+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "MIT / Apache-2.0",
+      "license_verified": "MIT / Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/microsoft/QuantumKatas",
+      "est_download_size_mb": 190,
+      "official_url_probe": {
+        "url": "https://github.com/microsoft/QuantumKatas",
+        "http_status": 200,
+        "final_url": "https://github.com/microsoft/QuantumKatas",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "microsoft_quantumkatas_github",
+          "url": "https://github.com/microsoft/QuantumKatas",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "repo_size_kb": 8978,
+          "notes": "Self-paced quantum computing tutorials & exercises with reference solutions."
+        },
+        {
+          "id": "qiskit_textbook_archive_github",
+          "url": "https://github.com/Qiskit/textbook",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "archived": true,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 181326,
+          "notes": "Archived Qiskit Textbook notebooks (Companion repo from bundle)."
+        }
+      ],
+      "cleaning_rules": [
+        "CRITICAL for `Qiskit/textbook`: NEVER ingest raw legacy Qiskit 0.x code cells directly! Extract Markdown/LaTeX physics & algorithm derivation prose ONLY, OR migrate code cells to Qiskit 2.x and pass unit verification before training.",
+        "Strip binary/PNG base64 outputs from `.ipynb` notebooks."
+      ],
+      "compliance_flags": [
+        "LEGACY_API_HAZARD: Qiskit/textbook is archived and contains Qiskit 0.x code — mandatory code-cell stripping/filtering during cleaning."
+      ]
+    },
+    {
+      "index": 20,
+      "source_id": "existing_project_na_compbench",
+      "source_name": "NA-CompBench（Dev 316 + 封存 Test 430）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881c290efec1f1e2a9f61",
+      "classification": "excluded_existing_project",
+      "split_role": null,
+      "target_subdir": null,
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F6｜评测Benchmark（隔离）",
+        "领域归属": "中性原子专属",
+        "开源协议": "项目自有",
+        "合规与状态": "仅作评测隔离（严禁入训）",
+        "数据规模": "746 题（4–384q 三档）｜0.8K–4K tok",
+        "推荐喂入阶段": "隔离｜仅作评测严禁入训",
+        "官方链接": "https://github.com/Xiao-diLi/na-compiler-agent-llm"
+      },
+      "notion_details": {
+        "概述与规模": "746 道项目自研中性原子编译评测题（Dev 316 + 封存 Test 430，4–384 比特三档）；约 0.8K–4K Token/题；含 H01–H05 五大留出算法族与 Test-Tier3 新文献盲测。",
+        "推荐使用方式": "日常开发快评用 Dev-Core60，最终验收用封存 Test 430，分“同分布”与“未见算法族”汇报多项编译指标",
+        "避坑与合规注意": "严禁入训，采集、清洗与合成全流程必须与该评测集做严格拓扑与文本双向去污染隔离。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_compilation_benchmark",
+      "modality": "qa_benchmark",
+      "primary_modality": "qa_benchmark",
+      "modalities": [
+        "qa_benchmark",
+        "circuit_qasm"
+      ],
+      "language": "openqasm2+json",
+      "stage_tag": "excluded_existing_project",
+      "license": "项目自有",
+      "license_verified": "项目自有",
+      "license_tier": "excluded_existing_project",
+      "source_url": "https://github.com/Xiao-diLi/na-compiler-agent-llm",
+      "est_download_size_mb": 0,
+      "official_url_probe": {
+        "url": "https://github.com/Xiao-diLi/na-compiler-agent-llm",
+        "http_status": 404,
+        "final_url": null,
+        "error": "HTTP Error 404: Not Found"
+      },
+      "download_targets": [],
+      "cleaning_rules": [],
+      "compliance_flags": [
+        "EXCLUDED_EXISTING_PROJECT",
+        "DOWNSTREAM_DECONTAM_REQUIREMENT: Even though not re-collected here, its held-out algorithm families H01–H05 (notably H01=`qwalk` in MQT Bench) and Test-Tier3 must STILL be excluded/decontaminated from all external training sets."
+      ],
+      "exclusion_reason": "Existing project-owned benchmark (`开源协议: 项目自有`, private repo `Xiao-diLi/na-compiler-agent-llm` -> HTTP 404). Excluded from external data collection per user instruction."
+    },
+    {
+      "index": 21,
+      "source_id": "quantum_api_drift",
+      "source_name": "quantum-api-drift（SDK 跨版本漂移基准）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881cc8682d90ff6bb91d5",
+      "classification": "included_eval_isolated",
+      "split_role": "eval_only_isolated",
+      "target_subdir": "raw/eval_isolated/quantum_api_drift",
+      "never_mix_into_training": true,
+      "register_for_decontamination": true,
+      "notion_properties": {
+        "功能分类": "F6｜评测Benchmark（隔离）",
+        "领域归属": "通用量子",
+        "开源协议": "开源学术基准",
+        "合规与状态": "仅作评测隔离（严禁入训）",
+        "数据规模": "50 题 × 3 版 Qiskit｜0.3K–0.8K tok",
+        "推荐喂入阶段": "隔离｜仅作评测严禁入训",
+        "官方链接": "https://arxiv.org/abs/2607.04072"
+      },
+      "notion_details": {
+        "概述与规模": "50 道跨版本任务 × 3 版 Qiskit（v0.43 / v1.3 / v2.0，arXiv:2607.04072）；约 0.3K–0.8K Token/题；专测大模型在量子 SDK 跨版本升级时的旧接口记忆惯性与迁移准确率。",
+        "推荐使用方式": "用于模块 1 基座能力诊断与 CPT 后版本惯性复测，验证新版接口是否成功覆盖旧版记忆",
+        "避坑与合规注意": "严禁入训；评测时须按不同目标版本分别统计废弃接口误用率。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "sdk_version_drift_benchmark",
+      "modality": "qa_benchmark",
+      "primary_modality": "qa_benchmark",
+      "modalities": [
+        "qa_benchmark",
+        "code"
+      ],
+      "language": "python+en",
+      "stage_tag": "eval_isolated",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://huggingface.co/datasets/arasyi/quantum-api-drift",
+      "est_download_size_mb": 1,
+      "official_url_probe": {
+        "url": "https://arxiv.org/abs/2607.04072",
+        "http_status": 200,
+        "final_url": "https://arxiv.org/abs/2607.04072",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "quantum_api_drift_hf",
+          "url": "https://huggingface.co/datasets/arasyi/quantum-api-drift",
+          "method": "huggingface_dataset",
+          "hf_files": [
+            "data/benchmark.jsonl",
+            "data/version_anchored.jsonl",
+            "migration_notes/v0_to_v1.txt",
+            "migration_notes/v1_to_v2.txt"
+          ],
+          "http_status": 200,
+          "gated": false,
+          "verified_license": "Apache-2.0",
+          "resolved_from": "https://arxiv.org/abs/2607.04072",
+          "notes": "50 cross-version Qiskit tasks × 3 SDK versions (v0.43, v1.3, v2.0 = 150 version-anchored prompts). Contains explicit Apache-2.0 LICENSE + NOTICE."
+        },
+        {
+          "id": "quantum_api_drift_github",
+          "url": "https://github.com/arasyi/quantum-api-drift",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "None in repo root (Apache-2.0 on HF dataset)",
+          "repo_size_kb": 111,
+          "notes": "Evaluation scripts and prompts harness."
+        }
+      ],
+      "cleaning_rules": [
+        "Store strictly under `raw/eval_isolated/quantum_api_drift` and `cleaned/eval_isolated/`.",
+        "Index all 50 tasks & 150 version-anchored prompts for decontamination."
+      ],
+      "compliance_flags": [
+        "STRICT_EVAL_ISOLATION: NEVER mix into training corpora."
+      ]
+    },
+    {
+      "index": 22,
+      "source_id": "quera_bloqade_kirin",
+      "source_name": "QuEra Bloqade / Bloqade Circuit / Kirin",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881ce8fdccb040e17baa7",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/quera_bloqade_kirin",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F3｜中性原子硬件与调度",
+        "领域归属": "中性原子专属",
+        "开源协议": "Apache-2.0（附 LLVM 例外）",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行 SDK 与 Kirin IR｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 3｜末段精品上采样",
+        "官方链接": "https://github.com/QuEraComputing/bloqade"
+      },
+      "notion_details": {
+        "概述与规模": "数万行官方 SDK 源码、Kirin IR 与 80 比特 Gemini 文档（Apache-2.0 附 LLVM 例外）；约 1.5K–4K Token/文件；QuEra 中性原子硬件架构、GlobalR/LocalRz/CZ 门集、原子穿梭通道与噪声模型。",
+        "推荐使用方式": "中性原子编译精品语料，源码与文档按仓库依赖成对采集并在末段 10–20% 上采样",
+        "避坑与合规注意": "部分版本导出链路在 qft8 等线路上存在微小态偏差，凡用作合成或验证链路均须过终审等价校验。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_sdk_and_ir",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "notebook"
+      ],
+      "language": "python+en",
+      "stage_tag": "stage_3_high_quality_upsample",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_verified": "Apache-2.0 WITH LLVM-exception",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/QuEraComputing/bloqade",
+      "est_download_size_mb": 242,
+      "official_url_probe": {
+        "url": "https://github.com/QuEraComputing/bloqade",
+        "http_status": 200,
+        "final_url": "https://github.com/QuEraComputing/bloqade",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "quera_bloqade_github",
+          "url": "https://github.com/QuEraComputing/bloqade",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0 WITH LLVM-exception",
+          "repo_size_kb": 60696,
+          "notes": "Main QuEra Bloqade neutral-atom SDK & Gemini/Aquila docs."
+        },
+        {
+          "id": "quera_bloqade_circuit_github",
+          "url": "https://github.com/QuEraComputing/bloqade-circuit",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0 WITH LLVM-exception",
+          "repo_size_kb": 15039,
+          "notes": "Digital quantum circuit eDSL & lowering passes for neutral-atom hardware."
+        },
+        {
+          "id": "quera_kirin_github",
+          "url": "https://github.com/QuEraComputing/kirin",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0 WITH LLVM-exception",
+          "repo_size_kb": 127723,
+          "notes": "Kirin Kernel Intermediate Representation Infrastructure (compiler dialects & IR passes)."
+        },
+        {
+          "id": "quera_bloqade_lanes_github",
+          "url": "https://github.com/QuEraComputing/bloqade-lanes",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 38538,
+          "optional_companion": true,
+          "notes": "Bonus QuEra neutral-atom atom-shuttling lanes compiler module."
+        }
+      ],
+      "cleaning_rules": [
+        "Pack source + docs per repo dependency topology for Stage 3 upsampling.",
+        "Synthesis caveat: certain export versions show minor state deviations on circuits like `qft8` — require exact equivalence check if used for synthetic data."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 23,
+      "source_id": "pennylane_official_demos",
+      "source_name": "PennyLane Official Demos（教科书级教程）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881f9a924c002cd4936e4",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/pennylane_official_demos",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F5｜手册教程与论文语料",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "200+ 篇图文公式教程｜2.5K–6K tok",
+        "推荐喂入阶段": "阶段 3｜末段精品上采样",
+        "官方链接": "https://github.com/PennyLaneAI/qml"
+      },
+      "notion_details": {
+        "概述与规模": "约 200+ 篇教科书级图文混排教程（Apache-2.0，Xanadu）；约 2.5K–6K Token/篇；物理背景、LaTeX 公式推导、可运行 Python/PennyLane 代码与结果解读完整串联。",
+        "推荐使用方式": "教育价值极高的精品语料，适合末段 10–20% 上采样，也可作为高质量教学改写模板",
+        "避坑与合规注意": "清洗时使用保公式解析器保留完整 LaTeX 推导，避免破坏公式与代码间的对应关系。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_tutorials_and_qml",
+      "modality": "doc_markdown",
+      "primary_modality": "doc_markdown",
+      "modalities": [
+        "doc_markdown",
+        "code",
+        "notebook"
+      ],
+      "language": "en+python",
+      "stage_tag": "stage_3_high_quality_upsample",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/PennyLaneAI/demos",
+      "est_download_size_mb": 120,
+      "official_url_probe": {
+        "url": "https://github.com/PennyLaneAI/qml",
+        "http_status": 200,
+        "final_url": "https://github.com/PennyLaneAI/demos",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "pennylane_demos_github",
+          "url": "https://github.com/PennyLaneAI/demos",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 423365,
+          "resolved_from": "https://github.com/PennyLaneAI/qml",
+          "notes": "200+ textbook-grade RST/Sphinx-gallery Python demos with LaTeX derivations. Repo renamed/redirected from PennyLaneAI/qml -> PennyLaneAI/demos; MUST use `--depth 1` (423 MB full history)."
+        }
+      ],
+      "cleaning_rules": [
+        "Parse Sphinx-gallery `.py` / `.rst` demos preserving LaTeX math equations paired with executable PennyLane Python code.",
+        "Skip binary image assets (`_static/`, `.png`, `.svg`)."
+      ],
+      "compliance_flags": [
+        "URL redirect observed: https://github.com/PennyLaneAI/qml -> https://github.com/PennyLaneAI/demos (200 OK)."
+      ]
+    },
+    {
+      "index": 24,
+      "source_id": "existing_project_task_ir_82k",
+      "source_name": "项目自有 Task-IR 多表示记录",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881079113e3240a938596",
+      "classification": "excluded_existing_project",
+      "split_role": null,
+      "target_subdir": null,
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "中性原子专属",
+        "开源协议": "项目自有",
+        "合规与状态": "已有/可直接使用",
+        "数据规模": "82,638 条多表示记录｜0.5K–2K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/Xiao-diLi/na-compiler-agent-llm/releases/tag/v0.1.0-data"
+      },
+      "notion_details": {
+        "概述与规模": "82,638 条项目自有结构化多表示记录；约 0.5K–2K Token/条；保留原始高层 QASM、中间表示与中性原子局域原生门集之间的严格等价转换链条。",
+        "推荐使用方式": "阶段 B 跨表示对齐 CPT 的主力存量数据，教模型掌握高层线路到中性原子门集的完整等价改写",
+        "避坑与合规注意": "使用前须按原题 ID 清点去重，并与后训练/留出测试集完成严格拓扑去污染。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_multi_representation_ir",
+      "modality": "structured_data",
+      "primary_modality": "structured_data",
+      "modalities": [
+        "structured_data",
+        "circuit_qasm"
+      ],
+      "language": "openqasm2+json",
+      "stage_tag": "excluded_existing_project",
+      "license": "项目自有",
+      "license_verified": "项目自有",
+      "license_tier": "excluded_existing_project",
+      "source_url": "https://github.com/Xiao-diLi/na-compiler-agent-llm/releases/tag/v0.1.0-data",
+      "est_download_size_mb": 0,
+      "official_url_probe": {
+        "url": "https://github.com/Xiao-diLi/na-compiler-agent-llm/releases/tag/v0.1.0-data",
+        "http_status": 404,
+        "final_url": null,
+        "error": "HTTP Error 404: Not Found"
+      },
+      "download_targets": [],
+      "cleaning_rules": [],
+      "compliance_flags": [
+        "EXCLUDED_EXISTING_PROJECT"
+      ],
+      "exclusion_reason": "Existing project-owned dataset (82,638 records, `开源协议: 项目自有`, `合规与状态: 已有/可直接使用`, private release `Xiao-diLi/na-compiler-agent-llm/releases/tag/v0.1.0-data` -> HTTP 404). Excluded per user instruction."
+    },
+    {
+      "index": 25,
+      "source_id": "nwqbench",
+      "source_name": "NWQBench（PNNL）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8810ca532d155c123d83b",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/nwqbench",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "BSD-3-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "400+ 条 QASM（3–100+q）｜0.5K–5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/pnnl/NWQBench"
+      },
+      "notion_details": {
+        "概述与规模": "约 400+ 条开源 QASM 基准线路（3–100+ 比特，BSD-3-Clause，太平洋西北国家实验室）；约 0.5K–5K Token/条；覆盖量子化学 UCCSD、Ising 动力学、密码原语与大规模算术线路。",
+        "推荐使用方式": "用于阶段 A 宽口径线路底盘补充与多算法族覆盖",
+        "避坑与合规注意": "入库前须解析剥离空闲比特与中途测量语句；因公开曝光度高，不放入封存终审评测集。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_circuit_benchmarks",
+      "modality": "circuit_qasm",
+      "primary_modality": "circuit_qasm",
+      "modalities": [
+        "circuit_qasm",
+        "code"
+      ],
+      "language": "openqasm2+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "BSD-3-Clause (Battelle Memorial Institute)",
+      "license_verified": "BSD-3-Clause (Battelle Memorial Institute)",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/pnnl/NWQBench",
+      "est_download_size_mb": 5,
+      "official_url_probe": {
+        "url": "https://github.com/pnnl/NWQBench",
+        "http_status": 200,
+        "final_url": "https://github.com/pnnl/NWQBench",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "nwqbench_github",
+          "url": "https://github.com/pnnl/NWQBench",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "BSD-3-Clause (Battelle)",
+          "repo_size_kb": 4797,
+          "notes": "400+ OpenQASM circuits (3–100+ qubits) covering UCCSD, Ising, crypto, arithmetic."
+        }
+      ],
+      "cleaning_rules": [
+        "Parse every `.qasm` file; detect and strip/flag idle qubits and mid-circuit measurement statements before training.",
+        "Do NOT use as held-out final eval (high public exposure)."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 26,
+      "source_id": "feynman_circuits",
+      "source_name": "Feynman（meamy/feynman）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88114b66ff9073a3f99b0",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/feynman_circuits",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "BSD-3-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "150+ 条容错算术线路｜0.4K–3K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/meamy/feynman"
+      },
+      "notion_details": {
+        "概述与规模": "约 150+ 条经典可逆算术与 Clifford+T 基准线路（BSD-3-Clause）；约 0.4K–3K Token/条；含 adder_8、barenco_tof、gf2^m_mult、mod5_4 等标准容错门优化基准。",
+        "推荐使用方式": "富含 Clifford+T/Toffoli 高层结构，极适合阶段 A 训练门分解与 T 门/双比特门压缩",
+        "避坑与合规注意": "采用 .qc 格式，入库前可同步转换为 OpenQASM 2/3 并做对称格式对照；公开度高不放终审集。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "fault_tolerant_clifford_t_circuits",
+      "modality": "circuit_qasm",
+      "primary_modality": "circuit_qasm",
+      "modalities": [
+        "circuit_qasm",
+        "code"
+      ],
+      "language": "qc+haskell+openqasm2",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "BSD-3-Clause",
+      "license_verified": "BSD-3-Clause",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/meamy/feynman",
+      "est_download_size_mb": 30,
+      "official_url_probe": {
+        "url": "https://github.com/meamy/feynman",
+        "http_status": 200,
+        "final_url": "https://github.com/meamy/feynman",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "feynman_github",
+          "url": "https://github.com/meamy/feynman",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "BSD-3-Clause",
+          "repo_size_kb": 30395,
+          "notes": "150+ reversible arithmetic & Clifford+T `.qc` benchmarks (`benchmarks/`) plus Haskell optimizer source."
+        }
+      ],
+      "cleaning_rules": [
+        "Convert `.qc` circuit benchmarks into canonical OpenQASM 2.0/3.0 and optionally retain paired `.qc <-> OpenQASM` format-translation views.",
+        "Also ingest Haskell circuit-optimization/verification source code."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 27,
+      "source_id": "google_qualtran",
+      "source_name": "Qualtran（Google）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881208cfde0bc865f8cd4",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/google_qualtran",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行容错 Bloqs 源码｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/quantumlib/Qualtran"
+      },
+      "notion_details": {
+        "概述与规模": "数万行容错量子算法模块化源码与资源估算文档（Apache-2.0）；约 1.5K–4K Token/文件；面向容错量子计算的 Bloqs 抽象、LCU 块编码、算术加法器、QSVT 与 T-count 复杂度分析。",
+        "推荐使用方式": "用于阶段 A 宽口径打底，补齐容错级算术、高层块编码抽象与资源估算语法",
+        "避坑与合规注意": "按模块依赖成组采集 Bloq 定义与分解测试，避免孤立单文件丢失接口上下文。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "fault_tolerant_bloqs_algorithms",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "notebook",
+        "doc_markdown"
+      ],
+      "language": "python+en",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/quantumlib/Qualtran",
+      "est_download_size_mb": 31,
+      "official_url_probe": {
+        "url": "https://github.com/quantumlib/Qualtran",
+        "http_status": 200,
+        "final_url": "https://github.com/quantumlib/Qualtran",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "google_qualtran_github",
+          "url": "https://github.com/quantumlib/Qualtran",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 30642,
+          "notes": "Fault-tolerant Bloqs abstractions, LCU block encodings, QSVT, arithmetic adders, T-count analysis."
+        }
+      ],
+      "cleaning_rules": [
+        "Pack Bloq definitions together with decomposition methods and unit tests per module to preserve interface context.",
+        "Strip binary plot outputs from tutorial notebooks."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 28,
+      "source_id": "pennylane_datasets",
+      "source_name": "PennyLane Datasets（Molecules / Spin / QSVT / KetGPT）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88125897ccc24fcb249a6",
+      "classification": "ambiguous",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/pending_review/pennylane_datasets",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "CC BY-SA 4.0（各子集核对）",
+        "合规与状态": "科研限流/需核查许可",
+        "数据规模": "数千组物化 + 1K 线路｜0.8K–3K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://pennylane.ai/datasets/"
+      },
+      "notion_details": {
+        "概述与规模": "数千组分子化学、自旋晶格、QSVT 相位角及约 1,000 条 KetGPT 结构保持合成线路（CC BY-SA 4.0，各子集需核对）；约 0.8K–3K Token/条；真实物理化学哈密顿量与高结构保真合成线路。",
+        "推荐使用方式": "用于阶段 A 扩充真实化学/自旋负载与 QSVT 参数分布",
+        "避坑与合规注意": "KetGPT 合成线路仅作低占比补充且必须 100% 过等价校验；同时评估 CC BY-SA 传染性许可边界。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_chemistry_spin_qsvt_circuits",
+      "modality": "structured_data",
+      "primary_modality": "structured_data",
+      "modalities": [
+        "structured_data",
+        "circuit_qasm"
+      ],
+      "language": "hdf5+openqasm2+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Per-subset (CC-BY-SA-4.0 / Apache-2.0; KetGPT upstream repo is AGPL-3.0)",
+      "license_verified": "Per-subset (CC-BY-SA-4.0 / Apache-2.0; KetGPT upstream repo is AGPL-3.0)",
+      "license_tier": "tier_2_copyleft_research_review",
+      "source_url": "https://pennylane.ai/datasets/",
+      "est_download_size_mb": 1500,
+      "official_url_probe": {
+        "url": "https://pennylane.ai/datasets/",
+        "http_status": 200,
+        "final_url": "https://pennylane.ai/datasets/",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "pennylane_data_api",
+          "url": "https://pennylane.ai/datasets/",
+          "method": "python_pkg_generator",
+          "pypi_package": "pennylane",
+          "python_api": "pennylane.data.list_datasets() / pennylane.data.load('qchem'|'qspin'|'qsvt'|'ketgpt', ...)",
+          "http_status": 200,
+          "verified_license": "Per-subset (CC-BY-SA-4.0; KetGPT upstream QML-Group/KetGPT is AGPL-3.0)",
+          "notes": "Direct S3 catalog JSON returns HTTP 403; must download HDF5 files programmatically via `pennylane.data` client."
+        }
+      ],
+      "cleaning_rules": [
+        "Check per-dataset license metadata before inclusion; keep KetGPT synthetic circuits at low mixing ratio and require 100% equivalence verification.",
+        "Convert HDF5 Hamiltonians/QSVT angles/KetGPT circuits into canonical JSON/OpenQASM text representations with metadata headers."
+      ],
+      "compliance_flags": [
+        "AMBIGUOUS_LICENSE_AND_SCOPE: Marked '科研限流/需核查许可' in Notion. CC BY-SA 4.0 ShareAlike copyleft across subsets AND upstream `QML-Group/KetGPT` generator code is AGPL-3.0.",
+        "Direct S3 metadata URLs return HTTP 403; requires `pip install pennylane` + explicit subset list/size cap (full qchem+qspin catalog is large)."
+      ],
+      "ambiguity_reason": "CC BY-SA 4.0 per-subset ShareAlike boundary + KetGPT upstream AGPL-3.0 + requires `pennylane.data` client and explicit subset selection cap.",
+      "recommended_resolution": "Confirm (1) which subsets/sizes to fetch via `pennylane.data.load` (e.g. representative `qchem`, `qspin`, `qsvt`, and whether to omit `ketgpt` due to AGPL-3.0 upstream), and (2) isolate under `train_tier2_cc_by_sa` for license review."
+    },
+    {
+      "index": 29,
+      "source_id": "originq_qpanda2_qpanda3",
+      "source_name": "本源 QPanda-2 & QPanda3 Skill",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8813fa88eea507b80b08c",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/originq_qpanda2_qpanda3",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行源码与中文文档｜1K–3K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/OriginQ/pyqpanda3-skill"
+      },
+      "notion_details": {
+        "概述与规模": "数万行 C++/Python 编译器源码与中文官方技术文档（Apache-2.0）；约 1K–3K Token/篇；本源量子编译器核心、OriginIR 中间表示、算法库与中文量子编程教程。",
+        "推荐使用方式": "用于阶段 A 补强中文量子编译术语、OriginIR 与 OpenQASM 跨表示对照能力",
+        "避坑与合规注意": "QPanda2 与 QPanda3 接口差异较大，入库时必须在元数据前缀中显式标注版本号。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "chinese_quantum_compiler_originir",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown"
+      ],
+      "language": "zh+cpp+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0 (QPanda-2 / QPanda3-doc / pyqpanda-algorithm); pyqpanda3-skill has no LICENSE file",
+      "license_verified": "Apache-2.0 (QPanda-2 / QPanda3-doc / pyqpanda-algorithm); pyqpanda3-skill has no LICENSE file",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/OriginQ/pyqpanda3-skill",
+      "est_download_size_mb": 41,
+      "official_url_probe": {
+        "url": "https://github.com/OriginQ/pyqpanda3-skill",
+        "http_status": 200,
+        "final_url": "https://github.com/OriginQ/pyqpanda3-skill",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "originq_pyqpanda3_skill_github",
+          "url": "https://github.com/OriginQ/pyqpanda3-skill",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MISSING_LICENSE_FILE (Notion lists Apache-2.0)",
+          "repo_size_kb": 6771,
+          "notes": "QPanda3 v1.3.0 AI programming skill kit (`qpanda3-programming/`). Note: no root LICENSE file in GitHub repo."
+        },
+        {
+          "id": "originq_qpanda2_github",
+          "url": "https://github.com/OriginQ/QPanda-2",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 20043,
+          "notes": "Companion repo from bundle: OriginQ QPanda-2 C++/Python compiler & OriginIR."
+        },
+        {
+          "id": "originq_qpanda3_doc_github",
+          "url": "https://github.com/OriginQ/QPanda3-doc",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 10986,
+          "notes": "Companion repo: official Chinese/English QPanda3 documentation."
+        },
+        {
+          "id": "originq_pyqpanda_algorithm_github",
+          "url": "https://github.com/OriginQ/pyqpanda-algorithm",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 3226,
+          "notes": "Companion repo: QPanda3 algorithm library."
+        }
+      ],
+      "cleaning_rules": [
+        "MANDATORY: Prefix every file with explicit version metadata (`sdk: qpanda2` vs `sdk: pyqpanda3`) because QPanda2 and QPanda3 APIs diverge substantially.",
+        "Skip duplicate `qpanda3-programming.zip` when ingesting already-unpacked `qpanda3-programming/` folder."
+      ],
+      "compliance_flags": [
+        "LICENSE_FILE_MISSING: `OriginQ/pyqpanda3-skill` lacks a root `LICENSE` file on GitHub (though `QPanda-2`, `QPanda3-doc`, and `pyqpanda-algorithm` are verified Apache-2.0). Verify license before commercial redistribution."
+      ]
+    },
+    {
+      "index": 30,
+      "source_id": "mqt_bench",
+      "source_name": "MQT Bench（慕尼黑工大）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88141aeb4f396d8dfe297",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/mqt_bench",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "MIT",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "约 7 万条（2–130q）｜0.5K–4K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/munich-quantum-toolkit/bench"
+      },
+      "notion_details": {
+        "概述与规模": "约 7 万条开源量子线路（2–130 比特，MIT）；约 0.5K–4K Token/条；按算法层（Level 1）→ 硬件无关 IR（Level 2）→ 目标门集 → 硬件映射四层组织的权威基准库。",
+        "推荐使用方式": "阶段 A 核心开源线路底盘，优先采集 Level 1/2 高层线路用于多编译器优化与中性原子转译",
+        "避坑与合规注意": "避开已塞满超导 SWAP 的 Level 4 映射层；且 qwalk 属留出测试族 H01，严禁入训。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_circuit_benchmarks",
+      "modality": "circuit_qasm",
+      "primary_modality": "circuit_qasm",
+      "modalities": [
+        "circuit_qasm",
+        "code",
+        "doc_markdown"
+      ],
+      "language": "openqasm2+openqasm3+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "MIT",
+      "license_verified": "MIT",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/munich-quantum-toolkit/bench",
+      "est_download_size_mb": 200,
+      "official_url_probe": {
+        "url": "https://github.com/munich-quantum-toolkit/bench",
+        "http_status": 200,
+        "final_url": "https://github.com/munich-quantum-toolkit/bench",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "mqt_bench_github",
+          "url": "https://github.com/munich-quantum-toolkit/bench",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "repo_size_kb": 16652,
+          "notes": "MQT Bench generator source code, benchmark definitions, and docs."
+        },
+        {
+          "id": "mqt_bench_pypi_generator",
+          "url": "https://pypi.org/project/mqt.bench/",
+          "method": "python_pkg_generator",
+          "pypi_package": "mqt.bench",
+          "verified_version": "2.4.0",
+          "http_status": 200,
+          "verified_license": "MIT",
+          "notes": "Generates Level 1 (`alg`) and Level 2 (`indep`) OpenQASM circuits locally across 2–130 qubits without scraping web UI."
+        }
+      ],
+      "cleaning_rules": [
+        "Generate/ingest Level 1 (algorithmic) and Level 2 (target-independent IR) circuits ONLY; EXCLUDE Level 4 superconducting-SWAP mapped circuits.",
+        "CRITICAL DECONTAMINATION RULE: STRICTLY EXCLUDE the `qwalk` algorithm family (held-out family H01 of NA-CompBench)!"
+      ],
+      "compliance_flags": [
+        "HELD_OUT_FAMILY_EXCLUSION: Must filter out `qwalk` (H01) and check against NA-CompBench H01–H05 held-out families."
+      ]
+    },
+    {
+      "index": 31,
+      "source_id": "queko_benchmark",
+      "source_name": "QUEKO（已知最优深度基准）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88160b4b1e2885e70bddd",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/queko_benchmark",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "BSD-3-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数百条最优深度线路｜0.6K–3K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/tbcdebug/QUEKO-benchmark"
+      },
+      "notion_details": {
+        "概述与规模": "数百条已知理论最优深度的合成量子线路（16–81 比特，BSD-3-Clause）；约 0.6K–3K Token/条；由目标硬件耦合图反向构造、具有严格已知最优深度的编译基准线路。",
+        "推荐使用方式": "用于阶段 A 补充无高层代数捷径的随机耦合与深度边界样本，锻炼模型处理复杂路由约束的能力",
+        "避坑与合规注意": "QUEKO 门角多为随机单比特门，侧重拓扑与深度优化，不宜过度占满代数化简配额。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "optimal_depth_routing_circuits",
+      "modality": "circuit_qasm",
+      "primary_modality": "circuit_qasm",
+      "modalities": [
+        "circuit_qasm",
+        "code"
+      ],
+      "language": "openqasm2+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "BSD-3-Clause",
+      "license_verified": "BSD-3-Clause",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/qu-tan-um/QUEKO-benchmark",
+      "est_download_size_mb": 14,
+      "official_url_probe": {
+        "url": "https://github.com/tbcdebug/QUEKO-benchmark",
+        "http_status": 200,
+        "final_url": "https://github.com/qu-tan-um/QUEKO-benchmark",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "queko_github",
+          "url": "https://github.com/qu-tan-um/QUEKO-benchmark",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "BSD-3-Clause",
+          "repo_size_kb": 14246,
+          "resolved_from": "https://github.com/tbcdebug/QUEKO-benchmark",
+          "notes": "16–81 qubit circuits with known theoretical optimal depth. Repo transferred/redirected from tbcdebug -> qu-tan-um."
+        }
+      ],
+      "cleaning_rules": [
+        "Tag circuits with topology/depth-routing metadata; cap mixing ratio so random single-qubit angles do not dominate algebraic simplification quota."
+      ],
+      "compliance_flags": [
+        "URL redirect observed: https://github.com/tbcdebug/QUEKO-benchmark -> https://github.com/qu-tan-um/QUEKO-benchmark (200 OK)."
+      ]
+    },
+    {
+      "index": 32,
+      "source_id": "bqskit",
+      "source_name": "BQSKit（UC Berkeley）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881649959d8dfe669f9c8",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/bqskit",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "BSD-3-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行数值综合源码｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/BQSKit/bqskit"
+      },
+      "notion_details": {
+        "概述与规模": "数万行数值综合与分块重综合编译器源码及文档（BSD-3-Clause）；约 1.5K–4K Token/文件；基于 LEAP / QSearch 的子线路分块切分、数值综合优化 Pass 与自定义管线源码。",
+        "推荐使用方式": "用于阶段 A 补强数值综合与分块重综合编译知识，同时可作为 S2 多编译器对比池求解器之一",
+        "避坑与合规注意": "数值综合在大比特上耗时较高，作合成求解器时需控制分块大小与 synthesis_epsilon 精度阈值。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "numerical_circuit_synthesis",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown"
+      ],
+      "language": "python+rust",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "BSD-3-Clause-LBNL",
+      "license_verified": "BSD-3-Clause-LBNL",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/BQSKit/bqskit",
+      "est_download_size_mb": 5,
+      "official_url_probe": {
+        "url": "https://github.com/BQSKit/bqskit",
+        "http_status": 200,
+        "final_url": "https://github.com/BQSKit/bqskit",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "bqskit_github",
+          "url": "https://github.com/BQSKit/bqskit",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "BSD-3-Clause-LBNL",
+          "repo_size_kb": 5187,
+          "notes": "UC Berkeley LEAP/QSearch block partitioning and numerical synthesis compiler framework."
+        }
+      ],
+      "cleaning_rules": [
+        "Ingest synthesis passes, partitioning modules, and compiler workflow docs; note `synthesis_epsilon` & block-size limits when used as S2 solver."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 33,
+      "source_id": "openqasm3_and_qir_spec",
+      "source_name": "OpenQASM 3 Specification & QIR",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8817396bde5b410881e31",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/openqasm3_and_qir_spec",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0 / MIT",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "完整官方规范与 BNF｜2K–6K tok",
+        "推荐喂入阶段": "阶段 3｜末段精品上采样",
+        "官方链接": "https://github.com/openqasm/openqasm"
+      },
+      "notion_details": {
+        "概述与规模": "完整语言规范文档、BNF 文法、标准门库与 QIR 规范（Apache-2.0 / MIT）；约 2K–6K Token/章；量子线路标准语法、门定义、经典控制流、时序指令与 LLVM-IR 级 QIR 规范。",
+        "推荐使用方式": "核心语法权威标准，建议在末段 10–20% 精品上采样，并配合阅读理解问答改写强化语法严谨性",
+        "避坑与合规注意": "明确区分 OpenQASM 2.0 与 3.0 的语法差异（如 qreg vs qubit[n]、for 循环与 extern 脉冲）。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "ir_and_language_specifications",
+      "modality": "doc_markdown",
+      "primary_modality": "doc_markdown",
+      "modalities": [
+        "doc_markdown",
+        "code",
+        "circuit_qasm"
+      ],
+      "language": "en+openqasm3+antlr+llvm_ir",
+      "stage_tag": "stage_3_high_quality_upsample",
+      "license": "Apache-2.0 (OpenQASM) / Community-Spec-1.0 + MIT (QIR)",
+      "license_verified": "Apache-2.0 (OpenQASM) / Community-Spec-1.0 + MIT (QIR)",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/openqasm/openqasm",
+      "est_download_size_mb": 13,
+      "official_url_probe": {
+        "url": "https://github.com/openqasm/openqasm",
+        "http_status": 200,
+        "final_url": "https://github.com/openqasm/openqasm",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "openqasm_spec_github",
+          "url": "https://github.com/openqasm/openqasm",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 12621,
+          "notes": "Authoritative OpenQASM 3 specification (RST), ANTLR4/BNF grammar, stdgates.inc, and examples."
+        },
+        {
+          "id": "qir_spec_github",
+          "url": "https://github.com/qir-alliance/qir-spec",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Community Specification License 1.0 (spec) / MIT (sample code)",
+          "repo_size_kb": 178,
+          "notes": "Companion repo from bundle: LLVM-IR based Quantum Intermediate Representation (QIR) specification."
+        }
+      ],
+      "cleaning_rules": [
+        "Clearly tag OpenQASM 2.0 vs OpenQASM 3.0 syntax sections (`qreg` vs `qubit[n]`, control flow, `defcal`).",
+        "Keep grammar (`.g4`/BNF), `stdgates.inc`, and RST specification chapters intact for Stage 3 upsampling."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 34,
+      "source_id": "supermarq_and_qedc",
+      "source_name": "SupermarQ & QED-C Benchmarks",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8817c9888f35d3d1ddb36",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/supermarq_and_qedc",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数十类生成式基准套件｜0.8K–2.5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/Infleqtion/client-superstaq"
+      },
+      "notion_details": {
+        "概述与规模": "数十类生成式应用级量子基准套件（Apache-2.0）；约 0.8K–2.5K Token/例；涵盖 QAOA、TFIM、HHL、振幅估计、GHZ、Mermin-Bell 等应用线路及 5 维线路特征向量计算器。",
+        "推荐使用方式": "运行导出脚本生成高层 QASM 用于阶段 A 训练，同时利用其特征向量（通信密度、纠缠比例、关键深度等）对全库语料做覆盖度核查",
+        "避坑与合规注意": "纠错码动态反馈实现单独归档，避免与静态线路混洗。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "application_circuit_benchmarks",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "circuit_qasm",
+        "notebook"
+      ],
+      "language": "python+openqasm2",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/Infleqtion/client-superstaq",
+      "est_download_size_mb": 314,
+      "official_url_probe": {
+        "url": "https://github.com/Infleqtion/client-superstaq",
+        "http_status": 200,
+        "final_url": "https://github.com/Infleqtion/client-superstaq",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "supermarq_client_superstaq_github",
+          "url": "https://github.com/Infleqtion/client-superstaq",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 66114,
+          "notes": "Contains `supermarq-benchmarks/` application benchmark generators and 5D circuit feature vector extractors."
+        },
+        {
+          "id": "qedc_benchmarks_github",
+          "url": "https://github.com/SRI-International/QC-App-Oriented-Benchmarks",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 248206,
+          "notes": "Companion repo from bundle: QED-C Application-Oriented Quantum Benchmarks (QFT, VQE, Grover, HHL, MaxCut, etc.)."
+        }
+      ],
+      "cleaning_rules": [
+        "Archive dynamic-feedback / QEC circuits separately from static unitary circuits.",
+        "Export high-level OpenQASM circuits and optionally compute SupermarQ 5D feature vectors for corpus coverage audits."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 35,
+      "source_id": "mnisq_circuits",
+      "source_name": "MNISQ（图像编码量子线路库）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88180bfbdd0e86fdc1956",
+      "classification": "ambiguous",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/pending_review/mnisq_circuits",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "CC BY-SA 4.0",
+        "合规与状态": "科研限流/需核查许可",
+        "数据规模": "约 495 万条（限流抽样）｜0.5K–1.5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://arxiv.org/abs/2306.16627"
+      },
+      "notion_details": {
+        "概述与规模": "约 495 万条量子机器学习与图像编码线路（CC BY-SA 4.0，仅建议限流抽样使用）；约 0.5K–1.5K Token/条；将 MNIST / Fashion-MNIST / Kuzushiji 图像编码为 10 比特量子线路。",
+        "推荐使用方式": "用于阶段 A 补充连续旋转角量子机器学习线路形态",
+        "避坑与合规注意": "同一门骨架重复度极高，严禁全量灌入！必须按门拓扑骨架哈希严格限流抽样（每类骨架仅保留少量代表），防止稀释真实算法分布。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "qml_image_encoding_circuits",
+      "modality": "circuit_qasm",
+      "primary_modality": "circuit_qasm",
+      "modalities": [
+        "circuit_qasm",
+        "code"
+      ],
+      "language": "openqasm2+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "CC-BY-SA-4.0",
+      "license_verified": "CC-BY-SA-4.0",
+      "license_tier": "tier_2_copyleft_research_review",
+      "source_url": "https://github.com/FujiiLabCollaboration/MNISQ-quantum-circuit-dataset",
+      "est_download_size_mb": 350,
+      "official_url_probe": {
+        "url": "https://arxiv.org/abs/2306.16627",
+        "http_status": 200,
+        "final_url": "https://arxiv.org/abs/2306.16627",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "mnisq_github",
+          "url": "https://github.com/FujiiLabCollaboration/MNISQ-quantum-circuit-dataset",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "CC-BY-SA-4.0",
+          "repo_size_kb": 5182,
+          "resolved_from": "https://arxiv.org/abs/2306.16627",
+          "notes": "Code, notebooks, and official S3 downloader script."
+        },
+        {
+          "id": "mnisq_s3_sample_zips",
+          "url": "https://qulacs-quantum-datasets.s3.us-west-1.amazonaws.com/",
+          "sample_urls": [
+            "https://qulacs-quantum-datasets.s3.us-west-1.amazonaws.com/base_test_mnist_784_f80.zip",
+            "https://qulacs-quantum-datasets.s3.us-west-1.amazonaws.com/base_test_Fashion-MNIST_f90.zip",
+            "https://qulacs-quantum-datasets.s3.us-west-1.amazonaws.com/base_test_Kuzushiji-MNIST_f95.zip"
+          ],
+          "method": "http_direct",
+          "http_status": 200,
+          "verified_license": "CC-BY-SA-4.0",
+          "notes": "Verified public S3 archive (`base_test_*` ~50.6 MB each, `base_train_orig_*` ~307 MB each; 18 zips ≈ 3.2 GB full). DO NOT download/ingest all 4.95M circuits — download 1–3 representative test zips only and skeleton-hash subsample!"
+        }
+      ],
+      "cleaning_rules": [
+        "CRITICAL: NEVER ingest all 4.95M circuits! Deduplicate/cap aggressively by gate-topology skeleton hash (keep only a small fixed sample per skeleton) to avoid swamping real algorithm distributions."
+      ],
+      "compliance_flags": [
+        "AMBIGUOUS_LICENSE_AND_SAMPLING: Marked '科研限流/需核查许可' in Notion. Licensed under CC-BY-SA-4.0 (ShareAlike copyleft) + requires explicit sampling cap before fetching multi-GB S3 zips."
+      ],
+      "ambiguity_reason": "CC-BY-SA-4.0 ShareAlike copyleft boundary for commercial joint pre-training + requires explicit skeleton-subsampling quota (full S3 set is 4.95M repetitive circuits / ~3.2 GB).",
+      "recommended_resolution": "If approved for research Tier-2, download only 3 `base_test_*` S3 zips (~150 MB total across MNIST/Fashion/Kuzushiji) and cap to <=2,000 skeleton-diverse OpenQASM circuits."
+    },
+    {
+      "index": 36,
+      "source_id": "google_cirq_recirq",
+      "source_name": "Cirq & ReCirq（Google）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d88185a4ccc6f76c8ba97f",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/google_cirq_recirq",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行硬件感知源码｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/quantumlib/Cirq"
+      },
+      "notion_details": {
+        "概述与规模": "数万行硬件感知量子线路与优化 Transformer 源码及文档（Apache-2.0）；约 1.5K–4K Token/文件；Cirq 核心线路对象、单/双比特门合并优化器（merge_single_qubit_gates_to_phxz 等）及 ReCirq 算法实现。",
+        "推荐使用方式": "在阶段 A 与 Qiskit / PennyLane 对齐采集，增强跨框架量子编译与门分解泛化能力",
+        "避坑与合规注意": "按仓库模块依赖成组打包，保留 Transformer 与对应单元测试的上下文联系。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_sdk_and_transformers",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "notebook"
+      ],
+      "language": "python+en",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/quantumlib/Cirq",
+      "est_download_size_mb": 57,
+      "official_url_probe": {
+        "url": "https://github.com/quantumlib/Cirq",
+        "http_status": 200,
+        "final_url": "https://github.com/quantumlib/Cirq",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "google_cirq_github",
+          "url": "https://github.com/quantumlib/Cirq",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 49697,
+          "notes": "Google Cirq SDK, circuit objects, gate merging & optimization transformers."
+        },
+        {
+          "id": "google_recirq_github",
+          "url": "https://github.com/quantumlib/ReCirq",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 7281,
+          "notes": "Companion repo from bundle: Google Quantum AI research algorithms and experiments built on Cirq."
+        }
+      ],
+      "cleaning_rules": [
+        "Pack Cirq transformers paired with their unit tests (`cirq-core/cirq/transformers/`).",
+        "Decontaminate against QuanBench+ Cirq tasks and QCircuitBench Cirq_Version."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 37,
+      "source_id": "qaoakit",
+      "source_name": "QAOAKit",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8818b9008e5fd592ca582",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/qaoakit",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "BSD-2-Clause",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "27 万+ 图最优参数｜0.3K–1K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/QAOAKit/QAOAKit"
+      },
+      "notion_details": {
+        "概述与规模": "9 顶点内全部非同构图（约 27 万+ 图实例）的真实收敛 QAOA 参数库（BSD-2-Clause）；约 0.3K–1K Token/条；真实优化收敛的 (γ, β) 连续角参数、图拓扑与近似比真值。",
+        "推荐使用方式": "用于阶段 B 补齐非特殊角的真实连续变分参数分布，可结合 S1/S2 通道展开为中性原子 QAOA 编译语料",
+        "避坑与合规注意": "避免全量枚举同构或近似小图，按图度分布与深度 p 分层抽样。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "variational_qaoa_parameters",
+      "modality": "structured_data",
+      "primary_modality": "structured_data",
+      "modalities": [
+        "structured_data",
+        "code"
+      ],
+      "language": "python+json+csv",
+      "stage_tag": "stage_2_neutral_atom",
+      "license": "BSD-2-Clause",
+      "license_verified": "BSD-2-Clause",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/QAOAKit/QAOAKit",
+      "est_download_size_mb": 340,
+      "official_url_probe": {
+        "url": "https://github.com/QAOAKit/QAOAKit",
+        "http_status": 200,
+        "final_url": "https://github.com/QAOAKit/QAOAKit",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "qaoakit_code_github",
+          "url": "https://github.com/QAOAKit/QAOAKit",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "BSD-2-Clause",
+          "repo_size_kb": 88782,
+          "notes": "QAOAKit Python toolkit, circuit builders, and table loader."
+        },
+        {
+          "id": "qaoakit_data_github",
+          "url": "https://github.com/QAOAKit/data",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "No standalone LICENSE file (distributed with BSD-2-Clause QAOAKit)",
+          "repo_size_kb": 251214,
+          "resolved_from": "QAOAKit/build_tables.py (`https://github.com/QAOAKit/data/zipball/master`)",
+          "notes": "Actual 270K+ non-isomorphic graph optimal (gamma, beta) QAOA parameter tables up to 9 vertices."
+        }
+      ],
+      "cleaning_rules": [
+        "Stratify/subsample by graph degree distribution and depth `p` instead of dumping all 270K near-identical 9-vertex tables verbatim.",
+        "Expand selected graphs + converged (gamma, beta) angles into structured JSON/OpenQASM QAOA records."
+      ],
+      "compliance_flags": [
+        "Note: `QAOAKit/data` repo lacks a standalone root LICENSE file (bundled by BSD-2-Clause `QAOAKit/QAOAKit`)."
+      ]
+    },
+    {
+      "index": 38,
+      "source_id": "existing_project_train_pool_8743",
+      "source_name": "项目封存 Train-Pool（主线训练池）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d8818e90ecc4469324f69f",
+      "classification": "excluded_existing_project",
+      "split_role": null,
+      "target_subdir": null,
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "中性原子专属",
+        "开源协议": "100% Tier-1 宽松商用",
+        "合规与状态": "已有/可直接使用",
+        "数据规模": "8,743 条（4–420q）｜0.8K–4K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://github.com/Xiao-diLi/na-compiler-agent-llm/blob/main/benchmarks/na_compbench/decontam/quantum_domain_pretrain_sources.md"
+      },
+      "notion_details": {
+        "概述与规模": "8,743 条封存高质量线路（7,652 独立 problem_id，4–420 比特，100% Tier-1 宽松商用）；约 0.8K–4K Token/条；覆盖 10 大算法主族 × 32 个细分子类的主线高质量种子池。",
+        "推荐使用方式": "阶段 B 核心真实种子底盘，同时作为 S1–S5 合成通道的受控母题来源",
+        "避坑与合规注意": "已完成五项跨集零泄漏核验，必须严守与 H01–H05 留出测试族的隔离，且合成衍生样本按母题限流。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "neutral_atom_seed_circuits",
+      "modality": "circuit_qasm",
+      "primary_modality": "circuit_qasm",
+      "modalities": [
+        "circuit_qasm"
+      ],
+      "language": "openqasm2",
+      "stage_tag": "excluded_existing_project",
+      "license": "100% Tier-1 宽松商用 (项目封存已有)",
+      "license_verified": "100% Tier-1 宽松商用 (项目封存已有)",
+      "license_tier": "excluded_existing_project",
+      "source_url": "https://github.com/Xiao-diLi/na-compiler-agent-llm/blob/main/benchmarks/na_compbench/decontam/quantum_domain_pretrain_sources.md",
+      "est_download_size_mb": 0,
+      "official_url_probe": {
+        "url": "https://github.com/Xiao-diLi/na-compiler-agent-llm/blob/main/benchmarks/na_compbench/decontam/quantum_domain_pretrain_sources.md",
+        "http_status": 404,
+        "final_url": null,
+        "error": "HTTP Error 404: Not Found"
+      },
+      "download_targets": [],
+      "cleaning_rules": [],
+      "compliance_flags": [
+        "EXCLUDED_EXISTING_PROJECT"
+      ],
+      "exclusion_reason": "Existing project frozen Train-Pool (`资源名称: 项目封存 Train-Pool`, `合规与状态: 已有/可直接使用`, private repo `Xiao-diLi/na-compiler-agent-llm` -> HTTP 404). Excluded per user instruction."
+    },
+    {
+      "index": 39,
+      "source_id": "quantinuum_tket_pytket",
+      "source_name": "pytket / TKET（Quantinuum）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881a19dddfe5b72f5683c",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/quantinuum_tket_pytket",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行工业编译器源码｜1.5K–4K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/CQCL/tket"
+      },
+      "notion_details": {
+        "概述与规模": "数万行 C++/Python 工业级编译器源码与手册（Apache-2.0）；约 1.5K–4K Token/文件；窥孔优化（FullPeepholeOptimise）、Clifford/相位多项式化简与多硬件后端编译管线源码。",
+        "推荐使用方式": "既在阶段 A 将 Pass 源码与文档成对采集，也作为 S2 多编译器竞技场强求解器输出高质量优化对照",
+        "避坑与合规注意": "指定 target_2qb_gate=OpType.CZ 对齐中性原子原生两比特门，避免引入超导专属门。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "industrial_quantum_compiler",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown"
+      ],
+      "language": "cpp+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/Quantinuum/tket",
+      "est_download_size_mb": 150,
+      "official_url_probe": {
+        "url": "https://github.com/CQCL/tket",
+        "http_status": 200,
+        "final_url": "https://github.com/Quantinuum/tket",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "quantinuum_tket_github",
+          "url": "https://github.com/Quantinuum/tket",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "develop",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 739792,
+          "resolved_from": "https://github.com/CQCL/tket",
+          "notes": "Monorepo containing both C++ `tket/` core and Python `pytket/` bindings/docs (`Quantinuum/pytket` is 404). MUST use `--depth 1` (740 MB full history)."
+        }
+      ],
+      "cleaning_rules": [
+        "Pair compiler optimization passes (FullPeepholeOptimise, CliffordSimp, PauliSimp) with docs.",
+        "When invoking as S2 solver, specify `target_2qb_gate=OpType.CZ` to align with neutral-atom native gates."
+      ],
+      "compliance_flags": [
+        "URL redirect observed: https://github.com/CQCL/tket -> https://github.com/Quantinuum/tket (200 OK)."
+      ]
+    },
+    {
+      "index": 40,
+      "source_id": "hamlib",
+      "source_name": "HamLib（Intel / Sandia / NASA）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881a1a163ff692ebdd506",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/hamlib",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "CC-BY-4.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千组哈密顿量（2–1000q）｜1K–5K tok",
+        "推荐喂入阶段": "阶段 2｜中性原子编译聚焦",
+        "官方链接": "https://portal.nersc.gov/cfs/m888/dcamps/hamlib/"
+      },
+      "notion_details": {
+        "概述与规模": "数千组 2–1,000 比特标准物理/化学/组合优化哈密顿量 HDF5 库（CC-BY-4.0）；约 1K–5K Token/例（展开后）；自旋晶格（Heisenberg/TFIM）、分子电子结构、MaxCut 与整数规划哈密顿量。",
+        "推荐使用方式": "阶段 B 重点扩充源，可在本地展开为 Trotter / LCU 量子线路，直接补齐中性原子擅长的大比特模拟与 QAOA 负载",
+        "避坑与合规注意": "原始数据为 HDF5 泡利和，须编写展开脚本生成可控深度的 OpenQASM 并做门数截断。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "hamiltonians_physics_chemistry_opt",
+      "modality": "structured_data",
+      "primary_modality": "structured_data",
+      "modalities": [
+        "structured_data",
+        "circuit_qasm"
+      ],
+      "language": "hdf5+csv+python",
+      "stage_tag": "stage_2_neutral_atom",
+      "license": "CC-BY-4.0",
+      "license_verified": "CC-BY-4.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://portal.nersc.gov/cfs/m888/dcamps/hamlib/",
+      "est_download_size_mb": 2500,
+      "official_url_probe": {
+        "url": "https://portal.nersc.gov/cfs/m888/dcamps/hamlib/",
+        "http_status": 200,
+        "final_url": "https://portal.nersc.gov/cfs/m888/dcamps/hamlib/",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "hamlib_nersc_portal",
+          "url": "https://portal.nersc.gov/cfs/m888/dcamps/hamlib/",
+          "method": "http_mirror",
+          "subdirs": [
+            "binaryoptimization/",
+            "chemistry/",
+            "condensedmatter/",
+            "discreteoptimization/"
+          ],
+          "helper_files": [
+            "hamlib_snippets.py",
+            "readme.txt"
+          ],
+          "http_status": 200,
+          "verified_license": "CC-BY-4.0",
+          "notes": "HamLib v1.1 open NERSC HTTP directory of zipped HDF5 Pauli-sum Hamiltonians (2–1,000q) + summary CSVs. Exclude `*.png` when mirroring (`wget -r -np -nH --cut-dirs=3 -R '*.png,index.html*'`)."
+        }
+      ],
+      "cleaning_rules": [
+        "Raw files are zipped HDF5 Pauli sums; extract metadata CSVs + write controlled-depth Trotter/QAOA expansion script with explicit gate-count truncation cap before emitting OpenQASM.",
+        "Record exact HamLib v1.1 citation (arXiv:2306.13126) in provenance."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 41,
+      "source_id": "qudoor_qutrunk",
+      "source_name": "启科 QuTrunk",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881a2b578f12b59d2ae9e",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/qudoor_qutrunk",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数千行中文量子框架｜0.8K–2.5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/qudoor/qutrunk"
+      },
+      "notion_details": {
+        "概述与规模": "数千行中文开源量子编程框架源码、教程与算法示例（Apache-2.0）；约 0.8K–2.5K Token/文件；Python 量子线路构建、经典算法实现与中文文档注释。",
+        "推荐使用方式": "用于阶段 A 补充中文量子编程语料与跨框架表达多样性",
+        "避坑与合规注意": "筛选带完整中文注释的教程与算法脚本，清理样板重复代码与失效后端调用后再入库。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "chinese_quantum_sdk",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown"
+      ],
+      "language": "zh+python",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/qudoor/qutrunk",
+      "est_download_size_mb": 22,
+      "official_url_probe": {
+        "url": "https://github.com/qudoor/qutrunk",
+        "http_status": 200,
+        "final_url": "https://github.com/qudoor/qutrunk",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "qudoor_qutrunk_github",
+          "url": "https://github.com/qudoor/qutrunk",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 21617,
+          "notes": "Chinese open-source quantum programming SDK, algorithm examples, and Chinese docstrings/tutorials."
+        }
+      ],
+      "cleaning_rules": [
+        "Prioritize well-annotated Chinese tutorials and algorithm examples; filter boilerplate repetition and dead remote backend calls."
+      ],
+      "compliance_flags": []
+    },
+    {
+      "index": 42,
+      "source_id": "pyzx_and_quizx",
+      "source_name": "PyZX & QuiZX",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881dfa2d1ce4e0d69f702",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/pyzx_and_quizx",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "MIT / Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数万行 Py/Rust ZX 源码｜1K–3.5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/zxcalc/pyzx"
+      },
+      "notion_details": {
+        "概述与规模": "数万行 Python + Rust 高速 ZX 演算源码与图改写规则文档（MIT / Apache-2.0）；约 1K–3.5K Token/文件；ZX 演算图化简、局部补图、轴心变换、T 门压缩与相位多项式提取。",
+        "推荐使用方式": "阶段 A 采集图改写规则文档与源码，同时作为 S2 多编译器竞技场的强求解器之一",
+        "避坑与合规注意": "ZX 提取（extract_circuit）在部分高密度非 Clifford 线路上可能增加 CNOT/CZ 数，须结合双比特门数择优保留。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "zx_calculus_circuit_optimization",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown",
+        "notebook"
+      ],
+      "language": "python+rust+en",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/zxcalc/pyzx",
+      "est_download_size_mb": 35,
+      "official_url_probe": {
+        "url": "https://github.com/zxcalc/pyzx",
+        "http_status": 200,
+        "final_url": "https://github.com/zxcalc/pyzx",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "zxcalc_pyzx_github",
+          "url": "https://github.com/zxcalc/pyzx",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 33424,
+          "notes": "Python ZX-calculus diagram rewriting, T-count optimization, phase polynomial extraction, demos."
+        },
+        {
+          "id": "zxcalc_quizx_github",
+          "url": "https://github.com/zxcalc/quizx",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "master",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 1820,
+          "notes": "Companion repo from bundle: high-speed Rust ZX-calculus library."
+        }
+      ],
+      "cleaning_rules": [
+        "Ingest graph-rewrite rules, docs, and Rust/Python implementation.",
+        "Runtime solver note: `extract_circuit` can increase 2-qubit CNOT/CZ count on dense non-Clifford circuits — retain only when 2-qubit count improves."
+      ],
+      "compliance_flags": [
+        "License note: Notion listed 'MIT / Apache-2.0'; GitHub API verifies both `zxcalc/pyzx` and `zxcalc/quizx` are Apache-2.0."
+      ]
+    },
+    {
+      "index": 43,
+      "source_id": "existing_project_f1_phase_derivation_60k",
+      "source_name": "项目自有 F1 容错门与相位推导库",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881dfb013cf39c043d177",
+      "classification": "excluded_existing_project",
+      "split_role": null,
+      "target_subdir": null,
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "项目自有",
+        "合规与状态": "已有/可直接使用",
+        "数据规模": "60,800 条相位推导记录｜0.3K–1K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/Xiao-diLi/na-compiler-agent-llm/blob/main/docs/02_llm_training/multitask_data_processing_and_augmentation_plan.md"
+      },
+      "notion_details": {
+        "概述与规模": "60,800 条项目自有容错门识别与相位代数推导记录；约 0.3K–1K Token/条；Clifford+T/Toffoli 分解、相位多项式推导与局域等价改写训练对。",
+        "推荐使用方式": "用于阶段 A 补强模型对相位多项式、奇偶网络与容错门代数分解的底层推理能力",
+        "避坑与合规注意": "建议单独记账并在小模型上验证正迁移收益，控制其占比避免压过真实大线路编译分布。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "fault_tolerant_phase_derivation",
+      "modality": "structured_data",
+      "primary_modality": "structured_data",
+      "modalities": [
+        "structured_data"
+      ],
+      "language": "json+openqasm2",
+      "stage_tag": "excluded_existing_project",
+      "license": "项目自有",
+      "license_verified": "项目自有",
+      "license_tier": "excluded_existing_project",
+      "source_url": "https://github.com/Xiao-diLi/na-compiler-agent-llm/blob/main/docs/02_llm_training/multitask_data_processing_and_augmentation_plan.md",
+      "est_download_size_mb": 0,
+      "official_url_probe": {
+        "url": "https://github.com/Xiao-diLi/na-compiler-agent-llm/blob/main/docs/02_llm_training/multitask_data_processing_and_augmentation_plan.md",
+        "http_status": 404,
+        "final_url": null,
+        "error": "HTTP Error 404: Not Found"
+      },
+      "download_targets": [],
+      "cleaning_rules": [],
+      "compliance_flags": [
+        "EXCLUDED_EXISTING_PROJECT"
+      ],
+      "exclusion_reason": "Existing project-owned dataset (60,800 records, `开源协议: 项目自有`, `合规与状态: 已有/可直接使用`, private repo `Xiao-diLi/na-compiler-agent-llm` -> HTTP 404). Excluded per user instruction."
+    },
+    {
+      "index": 44,
+      "source_id": "quspect_arxiv_circuits",
+      "source_name": "QuSpect / arxiv-circuits",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881efa2a7d8d2e2bace39",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/quspect_arxiv_circuits",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F1｜量子线路与算法库",
+        "领域归属": "通用量子",
+        "开源协议": "CC-BY-4.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数百条 2026 论文线路｜0.4K–1.5K tok",
+        "推荐喂入阶段": "阶段 3｜末段精品上采样",
+        "官方链接": "https://github.com/QuSpect/arxiv-circuits"
+      },
+      "notion_details": {
+        "概述与规模": "数百条从 2026 年新近 arXiv quant-ph 论文精校提取的真实科研线路（3–16 比特，CC-BY-4.0）；约 0.4K–1.5K Token/条；来自前沿量子物理与算法论文的真实可执行线路及论文出处元数据。",
+        "推荐使用方式": "用于末段 10–20% 前沿高纯度种子上采样，或划分出独立时间窗作为新文献盲测（Test-Tier3）",
+        "避坑与合规注意": "同论文多条线路共享 problem_id，切分训练/盲测时必须按论文整篇隔离防止泄漏。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "recent_paper_circuits_2026",
+      "modality": "circuit_qasm",
+      "primary_modality": "circuit_qasm",
+      "modalities": [
+        "circuit_qasm",
+        "structured_data"
+      ],
+      "language": "openqasm2+json",
+      "stage_tag": "stage_3_high_quality_upsample",
+      "license": "CC-BY-4.0 (data) / MIT (tools)",
+      "license_verified": "CC-BY-4.0 (data) / MIT (tools)",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/QuSpect/arxiv-circuits",
+      "est_download_size_mb": 1,
+      "official_url_probe": {
+        "url": "https://github.com/QuSpect/arxiv-circuits",
+        "http_status": 200,
+        "final_url": "https://github.com/QuSpect/arxiv-circuits",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "quspect_arxiv_circuits_github",
+          "url": "https://github.com/QuSpect/arxiv-circuits",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "CC-BY-4.0",
+          "repo_size_kb": 126,
+          "notes": "Verified repo contents: 55 OpenQASM 2.0 circuits from 41 arXiv quant-ph papers (2026-06-28 to 2026-10-28), with `manifest.jsonl` and `review_log.jsonl`."
+        }
+      ],
+      "cleaning_rules": [
+        "Preserve `manifest.jsonl` arXiv paper provenance on every circuit.",
+        "CRITICAL SPLIT RULE: Multiple circuits share a paper `problem_id`. If ANY time-window subset is reserved for Test-Tier3 blind evaluation, split strictly by whole arXiv paper ID BEFORE training!"
+      ],
+      "compliance_flags": [
+        "COORDINATOR_DECISION_NOTE: Notion mentions using for Stage 3 upsampling OR carving out a time window as Test-Tier3 blind eval. Decide train/eval paper-level split before mixing into training.",
+        "Scale discrepancy note: Notion estimated '数百条'; verified upstream repo contains exactly 55 circuits from 41 papers."
+      ]
+    },
+    {
+      "index": 45,
+      "source_id": "ibm_qiskit_core",
+      "source_name": "Qiskit & Qiskit Transpiler（IBM）",
+      "notion_url": "https://app.notion.com/p/43483b2d76d881fca316dd250a1d5076",
+      "classification": "included_train",
+      "split_role": "train_pretrain",
+      "target_subdir": "raw/train/ibm_qiskit_core",
+      "never_mix_into_training": false,
+      "register_for_decontamination": false,
+      "notion_properties": {
+        "功能分类": "F2｜通用编译与IR框架",
+        "领域归属": "通用量子",
+        "开源协议": "Apache-2.0",
+        "合规与状态": "商用宽松（待采集）",
+        "数据规模": "数百万词元官方核心仓｜2K–5K tok",
+        "推荐喂入阶段": "阶段 1｜宽口径量子打底",
+        "官方链接": "https://github.com/Qiskit/qiskit"
+      },
+      "notion_details": {
+        "概述与规模": "数百万词元级核心官方仓库源码、单测与文档（Apache-2.0）；约 2K–5K Token/文件；全球最全的量子线路构造、Transpiler PassManager、KAK 两比特分解与窥孔优化源码及文档。",
+        "推荐使用方式": "阶段 A 量子编译源码主力底盘，按仓库依赖拓扑成组打包，并配合通用 Python 代码防止能力遗忘",
+        "避坑与合规注意": "严禁混入 0.x 废弃接口；注意 Qiskit 2.6 O3 偶发静默删除 QFT 极小角门，须过精确等价校验。"
+      },
+      "domain": "quantum_computing",
+      "subdomain": "quantum_sdk_and_transpiler",
+      "modality": "code",
+      "primary_modality": "code",
+      "modalities": [
+        "code",
+        "doc_markdown"
+      ],
+      "language": "python+rust+en",
+      "stage_tag": "stage_1_quantum_base",
+      "license": "Apache-2.0",
+      "license_verified": "Apache-2.0",
+      "license_tier": "tier_1_permissive_commercial",
+      "source_url": "https://github.com/Qiskit/qiskit",
+      "est_download_size_mb": 90,
+      "official_url_probe": {
+        "url": "https://github.com/Qiskit/qiskit",
+        "http_status": 200,
+        "final_url": "https://github.com/Qiskit/qiskit",
+        "error": null
+      },
+      "download_targets": [
+        {
+          "id": "ibm_qiskit_github",
+          "url": "https://github.com/Qiskit/qiskit",
+          "method": "git_clone",
+          "git_args": [
+            "--depth",
+            "1"
+          ],
+          "default_branch": "main",
+          "http_status": 200,
+          "verified_license": "Apache-2.0",
+          "repo_size_kb": 189986,
+          "notes": "Core IBM Qiskit 2.x Python+Rust SDK, Transpiler PassManager, KAK synthesis, peephole optimization, unit tests, and RST docs."
+        }
+      ],
+      "cleaning_rules": [
+        "Clone current 2.x `main` branch only (`--depth 1`); exclude legacy 0.x APIs.",
+        "Pack source files by repo dependency topology (e.g., `qiskit/transpiler/passes/` + tests).",
+        "Synthesis verification caveat: Qiskit 2.6 O3 can occasionally drop ultra-small-angle QFT gates — require exact equivalence check if used to generate synthetic circuits."
+      ],
+      "compliance_flags": []
+    }
+  ]
+}

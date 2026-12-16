@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai4s-corpus-pipeline.local/schemas/record_schema.json",
+  "title": "AI4S Unified Corpus Record",
+  "description": "Unified JSONL record schema supporting AI for Science pre-training documents, SFT instruction/dialogue records, structured datasets, and strictly isolated evaluation benchmarks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "source_id",
+    "source_name",
+    "split_role",
+    "domain",
+    "subdomain",
+    "modality",
+    "language",
+    "license",
+    "stage_tag",
+    "text",
+    "structured",
+    "char_count",
+    "est_tokens",
+    "sha256",
+    "quality_signals",
+    "lineage"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "Version of the unified record schema.",
+      "default": "1.0.0",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "id": {
+      "type": "string",
+      "description": "Globally unique deterministic record identifier.",
+      "minLength": 8,
+      "maxLength": 160,
+      "pattern": "^[a-zA-Z0-9._:-]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Canonical slug identifying the upstream dataset or repository.",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "source_name": {
+      "type": "string",
+      "description": "Human-readable name of the upstream dataset or repository.",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "split_role": {
+      "type": "string",
+      "description": "Strict data usage partition controlling training vs isolated evaluation.",
+      "enum": [
+        "train_pretrain",
+        "train_sft",
+        "eval_only_isolated"
+      ]
+    },
+    "domain": {
+      "type": "string",
+      "description": "Top-level scientific domain (e.g., quantum_computing, physics, chemistry, materials, biology, mathematics).",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "subdomain": {
+      "type": "string",
+      "description": "Fine-grained scientific subdomain (e.g., quantum_circuits, quantum_sdk, neutral_atoms, variational_algorithms, compiler_mapping).",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "modality": {
+      "type": "string",
+      "description": "Content modality determining cleaning, tokenization, and mixing ratios.",
+      "enum": [
+        "code",
+        "circuit_qasm",
+        "doc_markdown",
+        "paper_latex",
+        "notebook",
+        "structured_data",
+        "qa_benchmark"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "description": "Primary natural or programming language (e.g., python, openqasm2, openqasm3, cpp, en, zh, en+python, latex, json).",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX license identifier or explicit license statement (e.g., Apache-2.0, MIT, BSD-3-Clause, CC-BY-4.0).",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "stage_tag": {
+      "type": "string",
+      "description": "Training/evaluation curriculum stage tag (e.g., stage_a_pretrain, stage_b_midtrain, stage_c_sft, eval_isolated).",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "text": {
+      "type": "string",
+      "description": "Cleaned UTF-8 canonical text representation of the record. Non-empty for all valid records.",
+      "minLength": 1
+    },
+    "structured": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Optional structured payload for SFT conversations, QA/benchmark items, tabular rows, or parsed circuit metadata.",
+      "additionalProperties": true
+    },
+    "char_count": {
+      "type": "integer",
+      "description": "Exact Unicode character length of text (len(text)).",
+      "minimum": 1
+    },
+    "est_tokens": {
+      "type": "integer",
+      "description": "Code/text/CJK-aware heuristic token count estimate for capacity planning and mixing ratios.",
+      "minimum": 1
+    },
+    "sha256": {
+      "type": "string",
+      "description": "Lowercase 64-character hex SHA256 digest of the UTF-8 encoded text field.",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "quality_signals": {
+      "type": "object",
+      "description": "Automated hygiene, safety, and modality-specific quality telemetry.",
+      "required": [
+        "line_count",
+        "whitespace_ratio",
+        "alnum_ratio",
+        "has_mojibake",
+        "has_secret_match",
+        "pii_email_count"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "line_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "avg_line_length": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_line_length": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "whitespace_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "alnum_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "has_mojibake": {
+          "type": "boolean"
+        },
+        "mojibake_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "has_secret_match": {
+          "type": "boolean"
+        },
+        "secret_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "scrubbed_secrets": {
+          "type": "boolean"
+        },
+        "pii_email_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qasm_meta": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "qasm_version": {
+              "type": "string"
+            },
+            "num_qubits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "num_clbits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total_gates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gate_counts": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "two_qubit_gates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "multi_qubit_gates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "idle_qubits": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "idle_qubit_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "has_idle_qubits": {
+              "type": "boolean"
+            },
+            "is_empty_circuit": {
+              "type": "boolean"
+            },
+            "has_measurements": {
+              "type": "boolean"
+            },
+            "syntax_valid": {
+              "type": "boolean"
+            },
+            "syntax_errors": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notebook_meta": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "cell_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "code_cells": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "markdown_cells": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stripped_binary_outputs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "code_meta": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "file_ext": {
+              "type": "string"
+            },
+            "relative_path": {
+              "type": "string"
+            },
+            "is_test_file": {
+              "type": "boolean"
+            }
+          }
+        },
+        "table_meta": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": true,
+          "properties": {
+            "format": {
+              "type": "string"
+            },
+            "table_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "row_index": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "description": "Mandatory end-to-end provenance tracking upstream origin and ingestion snapshot.",
+      "required": [
+        "source_url",
+        "source_path",
+        "commit",
+        "fetched_at"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "source_url": {
+          "type": "string",
+          "description": "Canonical download URL, git remote URL, or local identifier.",
+          "minLength": 1
+        },
+        "source_path": {
+          "type": "string",
+          "description": "Relative file path inside the raw source directory or archive member path.",
+          "minLength": 1
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Git commit SHA, dataset revision, tag, or version identifier if applicable."
+        },
+        "fetched_at": {
+          "type": "string",
+          "description": "UTC ISO-8601 timestamp when the raw artifact was fetched or ingested.",
+          "minLength": 10
+        },
+        "raw_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cleaner_version": {
+          "type": "string"
+        },
+        "chunk_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chunk_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parent_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "manifest_type": "ai4s_v2_ablation_toggle",
+  "stage_name": "ablation_track6_llm_prose",
+  "description": "Isolated Track 6 LLM-synthesized prose (Qwen3-8B /no_think WRAP EN/ZH + EntiGraph). Excluded from default CPT & vendor manifests for clean A/B ablation and strict <=2x epoch protection.",
+  "schema_version": "1.0.0",
+  "v2_packager_version": "2.2.0",
+  "generated_at": "2026-12-16T06:05:00Z",
+  "default_enabled": false,
+  "token_basis": "exact_qwen3_tokenizer",
+  "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
+  "safe_ablation_injection_caps": {
+    "stage1_max_domain_weight": 0.004418,
+    "stage3_max_domain_weight": 0.005,
+    "vendor_opt_in_max_weight": 0.0025,
+    "max_cumulative_epochs_target": 2.0,
+    "rationale": "At 0.47M exact Qwen3 tokens, a 2.5% weight in a 160M-token stage would repeat Track 6 well above the Muennighoff <=4x ceiling. Keep <=0.45% for clean A/B ablation."
+  },
+  "summary": {
+    "shard_count": 1,
+    "total_records": 843,
+    "total_est_tokens": 484499,
+    "total_exact_qwen3_est_tokens": 496175,
+    "total_exact_qwen3_tokens": 471291
+  },
+  "shards": [
+    {
+      "path": "synthetic_ablation/track6_llm_prose/track6_llm_prose_ablation.jsonl.zst",
+      "category": "synthetic_track6_ablation",
+      "bucket_id": "track6_llm_prose",
+      "tier": "tier1_permissive",
+      "record_count": 843,
+      "est_tokens": 484499,
+      "exact_qwen3_est_tokens": 496175,
+      "exact_qwen3_tokens": 471291,
+      "token_calibrated_exact": true,
+      "byte_size": 848254,
+      "sha256": "d76b4f36dd07e80d42ca4458320af5bcea460cea1a5e3ebc38e65b263ae43396",
+      "all_tier1_permissive": true,
+      "is_llm_synthetic": true,
+      "licenses": {
+        "Apache-2.0": 434,
+        "Apache-2.0 (OpenQASM) / Community-Spec-1.0 + MIT (QIR)": 22,
+        "Apache-2.0 WITH LLVM-exception": 77,
+        "BSD-3-Clause": 4,
+        "CC-BY-4.0": 298,
+        "MIT": 8
+      },
+      "modalities": {
+        "doc_markdown": {
+          "records": 843,
+          "est_tokens": 484499
+        }
+      },
+      "split_roles": {
+        "train_pretrain": {
+          "records": 843,
+          "est_tokens": 484499
+        }
+      },
+      "target_weight": 1.0,
+      "upsampling_factor": 1.0,
+      "opt_in_llm_synthetic": true
+    }
+  ]
+}

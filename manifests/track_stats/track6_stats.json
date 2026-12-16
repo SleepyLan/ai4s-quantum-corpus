@@ -1,0 +1,98 @@
+{
+  "track": "track6_llm_prose_ablation",
+  "generator_version": "track6-llm-prose/2.0.0",
+  "generator_model": "Qwen3-8B",
+  "enable_thinking": false,
+  "is_llm_synthetic": true,
+  "generated_at": "2026-12-15T19:36:20Z",
+  "elapsed_seconds": 6960.3,
+  "output_file": "/data/home/sczc457/run/yhj/ai4s_corpus_v2/synthetic_ablation/track6_llm_prose/track6_llm_prose_ablation.jsonl.zst",
+  "output_sha256": "d76b4f36dd07e80d42ca4458320af5bcea460cea1a5e3ebc38e65b263ae43396",
+  "output_bytes": 848254,
+  "checkpoint_file": "/data/home/sczc457/run/yhj/ai4s_corpus_v2/synthetic_ablation/track6_llm_prose/track6_checkpoint.ndjson",
+  "eval_index_summary": {
+    "eval_sources": [
+      "general_antiforgetting_eval_suite",
+      "qcircuitbench",
+      "qiskit_humaneval",
+      "quanbench_plus",
+      "quantum_api_drift"
+    ],
+    "eval_record_count": 44046,
+    "indexed_exact_hashes": 58749,
+    "indexed_short_token_spans": 4033,
+    "indexed_ngram_keys": 1385747,
+    "indexed_code_hashes": 56127,
+    "indexed_code_ngram_keys": 1343881,
+    "indexed_qasm_fingerprints": 15937
+  },
+  "dual_guard_summary": {
+    "qco_canonical_hashes": 7016,
+    "qco_relabel_hashes": 6550,
+    "blocked_feynman_stems": 52,
+    "eval_isolated_records": 44046,
+    "eval_qasm_canon_hashes": 16142,
+    "layer5_struct_hashes": 5432
+  },
+  "chunk_discovery_counts": {
+    "chunks_arxiv_quant_ph_compilation_papers": 1084,
+    "chunks_baqis_zap": 2,
+    "chunks_dasatom": 2,
+    "chunks_mqt_qmap": 30,
+    "chunks_openqasm3_and_qir_spec": 84,
+    "chunks_pasqal_pulser": 131,
+    "chunks_pennylane_official_demos": 941,
+    "chunks_qiskit_transpiler_migration_docs": 1543,
+    "chunks_quera_bloqade_kirin": 336,
+    "chunks_ucla_vast_enola": 4,
+    "chunks_ucla_vast_zac": 4,
+    "eligible_docs": 1541,
+    "records_scanned": 21562,
+    "selected_chunks": 3000,
+    "skipped_disallowed_modality": 18964,
+    "skipped_disallowed_source": 1026,
+    "skipped_latex_preamble_or_tikz": 4,
+    "skipped_too_short": 27
+  },
+  "totals": {
+    "tasks_planned": 1250,
+    "attempted": 1804,
+    "kept": 843,
+    "acceptance_rate": 0.4673,
+    "total_est_tokens": 484499,
+    "avg_grounding_overlap": 0.8479
+  },
+  "by_style": {
+    "wrap_textbook_en": {
+      "attempted": 668,
+      "kept": 447,
+      "acceptance_rate": 0.6692
+    },
+    "wrap_summary_zh": {
+      "attempted": 502,
+      "kept": 278,
+      "acceptance_rate": 0.5538
+    },
+    "entigraph_crossdoc_en": {
+      "attempted": 634,
+      "kept": 118,
+      "acceptance_rate": 0.1861
+    }
+  },
+  "rejection_reasons": {
+    "anti_slop": 14,
+    "broken_python_code_block": 76,
+    "insufficient_cjk_ratio": 21,
+    "legacy_qiskit_0x": 18,
+    "low_alnum_ratio": 5,
+    "low_grounding_overlap": 731,
+    "missing_entigraph_entity": 2,
+    "raw_qasm_output_forbidden": 3,
+    "repetitive_6gram": 157,
+    "repetitive_line": 5,
+    "unbalanced_display_latex_dollars": 11,
+    "unbalanced_inline_latex_dollars": 14,
+    "unbalanced_latex_environments": 8,
+    "verbatim_copy_too_high": 3
+  }
+}

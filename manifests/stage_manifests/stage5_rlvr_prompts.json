@@ -1,0 +1,399 @@
+{
+  "manifest_type": "ai4s_v2_stage_manifest",
+  "stage_name": "stage5_rlvr_prompts",
+  "description": "Unified 3-phase zero-leakage RLVR prompt pool for Fixed MaxRL (r_copy=0.0, fixed-point certificates excluded) & Qiskit 2.6.3 sandbox execution rewards.",
+  "schema_version": "1.0.0",
+  "v2_packager_version": "2.2.0",
+  "generated_at": "2026-12-16T06:05:00Z",
+  "license_policy": "pure_research_unified_tier1_and_tier2",
+  "include_tier2": true,
+  "token_basis": "exact_qwen3_tokenizer",
+  "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
+  "prompt_filter_policy": {
+    "exclude_irreducible_certificates": true,
+    "irreducible_certificates_flagged_in_shards": 835,
+    "require_reducible_or_executable": true,
+    "non_improving_reward": 0.0,
+    "recommended_exports_dir": "exports/stage5_rlvr",
+    "exports": {
+      "phase1_easy_jsonl": "exports/stage5_rlvr/phase1_easy_20_60g.jsonl",
+      "phase2_medium_jsonl": "exports/stage5_rlvr/phase2_medium_60_120g.jsonl",
+      "phase3_hard_xl_jsonl": "exports/stage5_rlvr/phase3_hard_xl_120g_plus.jsonl",
+      "all_reducible_circuits_jsonl": "exports/stage5_rlvr/rlvr_circuits_all_reducible.jsonl",
+      "code_execution_qiskit2_jsonl": "exports/stage5_rlvr/code_execution_qiskit2_prompts.jsonl"
+    }
+  },
+  "progressive_curriculum": {
+    "length_stages": [
+      {
+        "phase": "phase1_easy_20_60g",
+        "gate_range": "1-60g",
+        "max_response_tokens": 1024
+      },
+      {
+        "phase": "phase2_medium_60_120g",
+        "gate_range": "61-120g",
+        "max_response_tokens": 2048
+      },
+      {
+        "phase": "phase3_hard_xl_120g_plus",
+        "gate_range": "121g+",
+        "max_response_tokens": 4096
+      }
+    ],
+    "unified_phase_counts_reducible": {
+      "phase1_easy_20_60g": 33721,
+      "phase2_medium_60_120g": 9847,
+      "phase3_hard_xl_120g_plus": 6162
+    },
+    "difficulty_bucket_counts": {
+      "100-160g": 3757,
+      "160-240g": 2940,
+      "60-100g": 7501,
+      "easy_20_60g": 8270,
+      "hard_120_240g": 199,
+      "medium_60_120g": 268,
+      "xl_gt240g": 249
+    },
+    "qasm_feature_totals": {
+      "clifford_t_count": 641,
+      "has_cz_count": 261,
+      "qasm2_count": 1422,
+      "qasm3_count": 189
+    }
+  },
+  "verifier_and_reward_spec": {
+    "advantage_mode_recommended": "maxrl_hybrid",
+    "non_improving_reward": 0.0,
+    "circuit_equivalence_tiers": [
+      "V-L1_clifford_tableau",
+      "V-L2_exact_unitary_n<=10",
+      "V-L3_qcec_pyzx_probes",
+      "V-L4_local_window_proof"
+    ],
+    "code_execution_tier": "V-Code_qiskit_2.6.3_sandbox",
+    "reward_components": [
+      "R_syntax",
+      "R_equiv_oracle",
+      "R_cost_reduction_delta_J",
+      "P_length_budget",
+      "P_wait_loop_penalty"
+    ]
+  },
+  "zero_leakage_attestation": {
+    "eval_isolated_strictly_excluded": true,
+    "eval_isolated_stress_strictly_excluded": true,
+    "quarantine_strictly_excluded": true,
+    "dual_firewall_refinement": {
+      "v2_refinement_report": "manifests/v2_refinement_report.json",
+      "qco_eval_hashes_path": "/data/home/sczc457/run/yhj/qco_scaling/benchmarks/v1/eval_hashes.json",
+      "qco_canonical_hashes_loaded": 206,
+      "qco_relabel_hashes_loaded": 206,
+      "feynman_ood_stems_loaded": 52,
+      "v2_decontam_quarantined_records": 69
+    }
+  },
+  "summary": {
+    "shard_count": 5,
+    "total_pool_records": 62738,
+    "total_est_tokens": 36750315,
+    "total_exact_qwen3_est_tokens": 59301233,
+    "total_exact_qwen3_tokens": 58595385,
+    "irreducible_certificates_excluded": 835,
+    "missing_optional_synthetic_tracks": []
+  },
+  "shards": [
+    {
+      "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
+      "category": "base_tier1",
+      "bucket_id": "f1_circuits_alg",
+      "tier": "tier1_permissive",
+      "record_count": 2047,
+      "est_tokens": 3777755,
+      "exact_qwen3_est_tokens": 6744717,
+      "exact_qwen3_tokens": 5771940,
+      "token_calibrated_exact": true,
+      "byte_size": 1789256,
+      "sha256": "e19ec702d18c6f7c668dd61953c79377cbdd365f714c5ec9da322180b4a9017f",
+      "all_tier1_permissive": true,
+      "is_llm_synthetic": false,
+      "licenses": {
+        "Apache-2.0": 415,
+        "Apache-2.0 (OpenQASM) / Community-Spec-1.0 + MIT (QIR)": 1,
+        "Apache-2.0 WITH LLVM-exception": 11,
+        "BSD-3-Clause": 156,
+        "BSD-3-Clause (Battelle Memorial Institute)": 92,
+        "BSD-3-Clause-LBNL": 6,
+        "CC-BY-4.0 (data) / MIT (tools)": 164,
+        "MIT": 1202
+      },
+      "modalities": {
+        "circuit_qasm": {
+          "records": 1611,
+          "est_tokens": 2979738
+        },
+        "code": {
+          "records": 215,
+          "est_tokens": 549736
+        },
+        "doc_markdown": {
+          "records": 74,
+          "est_tokens": 111184
+        },
+        "notebook": {
+          "records": 37,
+          "est_tokens": 113081
+        },
+        "structured_data": {
+          "records": 110,
+          "est_tokens": 24016
+        }
+      },
+      "split_roles": {
+        "train_pretrain": {
+          "records": 2047,
+          "est_tokens": 3777755
+        }
+      },
+      "target_weight": 0.05,
+      "upsampling_factor": 1.0,
+      "within_domain_weight": 0.05
+    },
+    {
+      "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
+      "category": "synthetic_track2",
+      "bucket_id": "track2_algebra",
+      "tier": "tier1_permissive",
+      "record_count": 22500,
+      "est_tokens": 6033158,
+      "exact_qwen3_est_tokens": 8398730,
+      "exact_qwen3_tokens": 8921755,
+      "token_calibrated_exact": true,
+      "byte_size": 6298494,
+      "sha256": "2a279eced267dd6fd196d4409dd1231dc42b251fb2dc7a29c20e4ec0196f3683",
+      "all_tier1_permissive": true,
+      "is_llm_synthetic": false,
+      "licenses": {
+        "Apache-2.0": 22500
+      },
+      "modalities": {
+        "doc_markdown": {
+          "records": 13280,
+          "est_tokens": 3490005
+        },
+        "qa_benchmark": {
+          "records": 9220,
+          "est_tokens": 2543153
+        }
+      },
+      "split_roles": {
+        "train_pretrain": {
+          "records": 13280,
+          "est_tokens": 3490005
+        },
+        "train_sft": {
+          "records": 9220,
+          "est_tokens": 2543153
+        }
+      },
+      "target_weight": 0.15,
+      "upsampling_factor": 1.0,
+      "within_domain_weight": 0.15
+    },
+    {
+      "path": "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst",
+      "category": "synthetic_track3",
+      "bucket_id": "track3_causal_cot",
+      "tier": "tier1_permissive",
+      "record_count": 12000,
+      "est_tokens": 7559274,
+      "exact_qwen3_est_tokens": 12658921,
+      "exact_qwen3_tokens": 12434763,
+      "token_calibrated_exact": true,
+      "byte_size": 7792971,
+      "sha256": "ab5ece877ddf0b5b0c6870e3921d7c5864e865527767a298484cf5481cd87576",
+      "all_tier1_permissive": true,
+      "is_llm_synthetic": false,
+      "licenses": {
+        "Apache-2.0": 11871,
+        "BSD-3-Clause": 4,
+        "BSD-3-Clause (Battelle Memorial Institute)": 2,
+        "CC-BY-4.0 (data) / MIT (tools)": 15,
+        "MIT": 108
+      },
+      "modalities": {
+        "doc_markdown": {
+          "records": 2427,
+          "est_tokens": 1926435
+        },
+        "qa_benchmark": {
+          "records": 9573,
+          "est_tokens": 5632839
+        }
+      },
+      "split_roles": {
+        "train_pretrain": {
+          "records": 2427,
+          "est_tokens": 1926435
+        },
+        "train_sft": {
+          "records": 9573,
+          "est_tokens": 5632839
+        }
+      },
+      "target_weight": 0.25,
+      "upsampling_factor": 1.0,
+      "within_domain_weight": 0.25
+    },
+    {
+      "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
+      "category": "synthetic_track4",
+      "bucket_id": "track4_windowed_perturb",
+      "tier": "tier1_permissive",
+      "record_count": 12000,
+      "est_tokens": 10563943,
+      "exact_qwen3_est_tokens": 18660095,
+      "exact_qwen3_tokens": 18914833,
+      "token_calibrated_exact": true,
+      "byte_size": 9302109,
+      "sha256": "aa935298cb20cca2079e7658f998a4a2404c9d39331b2699a44a4dbed0f1a95b",
+      "all_tier1_permissive": true,
+      "is_llm_synthetic": false,
+      "licenses": {
+        "Apache-2.0": 11453,
+        "BSD-3-Clause": 470,
+        "BSD-3-Clause (Battelle Memorial Institute)": 3,
+        "BSD-3-Clause-LBNL": 2,
+        "CC-BY-4.0 (data) / MIT (tools)": 2,
+        "MIT": 70
+      },
+      "modalities": {
+        "doc_markdown": {
+          "records": 2663,
+          "est_tokens": 1581628
+        },
+        "qa_benchmark": {
+          "records": 9337,
+          "est_tokens": 8982315
+        }
+      },
+      "split_roles": {
+        "train_pretrain": {
+          "records": 2663,
+          "est_tokens": 1581628
+        },
+        "train_sft": {
+          "records": 9337,
+          "est_tokens": 8982315
+        }
+      },
+      "target_weight": 0.45,
+      "upsampling_factor": 1.0,
+      "within_domain_weight": 0.45
+    },
+    {
+      "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
+      "category": "synthetic_track5",
+      "bucket_id": "track5_crossmodal_zh",
+      "tier": "tier1_permissive",
+      "record_count": 14191,
+      "est_tokens": 8816185,
+      "exact_qwen3_est_tokens": 12838770,
+      "exact_qwen3_tokens": 12552094,
+      "token_calibrated_exact": true,
+      "byte_size": 6701506,
+      "sha256": "73a004f6a8cc312d586ee0b62092c62683f3592dca62a599b428a32bd3f3cafc",
+      "all_tier1_permissive": false,
+      "is_llm_synthetic": false,
+      "licenses": {
+        "Apache-2.0": 4943,
+        "Apache-2.0 WITH LLVM-exception": 1524,
+        "BSD-2-Clause": 6,
+        "BSD-3-Clause": 789,
+        "BSD-3-Clause (Battelle Memorial Institute)": 71,
+        "CC-BY-4.0": 2538,
+        "CC-BY-4.0 (data) / MIT (tools)": 82,
+        "CC-BY-SA-4.0": 2720,
+        "MIT": 1099,
+        "arXiv-nonexclusive-distrib-1.0": 419
+      },
+      "modalities": {
+        "doc_markdown": {
+          "records": 7220,
+          "est_tokens": 4348297
+        },
+        "paper_latex": {
+          "records": 221,
+          "est_tokens": 116267
+        },
+        "qa_benchmark": {
+          "records": 6750,
+          "est_tokens": 4351621
+        }
+      },
+      "split_roles": {
+        "train_pretrain": {
+          "records": 7441,
+          "est_tokens": 4464564
+        },
+        "train_sft": {
+          "records": 6750,
+          "est_tokens": 4351621
+        }
+      },
+      "target_weight": 0.1,
+      "upsampling_factor": 1.0,
+      "within_domain_weight": 0.1
+    }
+  ],
+  "excluded_eval_isolated_audit": [
+    {
+      "path": "base/eval_isolated/general_antiforgetting_eval_suite.jsonl.zst",
+      "category": "base_eval_isolated",
+      "record_count": 13794,
+      "est_tokens": 2257780,
+      "exact_qwen3_tokens": 3495335,
+      "sha256": "2bddaed1a35deabe0b36c572e963380934e92bf2eac4d6aee7199c26355b75a2"
+    },
+    {
+      "path": "base/eval_isolated/qcircuitbench.jsonl.zst",
+      "category": "base_eval_isolated",
+      "record_count": 22195,
+      "est_tokens": 10992860,
+      "exact_qwen3_tokens": 14123808,
+      "sha256": "af4615ab15e38285c618f352a193e043bdc0205e0969ac1294ca1e50a7e2f4ee"
+    },
+    {
+      "path": "base/eval_isolated/qiskit_humaneval.jsonl.zst",
+      "category": "base_eval_isolated",
+      "record_count": 302,
+      "est_tokens": 94389,
+      "exact_qwen3_tokens": 107210,
+      "sha256": "6c2c2432dde4640b5612ff77d8242b400bd4f9b23e5afce4a427f7fc12511d76"
+    },
+    {
+      "path": "base/eval_isolated/quanbench_plus.jsonl.zst",
+      "category": "base_eval_isolated",
+      "record_count": 168,
+      "est_tokens": 32585,
+      "exact_qwen3_tokens": 42307,
+      "sha256": "3326010a03797e72a878e69091abfdb3fa6e724196ae8dd661d1dbf0b23329ec"
+    },
+    {
+      "path": "base/eval_isolated/quantum_api_drift.jsonl.zst",
+      "category": "base_eval_isolated",
+      "record_count": 200,
+      "est_tokens": 34745,
+      "exact_qwen3_tokens": 38480,
+      "sha256": "ec805cecb05579a81528b5b186f5886990e939afe3269f428d8470c7b2533ce2"
+    },
+    {
+      "path": "base/eval_isolated_stress/qcircuitbench_stress.jsonl.zst",
+      "category": "base_eval_stress",
+      "record_count": 7387,
+      "est_tokens": 8007850,
+      "exact_qwen3_tokens": 11822915,
+      "sha256": "0ed2e3a991b8f95461c39dad4a51029e21af07d538c3a8fdda74f9de8849b84d"
+    }
+  ]
+}

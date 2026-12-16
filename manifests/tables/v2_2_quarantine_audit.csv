@@ -1,0 +1,16 @@
+quarantine_bucket,records,est_tokens
+neura_slop,53846,16515991
+eval_aux,12503,10176499
+csv_explosion,5575,672165
+boilerplate_reno,3384,1225307
+originq_thirdparty_noise,1596,2715412
+qiskit_version_dups,978,2063707
+qiskit_0x_leaks,594,992968
+latex_noise,538,461197
+short_config_stubs,176,26558
+random_circuits,144,28240866
+zac_runtime_logs,110,14682
+quspect_rejected,100,9230
+zac_truncated_json,85,1873454
+v2_decontam,69,59762
+feynman_dups,18,3259763
