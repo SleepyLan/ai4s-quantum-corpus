@@ -54,49 +54,49 @@
 <text x="1001.7" y="477" text-anchor="middle" class="tick">10,000</text>
 <line x1="1070.6" y1="108" x2="1070.6" y2="462" stroke="#e2e8f0" stroke-width="1"/>
 <text x="1070.6" y="477" text-anchor="middle" class="tick">50,000</text>
-<text x="698" y="123.8" text-anchor="end" class="tick">neura_slop</text>
+<text x="698" y="123.8" text-anchor="end" class="tick">Low-Quality Parsed Cards</text>
 <rect x="706" y="112.0" width="367.8" height="15.6" rx="3" fill="#78716C"/>
 <text x="1079.8" y="123.8" class="val">53,846</text>
-<text x="698" y="147.4" text-anchor="end" class="tick">eval_aux</text>
+<text x="698" y="147.4" text-anchor="end" class="tick">Eval Auxiliary / Metadata</text>
 <rect x="706" y="135.6" width="305.3" height="15.6" rx="3" fill="#78716C"/>
 <text x="1017.3" y="147.4" class="val">12,503</text>
-<text x="698" y="171.0" text-anchor="end" class="tick">csv_explosion</text>
+<text x="698" y="171.0" text-anchor="end" class="tick">Expanded CSV Table Rows</text>
 <rect x="706" y="159.2" width="270.7" height="15.6" rx="3" fill="#78716C"/>
 <text x="982.7" y="171.0" class="val">5,575</text>
-<text x="698" y="194.6" text-anchor="end" class="tick">boilerplate_reno</text>
+<text x="698" y="194.6" text-anchor="end" class="tick">Boilerplate &amp; Release Notes</text>
 <rect x="706" y="182.8" width="249.3" height="15.6" rx="3" fill="#78716C"/>
 <text x="961.3" y="194.6" class="val">3,384</text>
-<text x="698" y="218.2" text-anchor="end" class="tick">originq_thirdparty_noise</text>
+<text x="698" y="218.2" text-anchor="end" class="tick">Vendored Third-Party C++</text>
 <rect x="706" y="206.4" width="217.2" height="15.6" rx="3" fill="#78716C"/>
 <text x="929.2" y="218.2" class="val">1,596</text>
-<text x="698" y="241.8" text-anchor="end" class="tick">qiskit_version_dups</text>
+<text x="698" y="241.8" text-anchor="end" class="tick">Duplicate SDK Doc Versions</text>
 <rect x="706" y="230.0" width="196.2" height="15.6" rx="3" fill="#78716C"/>
 <text x="908.2" y="241.8" class="val">978</text>
-<text x="698" y="265.4" text-anchor="end" class="tick">qiskit_0x_leaks</text>
+<text x="698" y="265.4" text-anchor="end" class="tick">Deprecated Qiskit 0.x Docs</text>
 <rect x="706" y="253.6" width="174.8" height="15.6" rx="3" fill="#DC2626"/>
 <text x="886.8" y="265.4" class="val">594</text>
-<text x="698" y="289.0" text-anchor="end" class="tick">latex_noise</text>
+<text x="698" y="289.0" text-anchor="end" class="tick">LaTeX Macro &amp; Bib Artifacts</text>
 <rect x="706" y="277.2" width="170.6" height="15.6" rx="3" fill="#DC2626"/>
 <text x="882.6" y="289.0" class="val">538</text>
-<text x="698" y="312.6" text-anchor="end" class="tick">short_config_stubs</text>
+<text x="698" y="312.6" text-anchor="end" class="tick">Short Config Stubs</text>
 <rect x="706" y="300.8" width="122.8" height="15.6" rx="3" fill="#DC2626"/>
 <text x="834.8" y="312.6" class="val">176</text>
-<text x="698" y="336.2" text-anchor="end" class="tick">random_circuits</text>
+<text x="698" y="336.2" text-anchor="end" class="tick">Random Synthetic Circuits</text>
 <rect x="706" y="324.4" width="114.2" height="15.6" rx="3" fill="#78716C"/>
 <text x="826.2" y="336.2" class="val">144</text>
-<text x="698" y="359.8" text-anchor="end" class="tick">zac_runtime_logs</text>
+<text x="698" y="359.8" text-anchor="end" class="tick">Compiler Runtime Logs (ZAC)</text>
 <rect x="706" y="348.0" width="102.7" height="15.6" rx="3" fill="#DC2626"/>
 <text x="814.7" y="359.8" class="val">110</text>
-<text x="698" y="383.4" text-anchor="end" class="tick">quspect_rejected</text>
+<text x="698" y="383.4" text-anchor="end" class="tick">Rejected Paper Circuits</text>
 <rect x="706" y="371.6" width="98.6" height="15.6" rx="3" fill="#78716C"/>
 <text x="810.6" y="383.4" class="val">100</text>
-<text x="698" y="407.0" text-anchor="end" class="tick">zac_truncated_json</text>
+<text x="698" y="407.0" text-anchor="end" class="tick">Truncated JSON Snapshots</text>
 <rect x="706" y="395.2" width="91.6" height="15.6" rx="3" fill="#78716C"/>
 <text x="803.6" y="407.0" class="val">85</text>
-<text x="698" y="430.6" text-anchor="end" class="tick">v2_decontam</text>
+<text x="698" y="430.6" text-anchor="end" class="tick">Eval Decontamination Hits</text>
 <rect x="706" y="418.8" width="82.7" height="15.6" rx="3" fill="#78716C"/>
 <text x="794.7" y="430.6" class="val">69</text>
-<text x="698" y="454.2" text-anchor="end" class="tick">feynman_dups</text>
+<text x="698" y="454.2" text-anchor="end" class="tick">Duplicate Reversible Circuits</text>
 <rect x="706" y="442.4" width="25.2" height="15.6" rx="3" fill="#78716C"/>
 <text x="737.2" y="454.2" class="val">18</text>
 <text x="901.0" y="490" text-anchor="middle" class="axis-label">Quarantined Records (Log10 Scale)</text>

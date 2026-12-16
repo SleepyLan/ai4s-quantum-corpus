@@ -37,18 +37,51 @@ def _esc(text: Any) -> str:
     return html.escape(str(text), quote=True)
 
 
+_SHARD_DISPLAY_NAMES = {
+    "base/long_context_circuits/tier1_permissive.jsonl.zst": "Long-Context Circuits (>32K)",
+    "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst": "arXiv quant-ph Papers (CC-BY)",
+    "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst": "Quantum Algorithm Circuits",
+    "base/train_tier1_permissive/f1_circuits_routing_qml.jsonl.zst": "Routing Benchmarks (QUEKO)",
+    "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst": "Hamiltonians & QAOA (Perm.)",
+    "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst": "Compilers & Quantum SDK Code",
+    "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst": "Neutral-Atom Compilers (Core)",
+    "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst": "Neutral-Atom Pulse (Pulser)",
+    "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst": "Equivalence Verifiers & Sims",
+    "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst": "SDK Docs, Tutorials & Lean 4",
+    "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst": "arXiv quant-ph (Academic)",
+    "base/train_tier2_research/f1_circuits_routing_qml.jsonl.zst": "QML Variational Circuits (Acad.)",
+    "base/train_tier2_research/f1_hamiltonians_variational.jsonl.zst": "Quantum Chem Datasets (Acad.)",
+    "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst": "Quantum StackExchange (Acad.)",
+    "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst": "Syn: Circuit Dialect Translation",
+    "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst": "Syn: Gate Algebra & Debugging",
+    "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst": "Syn: Compact CoT Optimization",
+    "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst": "Syn: Local Window Slicing",
+    "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst": "Syn: SDK Migr., NA & EN-ZH Docs",
+}
+
+_QUARANTINE_DISPLAY_NAMES = {
+    "neura_slop": "Low-Quality Parsed Cards",
+    "eval_aux": "Eval Auxiliary / Metadata",
+    "csv_explosion": "Expanded CSV Table Rows",
+    "boilerplate_reno": "Boilerplate & Release Notes",
+    "originq_thirdparty_noise": "Vendored Third-Party C++",
+    "qiskit_version_dups": "Duplicate SDK Doc Versions",
+    "qiskit_0x_leaks": "Deprecated Qiskit 0.x Docs",
+    "latex_noise": "LaTeX Macro & Bib Artifacts",
+    "short_config_stubs": "Short Config Stubs",
+    "random_circuits": "Random Synthetic Circuits",
+    "zac_runtime_logs": "Compiler Runtime Logs (ZAC)",
+    "quspect_rejected": "Rejected Paper Circuits",
+    "zac_truncated_json": "Truncated JSON Snapshots",
+    "v2_decontam": "Eval Decontamination Hits",
+    "feynman_dups": "Duplicate Reversible Circuits",
+}
+
+
 def _short_shard_label(path: str) -> str:
-    return (
-        path.replace("base/train_tier1_permissive/", "T1/")
-        .replace("base/train_tier2_research/", "T2/")
-        .replace("base/long_context_circuits/", "Long>32K/")
-        .replace("synthetic/track1/", "Syn/")
-        .replace("synthetic/track2/", "Syn/")
-        .replace("synthetic/track3/", "Syn/")
-        .replace("synthetic/track4/", "Syn/")
-        .replace("synthetic/track5_knowledge/", "Syn/")
-        .replace(".jsonl.zst", "")
-    )
+    if path in _SHARD_DISPLAY_NAMES:
+        return _SHARD_DISPLAY_NAMES[path]
+    return Path(path).name.replace(".jsonl.zst", "")
 
 
 def _svg_open(width: int, height: int, title: str, subtitle: str) -> List[str]:
@@ -416,7 +449,7 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     q_items = sorted(ref["by_quarantine_bucket"].items(), key=lambda kv: -kv[1]["records"])
     q_rows = [
         (
-            k,
+            _QUARANTINE_DISPLAY_NAMES.get(k, k),
             float(v["records"]),
             "#DC2626" if k in ("zac_runtime_logs", "qiskit_0x_leaks", "short_config_stubs", "latex_noise") else "#78716C",
             f"{v['records']:,}",
