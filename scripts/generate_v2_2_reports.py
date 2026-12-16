@@ -372,13 +372,13 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     eval_tot = by_cat["base_eval_isolated"]["exact_qwen3_tokens"] + by_cat["base_eval_stress"]["exact_qwen3_tokens"]
     replay_tot = rep["cpt_totals"]["exact_qwen3_tokens"] + rep["sft_replay"]["exact_qwen3_tokens"]
     cat_rows = [
-        ("Scheme-B Replay (CPT+SFT)", replay_tot / 1e6, "#4C78A8", f"{replay_tot/1e6:.2f}M"),
-        ("Verified Synthetic (Tracks 1-5)", syn_t15 / 1e6, "#2E9E7A", f"{syn_t15/1e6:.2f}M"),
-        ("Base Real Tier-1 (Regular)", by_cat["base_tier1"]["exact_qwen3_tokens"] / 1e6, "#1F4E79", f"{by_cat['base_tier1']['exact_qwen3_tokens']/1e6:.2f}M"),
-        ("Long-Context >32K (S3 Cap)", by_cat["base_long_context_tier1"]["exact_qwen3_tokens"] / 1e6, "#E68A00", f"{by_cat['base_long_context_tier1']['exact_qwen3_tokens']/1e6:.2f}M"),
-        ("Base Real Tier-2 (Research)", by_cat["base_tier2"]["exact_qwen3_tokens"] / 1e6, "#5B9BD5", f"{by_cat['base_tier2']['exact_qwen3_tokens']/1e6:.2f}M"),
-        ("Eval Isolated (Never Trained)", eval_tot / 1e6, "#C44E52", f"{eval_tot/1e6:.2f}M"),
-        ("Track 6 Ablation (Default OFF)", by_cat["synthetic_track6_ablation"]["exact_qwen3_tokens"] / 1e6, "#94A3B8", f"{by_cat['synthetic_track6_ablation']['exact_qwen3_tokens']/1e6:.2f}M"),
+        ("General Replay (Code/Math/STEM)", replay_tot / 1e6, "#4C78A8", f"{replay_tot/1e6:.2f}M"),
+        ("Verified Synthetic Corpus", syn_t15 / 1e6, "#2E9E7A", f"{syn_t15/1e6:.2f}M"),
+        ("Curated Real (Permissive)", by_cat["base_tier1"]["exact_qwen3_tokens"] / 1e6, "#1F4E79", f"{by_cat['base_tier1']['exact_qwen3_tokens']/1e6:.2f}M"),
+        ("Long-Context Circuits (>32K)", by_cat["base_long_context_tier1"]["exact_qwen3_tokens"] / 1e6, "#E68A00", f"{by_cat['base_long_context_tier1']['exact_qwen3_tokens']/1e6:.2f}M"),
+        ("Curated Real (Academic)", by_cat["base_tier2"]["exact_qwen3_tokens"] / 1e6, "#5B9BD5", f"{by_cat['base_tier2']['exact_qwen3_tokens']/1e6:.2f}M"),
+        ("Held-Out Eval (Never Trained)", eval_tot / 1e6, "#C44E52", f"{eval_tot/1e6:.2f}M"),
+        ("LLM Prose Ablation (OFF)", by_cat["synthetic_track6_ablation"]["exact_qwen3_tokens"] / 1e6, "#94A3B8", f"{by_cat['synthetic_track6_ablation']['exact_qwen3_tokens']/1e6:.2f}M"),
     ]
     top_items = sorted(cum_shards.items(), key=lambda kv: -kv[1]["exact_qwen3_tokens"])[:14]
     sh_rows = [
@@ -393,10 +393,10 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     svg1 = _svg_open(
         1180,
         520,
-        "AI4S Quantum Corpus v2.2 — Corpus Overview (Scale & Composition)",
-        "Exact Qwen3-1.7B tokenizer calibration | 469.21M trainable tokens (277.05M domain + 192.17M Scheme-B replay) + 29.63M isolated eval",
+        "AI4S Quantum Computing Corpus — Scale & Composition Overview",
+        "Exact Qwen3-1.7B tokenizer calibration | 469.21M trainable tokens (277.05M domain + 192.17M general replay) + 29.63M held-out eval",
     )
-    _draw_hbar_panel(svg1, x=20, y=68, w=510, h=430, title="A. Corpus Categories (Exact Qwen3 Tokens)", xlabel="Exact Qwen3 Tokens (Millions)", rows=cat_rows, label_w=205)
+    _draw_hbar_panel(svg1, x=20, y=68, w=510, h=430, title="A. Corpus Categories (Exact Qwen3 Tokens)", xlabel="Exact Qwen3 Tokens (Millions)", rows=cat_rows, label_w=215)
     _draw_hbar_panel(svg1, x=546, y=68, w=614, h=430, title="B. Top 14 Trainable Domain Shards (Real vs Verified Syn)", xlabel="Exact Qwen3 Tokens (Millions)", rows=sh_rows, label_w=245)
     svg1.append("</svg>")
     (figures_dir / "01_v2_2_corpus_overview.svg").write_text("\n".join(svg1), encoding="utf-8")
@@ -408,10 +408,10 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     eval_reg_recs = by_cat["base_eval_isolated"]["records"]
     base_train_recs = by_cat["base_tier1"]["records"] + by_cat["base_tier2"]["records"] + by_cat["base_long_context_tier1"]["records"]
     funnel_bars = [
-        ("V1 Input\n(40 Srcs)", gs["v1_in"] / 1e3, "#64748B", f"{gs['v1_in']:,}"),
+        ("Raw Input\n(40 Sources)", gs["v1_in"] / 1e3, "#64748B", f"{gs['v1_in']:,}"),
         ("Quarantined\n(15 Buckets)", gs["v2_quarantined"] / 1e3, "#C44E52", f"{gs['v2_quarantined']:,}"),
-        ("Eval Isolated\n(+Stress)", (eval_reg_recs + gs["v2_eval_stress"]) / 1e3, "#8B5CF6", f"{eval_reg_recs + gs['v2_eval_stress']:,}"),
-        ("Base Train\n(+>32K)", base_train_recs / 1e3, "#1F4E79", f"{base_train_recs:,}"),
+        ("Held-Out Eval\n(+Stress)", (eval_reg_recs + gs["v2_eval_stress"]) / 1e3, "#8B5CF6", f"{eval_reg_recs + gs['v2_eval_stress']:,}"),
+        ("Curated Train\n(+>32K)", base_train_recs / 1e3, "#1F4E79", f"{base_train_recs:,}"),
     ]
     q_items = sorted(ref["by_quarantine_bucket"].items(), key=lambda kv: -kv[1]["records"])
     q_rows = [
@@ -426,38 +426,38 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     svg2 = _svg_open(
         1180,
         520,
-        "AI4S Quantum Corpus v2.2 — Exact-Conservation Refinement & Quarantine Audit",
-        f"Strict V1 -> V2.2 record conservation (delta = {gs['conservation_delta']}) | Red bars highlight V2.2 targeted defect cleanups",
+        "AI4S Quantum Computing Corpus — Cleaning Funnel & Quarantine Audit",
+        f"Exact record conservation across all 40 raw sources (delta = {gs['conservation_delta']}) | Every filtered record is auditable",
     )
-    _draw_vbar_panel(svg2, x=20, y=68, w=470, h=430, title="A. V1 -> V2.2 Conservation Breakdown", ylabel="Records (Thousands)", bars=funnel_bars)
-    _draw_hbar_panel(svg2, x=506, y=68, w=654, h=430, title="B. 15 Quarantine Buckets (Total: 79,716 Records)", xlabel="Quarantined Records (Log10 Scale)", rows=q_rows, label_w=200, log_scale=True)
+    _draw_vbar_panel(svg2, x=20, y=68, w=470, h=430, title="A. Raw-to-Curated Record Conservation", ylabel="Records (Thousands)", bars=funnel_bars)
+    _draw_hbar_panel(svg2, x=506, y=68, w=654, h=430, title="B. 15 Quarantine Categories (Total: 79,716 Records)", xlabel="Quarantined Records (Log10 Scale)", rows=q_rows, label_w=200, log_scale=True)
     svg2.append("</svg>")
     (figures_dir / "02_v2_2_cleaning_funnel.svg").write_text("\n".join(svg2), encoding="utf-8")
 
     # ------------------------------------------------------------------
-    # Figure 3: CPT Stage 1-3 Mixing & Muennighoff <= 4.0x Epoch Guardrail
+    # Figure 3: CPT Curriculum Mixing & Muennighoff <= 4.0x Epoch Guardrail
     # ------------------------------------------------------------------
     svg3 = _svg_open(
         1180,
         580,
-        "AI4S Quantum Corpus v2.2 — CPT Stage Curriculum & Muennighoff 4.0x Guardrail",
-        "295M domain + 113.6M Scheme-B replay across 8K -> 16K -> 32K WSD stages | Max cumulative epochs = 3.419x <= 4.0x (0 violations)",
+        "AI4S Quantum Computing Corpus — CPT Curriculum Mix & 4.0x Epoch Guardrail",
+        "295M domain + 113.6M general replay across 8K -> 16K -> 32K WSD phases | Max cumulative epochs = 3.419x <= 4.0x (0 violations)",
     )
-    # Left panel: custom stacked bars for Stages 1-3
+    # Left panel: custom stacked bars for CPT phases
     lx, ly, lw, lh = 20, 68, 450, 490
     svg3.append(f'<rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>')
-    svg3.append(f'<text x="{lx + 14}" y="{ly + 24}" class="panel-title">A. CPT Stage 1-3 Mix (0% General ZH, 0% LLM)</text>')
+    svg3.append(f'<text x="{lx + 14}" y="{ly + 24}" class="panel-title">A. CPT Curriculum Composition (0% LLM Prose)</text>')
     px, py, pw, ph = lx + 56, ly + 44, lw - 76, lh - 146
     for pct in (0, 25, 50, 75, 100):
         yy = py + ph - (pct / 100.0) * ph
         svg3.append(f'<line x1="{px}" y1="{yy:.1f}" x2="{px + pw}" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
         svg3.append(f'<text x="{px - 8}" y="{yy + 4:.1f}" text-anchor="end" class="tick">{pct}%</text>')
 
-    stage_specs = [("Stage 1\n8K | 228.6M", s1), ("Stage 2\n16K | 120.0M", s2), ("Stage 3\n32K | 60.0M", s3)]
+    stage_specs = [("CPT Base\n8K | 228.6M", s1), ("CPT NA-Opt\n16K | 120.0M", s2), ("CPT Anneal\n32K | 60.0M", s3)]
     seg_colors = [
         ("Real Domain", "#1F4E79"),
-        ("Verified Syn (T1-5)", "#2E9E7A"),
-        ("Replay: Code", "#4C78A8"),
+        ("Verified Synthetic", "#2E9E7A"),
+        ("Replay: Python Code", "#4C78A8"),
         ("Replay: Math", "#72B7B2"),
         ("Replay: EN STEM", "#B2DFDB"),
     ]
@@ -509,8 +509,8 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
         y=68,
         w=674,
         h=490,
-        title=f"B. Cumulative 3-Stage Epochs Across All 19 CPT Shards (Max = {pkg['cumulative_cpt_epoch_audit']['max_cumulative_effective_epochs']:.3f}x)",
-        xlabel="Cumulative Effective Epochs (Stages 1 + 2 + 3)",
+        title=f"B. Cumulative CPT Epochs Across All 19 Shards (Max = {pkg['cumulative_cpt_epoch_audit']['max_cumulative_effective_epochs']:.3f}x)",
+        xlabel="Cumulative Effective Epochs (CPT Base + NA-Opt + Anneal)",
         rows=ep_rows,
         label_w=245,
         vline=(4.0, "4.0x Ceiling", "#DC2626"),
@@ -519,38 +519,38 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     (figures_dir / "03_v2_2_stage_mixing_and_epochs.svg").write_text("\n".join(svg3), encoding="utf-8")
 
     # ------------------------------------------------------------------
-    # Figure 4: Track 5 Subtracks (0 AST err), Post-Training Exports, Scheme-B Replay
+    # Figure 4: Knowledge/Code Synthesis, Post-Training Exports & General Replay
     # ------------------------------------------------------------------
     svg4 = _svg_open(
         1180,
         460,
-        "AI4S Quantum Corpus v2.2 — Track 5 Upgrade, Post-Training Exports & Scheme-B Replay",
-        "Track 5: 48,122 Python blocks checked / 0 AST errors & 9,580/9,580 sandbox pass | Stage 4/5: 0 eval leaks | Replay: 192.17M Qwen3 tok",
+        "AI4S Quantum Computing Corpus — Knowledge Synthesis, Post-Training Exports & Replay",
+        "Knowledge synthesis: 48,122 Python blocks / 0 AST errors & 9,580/9,580 sandbox pass | SFT & RLVR: 0 eval leaks | Replay: 192.17M tokens",
     )
     sub_desc = {
-        "5A": "5A Cross-Modal",
-        "5B": "5B Qiskit 2.6.3",
-        "5C": "5C NA Hardware",
-        "5D": "5D EN-ZH Bridge",
-        "5E": "5E NA CZ+Sched*",
-        "5F": "5F Circuit Reason*",
-        "5G": "5G QCSE+arXiv*",
+        "5A": "Cross-Modal Docs",
+        "5B": "Qiskit 2.x Migr.",
+        "5C": "NA Hardware Code",
+        "5D": "EN-ZH Glossary",
+        "5E": "NA CZ & Sched",
+        "5F": "Circuit Reasoning",
+        "5G": "QCSE & arXiv QA",
     }
     t5_rows = [
         (sub_desc[k], float(t5["by_subtrack"][k]["kept"]), "#E68A00" if k in ("5E", "5F", "5G") else "#2E9E7A", f"{t5['by_subtrack'][k]['kept']:,}")
         for k in ("5A", "5B", "5C", "5D", "5E", "5F", "5G")
     ]
-    _draw_hbar_panel(svg4, x=20, y=68, w=380, h=370, title="A. Track 5 V2.2 (14,191 Recs | *New)", xlabel="Verified Records (0 AST Failures)", rows=t5_rows, label_w=135)
+    _draw_hbar_panel(svg4, x=20, y=68, w=380, h=370, title="A. Knowledge & Code Synthesis (14,191 Recs)", xlabel="Verified Records (0 AST Failures)", rows=t5_rows, label_w=135)
 
     exp_bars = [
-        ("S4 All\nMsgs", s4e["totals"]["all_messages_records"] / 1e3, "#1F4E79", f"{s4e['totals']['all_messages_records']:,}"),
-        ("S4 QCO\nCoT", s4e["totals"]["qco_dsl_cot_records"] / 1e3, "#2E9E7A", f"{s4e['totals']['qco_dsl_cot_records']:,}"),
-        ("S5\nEasy", s5e["by_curriculum_phase"]["phase1_easy_20_60g"] / 1e3, "#4CAF50", f"{s5e['by_curriculum_phase']['phase1_easy_20_60g']:,}"),
-        ("S5\nMed", s5e["by_curriculum_phase"]["phase2_medium_60_120g"] / 1e3, "#FB8C00", f"{s5e['by_curriculum_phase']['phase2_medium_60_120g']:,}"),
-        ("S5\nHard", s5e["by_curriculum_phase"]["phase3_hard_xl_120g_plus"] / 1e3, "#E53935", f"{s5e['by_curriculum_phase']['phase3_hard_xl_120g_plus']:,}"),
-        ("S5\nV-Code", s5e["totals"]["code_execution_qiskit2_prompts"] / 1e3, "#5C6BC0", f"{s5e['totals']['code_execution_qiskit2_prompts']:,}"),
+        ("SFT All\nDialog", s4e["totals"]["all_messages_records"] / 1e3, "#1F4E79", f"{s4e['totals']['all_messages_records']:,}"),
+        ("SFT QCO\nCoT", s4e["totals"]["qco_dsl_cot_records"] / 1e3, "#2E9E7A", f"{s4e['totals']['qco_dsl_cot_records']:,}"),
+        ("RLVR\nEasy", s5e["by_curriculum_phase"]["phase1_easy_20_60g"] / 1e3, "#4CAF50", f"{s5e['by_curriculum_phase']['phase1_easy_20_60g']:,}"),
+        ("RLVR\nMed", s5e["by_curriculum_phase"]["phase2_medium_60_120g"] / 1e3, "#FB8C00", f"{s5e['by_curriculum_phase']['phase2_medium_60_120g']:,}"),
+        ("RLVR\nHard", s5e["by_curriculum_phase"]["phase3_hard_xl_120g_plus"] / 1e3, "#E53935", f"{s5e['by_curriculum_phase']['phase3_hard_xl_120g_plus']:,}"),
+        ("RLVR\nCode", s5e["totals"]["code_execution_qiskit2_prompts"] / 1e3, "#5C6BC0", f"{s5e['totals']['code_execution_qiskit2_prompts']:,}"),
     ]
-    _draw_vbar_panel(svg4, x=414, y=68, w=396, h=370, title="B. Stage 4 SFT & Stage 5 RLVR Exports", ylabel="Records (Thousands)", bars=exp_bars)
+    _draw_vbar_panel(svg4, x=414, y=68, w=396, h=370, title="B. CoT-SFT & RLVR Ready Exports", ylabel="Records (Thousands)", bars=exp_bars)
 
     rep_bars = [
         ("CPT\nCode", rep["cpt_shards"]["replay_code_python_cpp"]["exact_qwen3_tokens"] / 1e6, "#4C78A8", f"{rep['cpt_shards']['replay_code_python_cpp']['exact_qwen3_tokens']/1e6:.1f}M"),
@@ -558,7 +558,7 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
         ("CPT\nSTEM", rep["cpt_shards"]["replay_stem_edu_en"]["exact_qwen3_tokens"] / 1e6, "#2E9E7A", f"{rep['cpt_shards']['replay_stem_edu_en']['exact_qwen3_tokens']/1e6:.1f}M"),
         ("SFT\nEN 8K", rep["sft_replay"]["exact_qwen3_tokens"] / 1e6, "#8B5CF6", f"{rep['sft_replay']['exact_qwen3_tokens']/1e6:.2f}M"),
     ]
-    _draw_vbar_panel(svg4, x=824, y=68, w=336, h=370, title="C. Scheme-B Replay (0% General ZH)", ylabel="Exact Qwen3 Tokens (Millions)", bars=rep_bars)
+    _draw_vbar_panel(svg4, x=824, y=68, w=336, h=370, title="C. General Replay Pool (Code/Math/STEM)", ylabel="Exact Qwen3 Tokens (Millions)", bars=rep_bars)
 
     svg4.append("</svg>")
     (figures_dir / "04_v2_2_track5_and_replay_breakdown.svg").write_text("\n".join(svg4), encoding="utf-8")

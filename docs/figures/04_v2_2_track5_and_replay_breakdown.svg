@@ -11,10 +11,10 @@
   .legend { font-size: 10.5px; fill: #334155; }
 </style>
 <rect x="0" y="0" width="1180" height="460" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<text x="24" y="32" class="title">AI4S Quantum Corpus v2.2 — Track 5 Upgrade, Post-Training Exports &amp; Scheme-B Replay</text>
-<text x="24" y="51" class="subtitle">Track 5: 48,122 Python blocks checked / 0 AST errors &amp; 9,580/9,580 sandbox pass | Stage 4/5: 0 eval leaks | Replay: 192.17M Qwen3 tok</text>
+<text x="24" y="32" class="title">AI4S Quantum Computing Corpus — Knowledge Synthesis, Post-Training Exports &amp; Replay</text>
+<text x="24" y="51" class="subtitle">Knowledge synthesis: 48,122 Python blocks / 0 AST errors &amp; 9,580/9,580 sandbox pass | SFT &amp; RLVR: 0 eval leaks | Replay: 192.17M tokens</text>
 <rect x="20" y="68" width="380" height="370" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-<text x="34" y="92" class="panel-title">A. Track 5 V2.2 (14,191 Recs | *New)</text>
+<text x="34" y="92" class="panel-title">A. Knowledge &amp; Code Synthesis (14,191 Recs)</text>
 <line x1="155.0" y1="108" x2="155.0" y2="402" stroke="#e2e8f0" stroke-width="1"/>
 <text x="155.0" y="417" text-anchor="middle" class="tick">0</text>
 <line x1="200.2" y1="108" x2="200.2" y2="402" stroke="#e2e8f0" stroke-width="1"/>
@@ -25,30 +25,30 @@
 <text x="290.8" y="417" text-anchor="middle" class="tick">2099</text>
 <line x1="336.0" y1="108" x2="336.0" y2="402" stroke="#e2e8f0" stroke-width="1"/>
 <text x="336.0" y="417" text-anchor="middle" class="tick">2799</text>
-<text x="147" y="133.0" text-anchor="end" class="tick">5A Cross-Modal</text>
+<text x="147" y="133.0" text-anchor="end" class="tick">Cross-Modal Docs</text>
 <rect x="155" y="118.0" width="138.2" height="22.0" rx="3" fill="#2E9E7A"/>
 <text x="299.2" y="133.0" class="val">2,137</text>
-<text x="147" y="175.0" text-anchor="end" class="tick">5B Qiskit 2.6.3</text>
+<text x="147" y="175.0" text-anchor="end" class="tick">Qiskit 2.x Migr.</text>
 <rect x="155" y="160.0" width="151.9" height="22.0" rx="3" fill="#2E9E7A"/>
 <text x="312.9" y="175.0" class="val">2,349</text>
-<text x="147" y="217.0" text-anchor="end" class="tick">5C NA Hardware</text>
+<text x="147" y="217.0" text-anchor="end" class="tick">NA Hardware Code</text>
 <rect x="155" y="202.0" width="161.6" height="22.0" rx="3" fill="#2E9E7A"/>
 <text x="322.6" y="217.0" class="val">2,499</text>
-<text x="147" y="259.0" text-anchor="end" class="tick">5D EN-ZH Bridge</text>
+<text x="147" y="259.0" text-anchor="end" class="tick">EN-ZH Glossary</text>
 <rect x="155" y="244.0" width="127.9" height="22.0" rx="3" fill="#2E9E7A"/>
 <text x="288.9" y="259.0" class="val">1,977</text>
-<text x="147" y="301.0" text-anchor="end" class="tick">5E NA CZ+Sched*</text>
+<text x="147" y="301.0" text-anchor="end" class="tick">NA CZ &amp; Sched</text>
 <rect x="155" y="286.0" width="103.8" height="22.0" rx="3" fill="#E68A00"/>
 <text x="264.8" y="301.0" class="val">1,605</text>
-<text x="147" y="343.0" text-anchor="end" class="tick">5F Circuit Reason*</text>
+<text x="147" y="343.0" text-anchor="end" class="tick">Circuit Reasoning</text>
 <rect x="155" y="328.0" width="100.2" height="22.0" rx="3" fill="#E68A00"/>
 <text x="261.2" y="343.0" class="val">1,549</text>
-<text x="147" y="385.0" text-anchor="end" class="tick">5G QCSE+arXiv*</text>
+<text x="147" y="385.0" text-anchor="end" class="tick">QCSE &amp; arXiv QA</text>
 <rect x="155" y="370.0" width="134.2" height="22.0" rx="3" fill="#E68A00"/>
 <text x="295.2" y="385.0" class="val">2,075</text>
 <text x="245.5" y="430" text-anchor="middle" class="axis-label">Verified Records (0 AST Failures)</text>
 <rect x="414" y="68" width="396" height="370" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-<text x="428" y="92" class="panel-title">B. Stage 4 SFT &amp; Stage 5 RLVR Exports</text>
+<text x="428" y="92" class="panel-title">B. CoT-SFT &amp; RLVR Ready Exports</text>
 <line x1="468" y1="390.0" x2="794" y2="390.0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="460" y="394.0" text-anchor="end" class="tick">0</text>
 <line x1="468" y1="320.5" x2="794" y2="320.5" stroke="#e2e8f0" stroke-width="1"/>
@@ -61,31 +61,31 @@
 <text x="460" y="116.0" text-anchor="end" class="tick">42</text>
 <rect x="479.4" y="154.4" width="31.5" height="235.6" rx="4" fill="#1F4E79"/>
 <text x="495.2" y="148.4" text-anchor="middle" class="val">35,283</text>
-<text x="495.2" y="406.0" text-anchor="middle" class="tick">S4 All</text>
-<text x="495.2" y="419.0" text-anchor="middle" class="tick">Msgs</text>
+<text x="495.2" y="406.0" text-anchor="middle" class="tick">SFT All</text>
+<text x="495.2" y="419.0" text-anchor="middle" class="tick">Dialog</text>
 <rect x="533.7" y="246.2" width="31.5" height="143.8" rx="4" fill="#2E9E7A"/>
 <text x="549.5" y="240.2" text-anchor="middle" class="val">21,536</text>
-<text x="549.5" y="406.0" text-anchor="middle" class="tick">S4 QCO</text>
+<text x="549.5" y="406.0" text-anchor="middle" class="tick">SFT QCO</text>
 <text x="549.5" y="419.0" text-anchor="middle" class="tick">CoT</text>
 <rect x="588.1" y="304.2" width="31.5" height="85.8" rx="4" fill="#4CAF50"/>
 <text x="603.8" y="298.2" text-anchor="middle" class="val">12,849</text>
-<text x="603.8" y="406.0" text-anchor="middle" class="tick">S5</text>
+<text x="603.8" y="406.0" text-anchor="middle" class="tick">RLVR</text>
 <text x="603.8" y="419.0" text-anchor="middle" class="tick">Easy</text>
 <rect x="642.4" y="325.8" width="31.5" height="64.2" rx="4" fill="#FB8C00"/>
 <text x="658.2" y="319.8" text-anchor="middle" class="val">9,615</text>
-<text x="658.2" y="406.0" text-anchor="middle" class="tick">S5</text>
+<text x="658.2" y="406.0" text-anchor="middle" class="tick">RLVR</text>
 <text x="658.2" y="419.0" text-anchor="middle" class="tick">Med</text>
 <rect x="696.7" y="350.9" width="31.5" height="39.1" rx="4" fill="#E53935"/>
 <text x="712.5" y="344.9" text-anchor="middle" class="val">5,849</text>
-<text x="712.5" y="406.0" text-anchor="middle" class="tick">S5</text>
+<text x="712.5" y="406.0" text-anchor="middle" class="tick">RLVR</text>
 <text x="712.5" y="419.0" text-anchor="middle" class="tick">Hard</text>
 <rect x="751.1" y="374.1" width="31.5" height="15.9" rx="4" fill="#5C6BC0"/>
 <text x="766.8" y="368.1" text-anchor="middle" class="val">2,381</text>
-<text x="766.8" y="406.0" text-anchor="middle" class="tick">S5</text>
-<text x="766.8" y="419.0" text-anchor="middle" class="tick">V-Code</text>
+<text x="766.8" y="406.0" text-anchor="middle" class="tick">RLVR</text>
+<text x="766.8" y="419.0" text-anchor="middle" class="tick">Code</text>
 <text x="430" y="251.0" text-anchor="middle" class="axis-label" transform="rotate(-90 430 251.0)">Records (Thousands)</text>
 <rect x="824" y="68" width="336" height="370" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-<text x="838" y="92" class="panel-title">C. Scheme-B Replay (0% General ZH)</text>
+<text x="838" y="92" class="panel-title">C. General Replay Pool (Code/Math/STEM)</text>
 <line x1="878" y1="390.0" x2="1144" y2="390.0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="870" y="394.0" text-anchor="end" class="tick">0</text>
 <line x1="878" y1="320.5" x2="1144" y2="320.5" stroke="#e2e8f0" stroke-width="1"/>

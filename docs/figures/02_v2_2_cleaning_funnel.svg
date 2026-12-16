@@ -11,10 +11,10 @@
   .legend { font-size: 10.5px; fill: #334155; }
 </style>
 <rect x="0" y="0" width="1180" height="520" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<text x="24" y="32" class="title">AI4S Quantum Corpus v2.2 — Exact-Conservation Refinement &amp; Quarantine Audit</text>
-<text x="24" y="51" class="subtitle">Strict V1 -&gt; V2.2 record conservation (delta = 0) | Red bars highlight V2.2 targeted defect cleanups</text>
+<text x="24" y="32" class="title">AI4S Quantum Computing Corpus — Cleaning Funnel &amp; Quarantine Audit</text>
+<text x="24" y="51" class="subtitle">Exact record conservation across all 40 raw sources (delta = 0) | Every filtered record is auditable</text>
 <rect x="20" y="68" width="470" height="430" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-<text x="34" y="92" class="panel-title">A. V1 -&gt; V2.2 Conservation Breakdown</text>
+<text x="34" y="92" class="panel-title">A. Raw-to-Curated Record Conservation</text>
 <line x1="74" y1="450.0" x2="474" y2="450.0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="66" y="454.0" text-anchor="end" class="tick">0</text>
 <line x1="74" y1="365.5" x2="474" y2="365.5" stroke="#e2e8f0" stroke-width="1"/>
@@ -27,23 +27,23 @@
 <text x="66" y="116.0" text-anchor="end" class="tick">184</text>
 <rect x="96.0" y="163.6" width="56.0" height="286.4" rx="4" fill="#64748B"/>
 <text x="124.0" y="157.6" text-anchor="middle" class="val">155,823</text>
-<text x="124.0" y="466.0" text-anchor="middle" class="tick">V1 Input</text>
-<text x="124.0" y="479.0" text-anchor="middle" class="tick">(40 Srcs)</text>
+<text x="124.0" y="466.0" text-anchor="middle" class="tick">Raw Input</text>
+<text x="124.0" y="479.0" text-anchor="middle" class="tick">(40 Sources)</text>
 <rect x="196.0" y="303.5" width="56.0" height="146.5" rx="4" fill="#C44E52"/>
 <text x="224.0" y="297.5" text-anchor="middle" class="val">79,716</text>
 <text x="224.0" y="466.0" text-anchor="middle" class="tick">Quarantined</text>
 <text x="224.0" y="479.0" text-anchor="middle" class="tick">(15 Buckets)</text>
 <rect x="296.0" y="369.0" width="56.0" height="81.0" rx="4" fill="#8B5CF6"/>
 <text x="324.0" y="363.0" text-anchor="middle" class="val">44,046</text>
-<text x="324.0" y="466.0" text-anchor="middle" class="tick">Eval Isolated</text>
+<text x="324.0" y="466.0" text-anchor="middle" class="tick">Held-Out Eval</text>
 <text x="324.0" y="479.0" text-anchor="middle" class="tick">(+Stress)</text>
 <rect x="396.0" y="391.1" width="56.0" height="58.9" rx="4" fill="#1F4E79"/>
 <text x="424.0" y="385.1" text-anchor="middle" class="val">32,061</text>
-<text x="424.0" y="466.0" text-anchor="middle" class="tick">Base Train</text>
+<text x="424.0" y="466.0" text-anchor="middle" class="tick">Curated Train</text>
 <text x="424.0" y="479.0" text-anchor="middle" class="tick">(+&gt;32K)</text>
 <text x="36" y="281.0" text-anchor="middle" class="axis-label" transform="rotate(-90 36 281.0)">Records (Thousands)</text>
 <rect x="506" y="68" width="654" height="430" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-<text x="520" y="92" class="panel-title">B. 15 Quarantine Buckets (Total: 79,716 Records)</text>
+<text x="520" y="92" class="panel-title">B. 15 Quarantine Categories (Total: 79,716 Records)</text>
 <line x1="706.0" y1="108" x2="706.0" y2="462" stroke="#e2e8f0" stroke-width="1"/>
 <text x="706.0" y="477" text-anchor="middle" class="tick">10</text>
 <line x1="804.6" y1="108" x2="804.6" y2="462" stroke="#e2e8f0" stroke-width="1"/>

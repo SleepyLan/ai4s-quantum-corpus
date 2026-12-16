@@ -11,10 +11,10 @@
   .legend { font-size: 10.5px; fill: #334155; }
 </style>
 <rect x="0" y="0" width="1180" height="580" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<text x="24" y="32" class="title">AI4S Quantum Corpus v2.2 — CPT Stage Curriculum &amp; Muennighoff 4.0x Guardrail</text>
-<text x="24" y="51" class="subtitle">295M domain + 113.6M Scheme-B replay across 8K -&gt; 16K -&gt; 32K WSD stages | Max cumulative epochs = 3.419x &lt;= 4.0x (0 violations)</text>
+<text x="24" y="32" class="title">AI4S Quantum Computing Corpus — CPT Curriculum Mix &amp; 4.0x Epoch Guardrail</text>
+<text x="24" y="51" class="subtitle">295M domain + 113.6M general replay across 8K -&gt; 16K -&gt; 32K WSD phases | Max cumulative epochs = 3.419x &lt;= 4.0x (0 violations)</text>
 <rect x="20" y="68" width="450" height="490" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-<text x="34" y="92" class="panel-title">A. CPT Stage 1-3 Mix (0% General ZH, 0% LLM)</text>
+<text x="34" y="92" class="panel-title">A. CPT Curriculum Composition (0% LLM Prose)</text>
 <line x1="76" y1="456.0" x2="450" y2="456.0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="68" y="460.0" text-anchor="end" class="tick">0%</text>
 <line x1="76" y1="370.0" x2="450" y2="370.0" stroke="#e2e8f0" stroke-width="1"/>
@@ -33,7 +33,7 @@
 <text x="138.3" y="194.6" text-anchor="middle" class="val-inv">14.0%</text>
 <rect x="102.3" y="136.1" width="72.0" height="31.0" fill="#72B7B2" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="102.3" y="112.0" width="72.0" height="24.1" fill="#B2DFDB" stroke="#ffffff" stroke-width="0.8"/>
-<text x="138.3" y="472.0" text-anchor="middle" class="tick">Stage 1</text>
+<text x="138.3" y="472.0" text-anchor="middle" class="tick">CPT Base</text>
 <text x="138.3" y="486.0" text-anchor="middle" class="tick">8K | 228.6M</text>
 <rect x="227.0" y="347.9" width="72.0" height="108.1" fill="#1F4E79" stroke="#ffffff" stroke-width="0.8"/>
 <text x="263.0" y="405.4" text-anchor="middle" class="val-inv">31.4%</text>
@@ -43,7 +43,7 @@
 <text x="263.0" y="180.9" text-anchor="middle" class="val-inv">12.0%</text>
 <rect x="227.0" y="129.2" width="72.0" height="27.5" fill="#72B7B2" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="227.0" y="112.0" width="72.0" height="17.2" fill="#B2DFDB" stroke="#ffffff" stroke-width="0.8"/>
-<text x="263.0" y="472.0" text-anchor="middle" class="tick">Stage 2</text>
+<text x="263.0" y="472.0" text-anchor="middle" class="tick">CPT NA-Opt</text>
 <text x="263.0" y="486.0" text-anchor="middle" class="tick">16K | 120.0M</text>
 <rect x="351.7" y="366.4" width="72.0" height="89.6" fill="#1F4E79" stroke="#ffffff" stroke-width="0.8"/>
 <text x="387.7" y="414.7" text-anchor="middle" class="val-inv">26.0%</text>
@@ -52,20 +52,20 @@
 <rect x="351.7" y="163.6" width="72.0" height="34.4" fill="#4C78A8" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="351.7" y="129.2" width="72.0" height="34.4" fill="#72B7B2" stroke="#ffffff" stroke-width="0.8"/>
 <rect x="351.7" y="112.0" width="72.0" height="17.2" fill="#B2DFDB" stroke="#ffffff" stroke-width="0.8"/>
-<text x="387.7" y="472.0" text-anchor="middle" class="tick">Stage 3</text>
+<text x="387.7" y="472.0" text-anchor="middle" class="tick">CPT Anneal</text>
 <text x="387.7" y="486.0" text-anchor="middle" class="tick">32K | 60.0M</text>
 <rect x="48" y="499" width="11" height="11" rx="2" fill="#1F4E79"/>
 <text x="64" y="508" class="legend">Real Domain</text>
 <rect x="253" y="499" width="11" height="11" rx="2" fill="#2E9E7A"/>
-<text x="269" y="508" class="legend">Verified Syn (T1-5)</text>
+<text x="269" y="508" class="legend">Verified Synthetic</text>
 <rect x="48" y="517" width="11" height="11" rx="2" fill="#4C78A8"/>
-<text x="64" y="526" class="legend">Replay: Code</text>
+<text x="64" y="526" class="legend">Replay: Python Code</text>
 <rect x="253" y="517" width="11" height="11" rx="2" fill="#72B7B2"/>
 <text x="269" y="526" class="legend">Replay: Math</text>
 <rect x="48" y="535" width="11" height="11" rx="2" fill="#B2DFDB"/>
 <text x="64" y="544" class="legend">Replay: EN STEM</text>
 <rect x="486" y="68" width="674" height="490" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-<text x="500" y="92" class="panel-title">B. Cumulative 3-Stage Epochs Across All 19 CPT Shards (Max = 3.419x)</text>
+<text x="500" y="92" class="panel-title">B. Cumulative CPT Epochs Across All 19 Shards (Max = 3.419x)</text>
 <line x1="731.0" y1="108" x2="731.0" y2="522" stroke="#e2e8f0" stroke-width="1"/>
 <text x="731.0" y="537" text-anchor="middle" class="tick">0.0</text>
 <line x1="822.2" y1="108" x2="822.2" y2="522" stroke="#e2e8f0" stroke-width="1"/>
@@ -135,5 +135,5 @@
 <text x="739.2" y="515.1" class="val">0.03x</text>
 <line x1="1056.9" y1="104" x2="1056.9" y2="522" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,4"/>
 <text x="1056.9" y="100" text-anchor="middle" class="val" style="fill:#DC2626">4.0x Ceiling</text>
-<text x="913.5" y="550" text-anchor="middle" class="axis-label">Cumulative Effective Epochs (Stages 1 + 2 + 3)</text>
+<text x="913.5" y="550" text-anchor="middle" class="axis-label">Cumulative Effective Epochs (CPT Base + NA-Opt + Anneal)</text>
 </svg>
