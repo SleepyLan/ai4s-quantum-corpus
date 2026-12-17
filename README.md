@@ -84,7 +84,27 @@ flowchart LR
 #### （3）量子编译引擎、形式化验证器与评测基准
 - **等价验证与仿真工具**：MQT QCEC ([`arXiv:2004.08420`](https://arxiv.org/abs/2004.08420))、PyZX ([`arXiv:1904.04735`](https://arxiv.org/abs/1904.04735))、Stim ([`arXiv:2103.02202`](https://arxiv.org/abs/2103.02202))
 - **中性原子编译与形式化量子定理库**：Enola ([`arXiv:2405.06183`](https://arxiv.org/abs/2405.06183))、DasAtom ([`arXiv:2408.08288`](https://arxiv.org/abs/2408.08288))、ZAC ([`arXiv:2411.11784`](https://arxiv.org/abs/2411.11784))、DeepMind Formal Quantum Computation ([`arXiv:2611.09822`](https://arxiv.org/abs/2611.09822))
-- **独立隔离评测基准（严禁入训）**：QCircuitBench ([`arXiv:2410.07961`](https://arxiv.org/abs/2410.07961))、Qiskit HumanEval ([`arXiv:2406.14712`](https://arxiv.org/abs/2406.14712))、QuanBench+ ([`arXiv:2604.08570`](https://arxiv.org/abs/2604.08570))、quantum-api-drift ([`arXiv:2607.04072`](https://arxiv.org/abs/2607.04072))
+- **独立评测隔离库**（严禁入训）：QCircuitBench ([`arXiv:2410.07961`](https://arxiv.org/abs/2410.07961))、Qiskit HumanEval ([`arXiv:2406.14712`](https://arxiv.org/abs/2406.14712))、QuanBench+ ([`arXiv:2604.08570`](https://arxiv.org/abs/2604.08570))、quantum-api-drift ([`arXiv:2607.04072`](https://arxiv.org/abs/2607.04072))、V2 权威外部 QCO 基准（[`benchmarks/v2_external/`](benchmarks/v2_external/README_v2_dedup_report.md)：`meamy/feynman`、`VOQC/Nam`、`RevLib`、`pnnl/QASMBench`、`LuWu` QEC/态制备/哈密顿量）
+
+---
+
+## V2 权威外部 OOD 量子线路优化评测集（[`benchmarks/v2_external/`](benchmarks/v2_external/README_v2_dedup_report.md)）
+
+作为下游模型外推能力评测基准，与既有 V1（206 条）及全量 `v2.3.1` 训练语料（扫描 `103,814` 个规范哈希 / `101,559` 个重标不变哈希）**严格零泄露互补**（`canonical_hash` / `relabel_hash` 重叠均为 `0`），严禁用于任何阶段训练：
+
+- **三大套件（共 121 条，`4 <= n_qubits <= 16`、`15 <= n_gates <= 393`；115 条可化简 / 6 条不可化简）**：
+  - **Suite D（45 条）**：官方 `meamy/feynman`（16）+ `VOQC/Nam`（2）+ `RevLib`（27）标准库
+  - **Suite E（38 条）**：`pnnl/QASMBench` 真实量子算法库（`small` 30 + `medium` 8）
+  - **Suite F（38 条）**：团队 `LuWu_github` 物理、纠错码（`[[5,1,3]]`、Steane `[[7,1,3]]`、RM15 `[[15,1,3]]`、15-to-1 MSD）、态制备（W/Dicke/AKLT/化学稀疏态）、Pauli-Trotter 哈密顿量模拟与 QFT/算术套件
+- **5 款经典编译器精确验证基线（605/605 次精确等价验证全通过，对齐口径 A）**：
+
+| 经典编译器 | N | Equiv@1 | NonCopy@1 | CompAcc@1 | RedAcc@1 | IrrAcc@1 | Mean ΔJ% | Mean ΔT% | Mean Δ2Q% | Win vs PyZX | Win vs Qiskit O3 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `qiskit_o3` | 121 | 100.0% | 64.5% | 69.4% | 67.8% | 100.0% | +5.00% | +0.44% | +2.44% | 0.0% | 0.0% |
+| `pyzx_full` | 121 | 100.0% | 64.5% | 66.9% | 67.8% | 50.0% | +15.88% | +31.91% | -34.20% | 0.0% | 59.5% |
+| `local_peephole` | 121 | 100.0% | 79.3% | 84.3% | 83.5% | 100.0% | +11.03% | +9.35% | +2.44% | 1.7% | 61.2% |
+| `pyzx_teleport` | 121 | 100.0% | 86.8% | 91.7% | 91.3% | 100.0% | +15.85% | +10.30% | +7.93% | 0.0% | 82.6% |
+| `luwu` | 121 | 100.0% | 91.7% | **95.0%** | **96.5%** | 66.7% | **+34.22%** | **+31.91%** | **+30.60%** | **66.9%** | **90.1%** |
 
 ---
 
@@ -109,6 +129,9 @@ ai4s-quantum-corpus/
 │   ├── replay_reports/          # 通用防遗忘回放集统计与校验码
 │   ├── track_stats/             # 各类合成数据集生成与验证日志汇总
 │   └── tables/                  # 4 张可直接导入 Excel / Pandas 的 CSV 汇总表
+├── benchmarks/                  # 独立外部 OOD 评测集（严禁入训，含零泄露哈希黑名单与经典基线）
+│   ├── README.md
+│   └── v2_external/             # V2 权威外部 QCO 基准（121 条：Feynman/Nam/RevLib + QASMBench + LuWu）
 ├── catalog/                     # 40 个原始数据源目录、许可说明与官方 URL（notion_catalog.json）
 ├── schemas/                     # 统一 JSONL 数据格式规范（record_schema.json）
 ├── scripts/                     # 集群复现脚本、图表/CSV 生成脚本与 Release 校验解压脚本
@@ -132,7 +155,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -W error::SyntaxWarning -m unittest discover -
 | `ai4s_corpus_v2.3.1_core_domain.tar` | **116 MB** | 真实清洗语料（0 MQT-Bench DJ 泄露）+ 独立评测集 + 全部白盒验证合成集 + 清单文件 |
 | `ai4s_corpus_v2.3.1_exports.tar.zst` | **50 MB** | CoT-SFT（统一纯净集/纯电路白盒 CoT/纯量子 SDK/独立不动点）与 RLVR（4 档 `≤16q` 可约简电路 + 2,381 实盘防作弊 V-Code 单测）直接可训导出文件 |
 | `ai4s_corpus_v2.3.1_replay_scheme_b.tar` | **251 MB** | 通用防遗忘回放集（Python 代码 + 数学 + 英文 STEM + 8K 英文指令） |
-| `RELEASE_SHA256SUMS.txt` | 307 B | 上述 3 个归档包的 SHA256 校验码（同步存于 [`manifests/RELEASE_SHA256SUMS.txt`](manifests/RELEASE_SHA256SUMS.txt)） |
+| `v2_external_qco_eval.tar.gz` | **53 KB** | V2 权威外部 OOD 量子线路优化评测集（121 条零泄露基准 + 哈希黑名单 + 口径 A 经典基线 + 去重审计报告） |
+| `RELEASE_SHA256SUMS.txt` | 307 B | 上述 3 个主语料归档包的 SHA256 校验码（同步存于 [`manifests/RELEASE_SHA256SUMS.txt`](manifests/RELEASE_SHA256SUMS.txt)） |
 
 一键拉取、校验并解压到目标目录：
 

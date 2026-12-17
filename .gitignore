@@ -22,6 +22,7 @@ Thumbs.db
 
 # Large corpus binaries & release archives (hosted via GitHub Releases, NEVER committed to git)
 *.jsonl
+!benchmarks/v2_external/v2_eval.jsonl
 *.jsonl.zst
 *.jsonl.gz
 *.parquet
