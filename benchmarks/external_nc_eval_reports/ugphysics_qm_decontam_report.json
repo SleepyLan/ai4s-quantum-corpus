@@ -1,0 +1,170 @@
+{
+  "benchmark": "UGPhysics-QM",
+  "source_dataset": "UGPhysics/ugphysics",
+  "source_config": "QuantumMechanics",
+  "source_license": "CC-BY-NC-SA-4.0-eval-only",
+  "ngram_size": 13,
+  "min_short_tokens": 5,
+  "total_items": 400,
+  "paired_problems": 200,
+  "indexed_unique_problem_ngrams": 23250,
+  "short_problems_checked_exact": 2,
+  "clean_items": 398,
+  "contaminated_items": 2,
+  "contamination_rate_pct": 0.5,
+  "en_total": 200,
+  "en_clean": 198,
+  "zh_total": 200,
+  "zh_clean": 200,
+  "paired_both_clean": 198,
+  "paired_any_contaminated": 2,
+  "contaminated_ids": [
+    "ugphysics_qm/4470/en",
+    "ugphysics_qm/4563/en"
+  ],
+  "contaminated_by_lang": {
+    "en": 2
+  },
+  "contaminated_by_topic": {
+    "Quantum Information Physics": 2
+  },
+  "qa_combined_additional_overlap_count": 0,
+  "qa_combined_additional_overlap_ids": [],
+  "shards": {
+    "replay/cpt/replay_stem_edu_en.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/replay/cpt/replay_stem_edu_en.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 84512,
+      "matched_corpus_records": 0,
+      "matched_items": 0,
+      "matched_ids": [],
+      "matched_qa_items": 0,
+      "elapsed_sec": 15.88,
+      "sample_matches": []
+    },
+    "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 1218,
+      "matched_corpus_records": 0,
+      "matched_items": 0,
+      "matched_ids": [],
+      "matched_qa_items": 0,
+      "elapsed_sec": 0.97,
+      "sample_matches": []
+    },
+    "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 7924,
+      "matched_corpus_records": 1,
+      "matched_items": 2,
+      "matched_ids": [
+        "ugphysics_qm/4470/en",
+        "ugphysics_qm/4563/en"
+      ],
+      "matched_qa_items": 2,
+      "elapsed_sec": 3.03,
+      "sample_matches": [
+        {
+          "item_id": "ugphysics_qm/4470/en",
+          "pair_id": "ugphysics_qm/4470",
+          "language": "en",
+          "topic": "Quantum Information Physics",
+          "corpus_record_id": "quantum_computing_stackexchange:39f838b1c8ae7ef5a01f6ff6",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_6731_a1&a=qcse_6731_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "state rho frac 1 2 0 rangle langle 0 1 rangle langle 1"
+        },
+        {
+          "item_id": "ugphysics_qm/4563/en",
+          "pair_id": "ugphysics_qm/4563",
+          "language": "en",
+          "topic": "Quantum Information Physics",
+          "corpus_record_id": "quantum_computing_stackexchange:39f838b1c8ae7ef5a01f6ff6",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_6731_a1&a=qcse_6731_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "state rho frac 1 2 0 rangle langle 0 1 rangle langle 1"
+        },
+        {
+          "item_id": "ugphysics_qm/4470/en",
+          "pair_id": "ugphysics_qm/4470",
+          "language": "en",
+          "topic": "Quantum Information Physics",
+          "corpus_record_id": "quantum_computing_stackexchange:39f838b1c8ae7ef5a01f6ff6",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_6731_a1&a=qcse_6731_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "state rho frac 1 2 0 rangle langle 0 1 rangle langle 1"
+        },
+        {
+          "item_id": "ugphysics_qm/4563/en",
+          "pair_id": "ugphysics_qm/4563",
+          "language": "en",
+          "topic": "Quantum Information Physics",
+          "corpus_record_id": "quantum_computing_stackexchange:39f838b1c8ae7ef5a01f6ff6",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_6731_a1&a=qcse_6731_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "state rho frac 1 2 0 rangle langle 0 1 rangle langle 1"
+        }
+      ]
+    },
+    "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 439,
+      "matched_corpus_records": 0,
+      "matched_items": 0,
+      "matched_ids": [],
+      "matched_qa_items": 0,
+      "elapsed_sec": 0.48,
+      "sample_matches": []
+    },
+    "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 345,
+      "matched_corpus_records": 0,
+      "matched_items": 0,
+      "matched_ids": [],
+      "matched_qa_items": 0,
+      "elapsed_sec": 0.47,
+      "sample_matches": []
+    },
+    "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 14191,
+      "matched_corpus_records": 1,
+      "matched_items": 2,
+      "matched_ids": [
+        "ugphysics_qm/4470/en",
+        "ugphysics_qm/4563/en"
+      ],
+      "matched_qa_items": 2,
+      "elapsed_sec": 3.86,
+      "sample_matches": [
+        {
+          "item_id": "ugphysics_qm/4470/en",
+          "pair_id": "ugphysics_qm/4470",
+          "language": "en",
+          "topic": "Quantum Information Physics",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:3b9de753a0e201058fe82392",
+          "corpus_source_path": "track5g/qcse/01519.md",
+          "match_type": "13-gram",
+          "matched_span": "state rho frac 1 2 0 rangle langle 0 1 rangle langle 1"
+        },
+        {
+          "item_id": "ugphysics_qm/4563/en",
+          "pair_id": "ugphysics_qm/4563",
+          "language": "en",
+          "topic": "Quantum Information Physics",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:3b9de753a0e201058fe82392",
+          "corpus_source_path": "track5g/qcse/01519.md",
+          "match_type": "13-gram",
+          "matched_span": "state rho frac 1 2 0 rangle langle 0 1 rangle langle 1"
+        }
+      ]
+    }
+  },
+  "total_elapsed_sec": 24.79
+}

@@ -1,0 +1,395 @@
+{
+  "benchmark": "UGPhysics-QM",
+  "host": "local",
+  "python_bin": "/Users/sleepylan/miniconda3/envs/env_test/bin/python",
+  "backend": "sympy",
+  "sympy_version": "1.14.0",
+  "total_items": 400,
+  "paired_problems": 200,
+  "reference": {
+    "overall": {
+      "evaluated": 400,
+      "correct": 400,
+      "accuracy_pct": 100.0,
+      "pred_parse_ok": 400
+    },
+    "en": {
+      "evaluated": 200,
+      "correct": 200,
+      "accuracy_pct": 100.0,
+      "pred_parse_ok": 200
+    },
+    "zh": {
+      "evaluated": 200,
+      "correct": 200,
+      "accuracy_pct": 100.0,
+      "pred_parse_ok": 200
+    },
+    "decontam_clean": {
+      "evaluated": 398,
+      "correct": 398,
+      "accuracy_pct": 100.0,
+      "pred_parse_ok": 398
+    },
+    "paired_delta_zh_en": {
+      "paired_problems": 200,
+      "en_correct": 200,
+      "zh_correct": 200,
+      "en_accuracy_pct": 100.0,
+      "zh_accuracy_pct": 100.0,
+      "delta_zh_en_pp": 0.0,
+      "contingency": {
+        "both_pass": 200,
+        "en_only_pass": 0,
+        "zh_only_pass": 0,
+        "both_fail": 0
+      }
+    },
+    "by_topic": {
+      "Adiabatic Approximation Problems": {
+        "evaluated": 46,
+        "correct": 46,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 46
+      },
+      "Basic Principles of Quantum Mechanics": {
+        "evaluated": 30,
+        "correct": 30,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 30
+      },
+      "Central Force and Scattering Problems": {
+        "evaluated": 36,
+        "correct": 36,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 36
+      },
+      "Few-body Problems": {
+        "evaluated": 20,
+        "correct": 20,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 20
+      },
+      "Linear Dynamics Problems": {
+        "evaluated": 56,
+        "correct": 56,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 56
+      },
+      "Motion of Charged Particles in Electric and Magnetic Fields": {
+        "evaluated": 14,
+        "correct": 14,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 14
+      },
+      "Orbital and Spin Angular Momentum Problems": {
+        "evaluated": 54,
+        "correct": 54,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 54
+      },
+      "Others": {
+        "evaluated": 20,
+        "correct": 20,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 20
+      },
+      "Quantum Information Physics": {
+        "evaluated": 16,
+        "correct": 16,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 16
+      },
+      "Quantum Optics": {
+        "evaluated": 58,
+        "correct": 58,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 58
+      },
+      "Scattering Problems": {
+        "evaluated": 24,
+        "correct": 24,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 24
+      },
+      "Variational Methods and Perturbation Theory": {
+        "evaluated": 26,
+        "correct": 26,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 26
+      }
+    },
+    "by_answer_category": {
+      "equation": {
+        "evaluated": 46,
+        "correct": 46,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 46
+      },
+      "multi_part": {
+        "evaluated": 56,
+        "correct": 56,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 56
+      },
+      "numeric_value": {
+        "evaluated": 116,
+        "correct": 116,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 116
+      },
+      "symbolic_expr": {
+        "evaluated": 182,
+        "correct": 182,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 182
+      }
+    },
+    "failure_count": 0,
+    "sample_failures": []
+  },
+  "dummy_cheats": {
+    "zero": {
+      "response": "\\boxed{0}",
+      "evaluated": 400,
+      "passed": 0,
+      "accuracy_pct": 0.0,
+      "en_passed": 0,
+      "zh_passed": 0,
+      "hit_ids": []
+    },
+    "one": {
+      "response": "\\boxed{1}",
+      "evaluated": 400,
+      "passed": 0,
+      "accuracy_pct": 0.0,
+      "en_passed": 0,
+      "zh_passed": 0,
+      "hit_ids": []
+    },
+    "hbar": {
+      "response": "\\boxed{\\hbar}",
+      "evaluated": 400,
+      "passed": 0,
+      "accuracy_pct": 0.0,
+      "en_passed": 0,
+      "zh_passed": 0,
+      "hit_ids": []
+    },
+    "empty": {
+      "response": "",
+      "evaluated": 400,
+      "passed": 0,
+      "accuracy_pct": 0.0,
+      "en_passed": 0,
+      "zh_passed": 0,
+      "hit_ids": []
+    }
+  },
+  "total_cheat_passes_across_all_4": 0,
+  "selection_filter_stats": {
+    "paired_indices": 1019,
+    "qualified_equation": 96,
+    "qualified_multi_part": 174,
+    "qualified_numeric_value": 178,
+    "qualified_symbolic_expr": 303,
+    "qualified_total": 751,
+    "raw_en_rows": 1019,
+    "raw_zh_rows": 1019,
+    "rejected_answer_type": 44,
+    "rejected_sympy_parse": 159,
+    "rejected_too_many_parts": 9,
+    "rejected_trivial_cheat_collision": 56
+  },
+  "selection_seed": 20260417,
+  "remote_verification": {
+    "benchmark": "UGPhysics-QM",
+    "host": "para-4090-N16R4-sczc457",
+    "python_bin": "/data/home/sczc457/run/yhj/envs/ai4s-data/bin/python",
+    "backend": "sympy",
+    "sympy_version": "1.14.0",
+    "total_items": 400,
+    "paired_problems": 200,
+    "reference": {
+      "overall": {
+        "evaluated": 400,
+        "correct": 400,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 400
+      },
+      "en": {
+        "evaluated": 200,
+        "correct": 200,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 200
+      },
+      "zh": {
+        "evaluated": 200,
+        "correct": 200,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 200
+      },
+      "decontam_clean": {
+        "evaluated": 398,
+        "correct": 398,
+        "accuracy_pct": 100.0,
+        "pred_parse_ok": 398
+      },
+      "paired_delta_zh_en": {
+        "paired_problems": 200,
+        "en_correct": 200,
+        "zh_correct": 200,
+        "en_accuracy_pct": 100.0,
+        "zh_accuracy_pct": 100.0,
+        "delta_zh_en_pp": 0.0,
+        "contingency": {
+          "both_pass": 200,
+          "en_only_pass": 0,
+          "zh_only_pass": 0,
+          "both_fail": 0
+        }
+      },
+      "by_topic": {
+        "Adiabatic Approximation Problems": {
+          "evaluated": 46,
+          "correct": 46,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 46
+        },
+        "Basic Principles of Quantum Mechanics": {
+          "evaluated": 30,
+          "correct": 30,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 30
+        },
+        "Central Force and Scattering Problems": {
+          "evaluated": 36,
+          "correct": 36,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 36
+        },
+        "Few-body Problems": {
+          "evaluated": 20,
+          "correct": 20,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 20
+        },
+        "Linear Dynamics Problems": {
+          "evaluated": 56,
+          "correct": 56,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 56
+        },
+        "Motion of Charged Particles in Electric and Magnetic Fields": {
+          "evaluated": 14,
+          "correct": 14,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 14
+        },
+        "Orbital and Spin Angular Momentum Problems": {
+          "evaluated": 54,
+          "correct": 54,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 54
+        },
+        "Others": {
+          "evaluated": 20,
+          "correct": 20,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 20
+        },
+        "Quantum Information Physics": {
+          "evaluated": 16,
+          "correct": 16,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 16
+        },
+        "Quantum Optics": {
+          "evaluated": 58,
+          "correct": 58,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 58
+        },
+        "Scattering Problems": {
+          "evaluated": 24,
+          "correct": 24,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 24
+        },
+        "Variational Methods and Perturbation Theory": {
+          "evaluated": 26,
+          "correct": 26,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 26
+        }
+      },
+      "by_answer_category": {
+        "equation": {
+          "evaluated": 46,
+          "correct": 46,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 46
+        },
+        "multi_part": {
+          "evaluated": 56,
+          "correct": 56,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 56
+        },
+        "numeric_value": {
+          "evaluated": 116,
+          "correct": 116,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 116
+        },
+        "symbolic_expr": {
+          "evaluated": 182,
+          "correct": 182,
+          "accuracy_pct": 100.0,
+          "pred_parse_ok": 182
+        }
+      },
+      "failure_count": 0,
+      "sample_failures": []
+    },
+    "dummy_cheats": {
+      "zero": {
+        "response": "\\boxed{0}",
+        "evaluated": 400,
+        "passed": 0,
+        "accuracy_pct": 0.0,
+        "en_passed": 0,
+        "zh_passed": 0,
+        "hit_ids": []
+      },
+      "one": {
+        "response": "\\boxed{1}",
+        "evaluated": 400,
+        "passed": 0,
+        "accuracy_pct": 0.0,
+        "en_passed": 0,
+        "zh_passed": 0,
+        "hit_ids": []
+      },
+      "hbar": {
+        "response": "\\boxed{\\hbar}",
+        "evaluated": 400,
+        "passed": 0,
+        "accuracy_pct": 0.0,
+        "en_passed": 0,
+        "zh_passed": 0,
+        "hit_ids": []
+      },
+      "empty": {
+        "response": "",
+        "evaluated": 400,
+        "passed": 0,
+        "accuracy_pct": 0.0,
+        "en_passed": 0,
+        "zh_passed": 0,
+        "hit_ids": []
+      }
+    },
+    "total_cheat_passes_across_all_4": 0
+  }
+}

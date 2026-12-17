@@ -24,6 +24,11 @@ Thumbs.db
 *.jsonl
 !benchmarks/v1/v1_eval.jsonl
 !benchmarks/v2_external/v2_eval.jsonl
+!benchmarks/irreducible_100/irreducible_100_eval.jsonl
+!benchmarks/long_stress_50/long_stress_50_eval.jsonl
+!benchmarks/hamsim_vqe/hamsim_vqe_eval.jsonl
+!benchmarks/rosetta_na/rosetta_na_eval.jsonl
+!benchmarks/zh_qiskit_exec/zh_qiskit_exec.jsonl
 *.jsonl.zst
 *.jsonl.gz
 *.parquet

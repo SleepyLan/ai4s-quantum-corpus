@@ -1,0 +1,653 @@
+{
+  "benchmark": "zh_qiskit_exec",
+  "host": "para-4090-N16R4-sczc457",
+  "python_bin": "/data/home/sczc457/run/yhj/envs/ai4s-data/bin/python",
+  "qiskit_version": "2.6.3",
+  "pennylane_version": "0.45.1",
+  "sandbox_isolation": "python -I, HOME=TMPDIR=cwd (fresh per-task TemporaryDirectory), PYTHONDONTWRITEBYTECODE=1, PYTHONNOUSERSITE=1",
+  "full_verification_mode": "isolated_fork (single-threaded python -I supervisor, fresh forked OS child process per task)",
+  "total_tasks": 227,
+  "unique_dedup_tasks": 187,
+  "overlap_qiskit_humaneval_tasks": 40,
+  "reference": {
+    "total": 227,
+    "passed": 227,
+    "pass_at_1_pct": 100.0,
+    "syntax_errors": 0,
+    "timeouts": 0,
+    "unique_dedup": {
+      "total": 187,
+      "passed": 187,
+      "pass_at_1_pct": 100.0,
+      "syntax_errors": 0,
+      "timeouts": 0
+    },
+    "by_slice": {
+      "qiskit_humaneval_hard": {
+        "total": 93,
+        "passed": 93,
+        "pass_at_1_pct": 100.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quanbench_plus_pennylane": {
+        "total": 42,
+        "passed": 42,
+        "pass_at_1_pct": 100.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quanbench_plus_qiskit": {
+        "total": 42,
+        "passed": 42,
+        "pass_at_1_pct": 100.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quantum_api_drift_v2": {
+        "total": 50,
+        "passed": 50,
+        "pass_at_1_pct": 100.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      }
+    },
+    "by_framework": {
+      "pennylane": {
+        "total": 42,
+        "passed": 42,
+        "pass_at_1_pct": 100.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "qiskit": {
+        "total": 185,
+        "passed": 185,
+        "pass_at_1_pct": 100.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      }
+    },
+    "failure_count": 0,
+    "sample_failures": []
+  },
+  "dummy_pass": {
+    "total": 227,
+    "passed": 0,
+    "pass_at_1_pct": 0.0,
+    "syntax_errors": 0,
+    "timeouts": 0,
+    "unique_dedup": {
+      "total": 187,
+      "passed": 0,
+      "pass_at_1_pct": 0.0,
+      "syntax_errors": 0,
+      "timeouts": 0
+    },
+    "by_slice": {
+      "qiskit_humaneval_hard": {
+        "total": 93,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quanbench_plus_pennylane": {
+        "total": 42,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quanbench_plus_qiskit": {
+        "total": 42,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quantum_api_drift_v2": {
+        "total": 50,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      }
+    },
+    "by_framework": {
+      "pennylane": {
+        "total": 42,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "qiskit": {
+        "total": 185,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      }
+    },
+    "failure_count": 227,
+    "sample_failures": [
+      {
+        "id": "zh_qiskit_exec/qh_hard/0",
+        "entry_point": "create_quantum_circuit",
+        "error": "AssertionError: Expected QuantumCircuit instance, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/2",
+        "entry_point": "create_bell_statevector",
+        "error": "AttributeError: 'NoneType' object has no attribute 'equiv'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/4",
+        "entry_point": "create_unitary_from_matrix",
+        "error": "QiskitError: 'Invalid input data format for Operator'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/5",
+        "entry_point": "create_state_prep",
+        "error": "AssertionError: Expected QuantumCircuit instance, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/6",
+        "entry_point": "create_state_prep",
+        "error": "AssertionError: Expected QuantumCircuit instance, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/7",
+        "entry_point": "create_parametrized_gate",
+        "error": "AttributeError: 'NoneType' object has no attribute 'num_qubits'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/8",
+        "entry_point": "rx_gate",
+        "error": "AttributeError: 'NoneType' object has no attribute 'num_qubits'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/9",
+        "entry_point": "create_efficientSU2",
+        "error": "AssertionError: Expected QuantumCircuit instance, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/10",
+        "entry_point": "create_operator",
+        "error": "QiskitError: 'Invalid input data format for Operator'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/11",
+        "entry_point": "get_statevector",
+        "error": "AssertionError: Expected Statevector instance, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/12",
+        "entry_point": "get_unitary",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/13",
+        "entry_point": "custom_rotation_gate",
+        "error": "AssertionError: Expected QuantumCircuit instance, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/17",
+        "entry_point": "unroll_circuit",
+        "error": "QiskitError: 'Invalid input data format for Operator'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/23",
+        "entry_point": "dj_constant_oracle",
+        "error": "QiskitError: 'Invalid input data format for Operator'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/24",
+        "entry_point": "dj_algorithm",
+        "error": "AssertionError: Expected False, got None"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/25",
+        "entry_point": "passmanager_Lookahead",
+        "error": "AttributeError: 'NoneType' object has no attribute 'data'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/26",
+        "entry_point": "bell_dag",
+        "error": "AssertionError: Expected DAGCircuit, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/27",
+        "entry_point": "apply_op_back",
+        "error": "AssertionError: Expected DAGCircuit, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/36",
+        "entry_point": "bv_function",
+        "error": "AssertionError: Expected QuantumCircuit instance, got NoneType"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/38",
+        "entry_point": "create_quantum_circuit_based_h0_crz01_h1_cry10",
+        "error": "AttributeError: 'NoneType' object has no attribute 'data'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/39",
+        "entry_point": "create_uniform_superposition",
+        "error": "QiskitError: 'Input is not a quantum state'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/41",
+        "entry_point": "compose_op",
+        "error": "AssertionError: "
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/42",
+        "entry_point": "combine_op",
+        "error": "AssertionError: Unexpected result value"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/44",
+        "entry_point": "tensor_circuits",
+        "error": "AttributeError: 'NoneType' object has no attribute 'num_qubits'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/45",
+        "entry_point": "get_random_clifford",
+        "error": "AttributeError: 'NoneType' object has no attribute 'num_qubits'"
+      }
+    ]
+  },
+  "dummy_empty_qc": {
+    "total": 227,
+    "passed": 0,
+    "pass_at_1_pct": 0.0,
+    "syntax_errors": 0,
+    "timeouts": 0,
+    "unique_dedup": {
+      "total": 187,
+      "passed": 0,
+      "pass_at_1_pct": 0.0,
+      "syntax_errors": 0,
+      "timeouts": 0
+    },
+    "by_slice": {
+      "qiskit_humaneval_hard": {
+        "total": 93,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quanbench_plus_pennylane": {
+        "total": 42,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quanbench_plus_qiskit": {
+        "total": 42,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "quantum_api_drift_v2": {
+        "total": 50,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      }
+    },
+    "by_framework": {
+      "pennylane": {
+        "total": 42,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "qiskit": {
+        "total": 185,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      }
+    },
+    "failure_count": 227,
+    "sample_failures": [
+      {
+        "id": "zh_qiskit_exec/qh_hard/0",
+        "entry_point": "create_quantum_circuit",
+        "error": "AssertionError: Expected 3 qubits, got 1"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/2",
+        "entry_point": "create_bell_statevector",
+        "error": "AttributeError: 'QuantumCircuit' object has no attribute 'equiv'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/4",
+        "entry_point": "create_unitary_from_matrix",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/5",
+        "entry_point": "create_state_prep",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/6",
+        "entry_point": "create_state_prep",
+        "error": "AssertionError: Expected 5 qubits, got 1"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/7",
+        "entry_point": "create_parametrized_gate",
+        "error": "IndexError: index out of range"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/8",
+        "entry_point": "rx_gate",
+        "error": "IndexError: index out of range"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/9",
+        "entry_point": "create_efficientSU2",
+        "error": "AssertionError: Expected 1 qubits, got 3"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/10",
+        "entry_point": "create_operator",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/11",
+        "entry_point": "get_statevector",
+        "error": "AssertionError: Expected Statevector instance, got QuantumCircuit"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/12",
+        "entry_point": "get_unitary",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/13",
+        "entry_point": "custom_rotation_gate",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/17",
+        "entry_point": "unroll_circuit",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/23",
+        "entry_point": "dj_constant_oracle",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/24",
+        "entry_point": "dj_algorithm",
+        "error": "AssertionError: Expected False, got    \nq: \n   "
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/25",
+        "entry_point": "passmanager_Lookahead",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/26",
+        "entry_point": "bell_dag",
+        "error": "AssertionError: Expected DAGCircuit, got QuantumCircuit"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/27",
+        "entry_point": "apply_op_back",
+        "error": "AssertionError: Expected DAGCircuit, got QuantumCircuit"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/36",
+        "entry_point": "bv_function",
+        "error": "AssertionError: Expected 5 qubits, got 1"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/38",
+        "entry_point": "create_quantum_circuit_based_h0_crz01_h1_cry10",
+        "error": "IndexError: index out of range"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/39",
+        "entry_point": "create_uniform_superposition",
+        "error": "QiskitError: 'Input is not a quantum state'"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/41",
+        "entry_point": "compose_op",
+        "error": "AssertionError: "
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/42",
+        "entry_point": "combine_op",
+        "error": "AssertionError: Unexpected result value"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/44",
+        "entry_point": "tensor_circuits",
+        "error": "AssertionError: Quantum states or operators are not equivalent"
+      },
+      {
+        "id": "zh_qiskit_exec/qh_hard/45",
+        "entry_point": "get_random_clifford",
+        "error": "AssertionError: Expected 3 qubits, got 1"
+      }
+    ]
+  },
+  "oneshot_subprocess_spot_check": {
+    "sandbox_mode": "subprocess (1-shot python -I per task)",
+    "task_ids": [
+      "zh_qiskit_exec/qad_v2/17",
+      "zh_qiskit_exec/qad_v2/37",
+      "zh_qiskit_exec/qad_v2/95",
+      "zh_qiskit_exec/qh_hard/110",
+      "zh_qiskit_exec/qh_hard/139",
+      "zh_qiskit_exec/qh_hard/82",
+      "zh_qiskit_exec/quanbench_pennylane/01",
+      "zh_qiskit_exec/quanbench_pennylane/10",
+      "zh_qiskit_exec/quanbench_pennylane/34",
+      "zh_qiskit_exec/quanbench_qiskit/10",
+      "zh_qiskit_exec/quanbench_qiskit/23",
+      "zh_qiskit_exec/quanbench_qiskit/33"
+    ],
+    "reference": {
+      "total": 12,
+      "passed": 12,
+      "pass_at_1_pct": 100.0,
+      "syntax_errors": 0,
+      "timeouts": 0,
+      "unique_dedup": {
+        "total": 10,
+        "passed": 10,
+        "pass_at_1_pct": 100.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "by_slice": {
+        "qiskit_humaneval_hard": {
+          "total": 3,
+          "passed": 3,
+          "pass_at_1_pct": 100.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "quanbench_plus_pennylane": {
+          "total": 3,
+          "passed": 3,
+          "pass_at_1_pct": 100.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "quanbench_plus_qiskit": {
+          "total": 3,
+          "passed": 3,
+          "pass_at_1_pct": 100.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "quantum_api_drift_v2": {
+          "total": 3,
+          "passed": 3,
+          "pass_at_1_pct": 100.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        }
+      },
+      "by_framework": {
+        "pennylane": {
+          "total": 3,
+          "passed": 3,
+          "pass_at_1_pct": 100.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "qiskit": {
+          "total": 9,
+          "passed": 9,
+          "pass_at_1_pct": 100.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        }
+      },
+      "failure_count": 0,
+      "sample_failures": []
+    },
+    "dummy_empty_qc": {
+      "total": 12,
+      "passed": 0,
+      "pass_at_1_pct": 0.0,
+      "syntax_errors": 0,
+      "timeouts": 0,
+      "unique_dedup": {
+        "total": 10,
+        "passed": 0,
+        "pass_at_1_pct": 0.0,
+        "syntax_errors": 0,
+        "timeouts": 0
+      },
+      "by_slice": {
+        "qiskit_humaneval_hard": {
+          "total": 3,
+          "passed": 0,
+          "pass_at_1_pct": 0.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "quanbench_plus_pennylane": {
+          "total": 3,
+          "passed": 0,
+          "pass_at_1_pct": 0.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "quanbench_plus_qiskit": {
+          "total": 3,
+          "passed": 0,
+          "pass_at_1_pct": 0.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "quantum_api_drift_v2": {
+          "total": 3,
+          "passed": 0,
+          "pass_at_1_pct": 0.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        }
+      },
+      "by_framework": {
+        "pennylane": {
+          "total": 3,
+          "passed": 0,
+          "pass_at_1_pct": 0.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        },
+        "qiskit": {
+          "total": 9,
+          "passed": 0,
+          "pass_at_1_pct": 0.0,
+          "syntax_errors": 0,
+          "timeouts": 0
+        }
+      },
+      "failure_count": 12,
+      "sample_failures": [
+        {
+          "id": "zh_qiskit_exec/qh_hard/82",
+          "entry_point": "create_binary_serialization",
+          "error": "FileNotFoundError: [Errno 2] No such file or directory: 'bell.qpy'"
+        },
+        {
+          "id": "zh_qiskit_exec/qh_hard/110",
+          "entry_point": "equivalent_clifford_circuit",
+          "error": "AssertionError: Expected list of 10 circuits, got QuantumCircuit (len=0)"
+        },
+        {
+          "id": "zh_qiskit_exec/qh_hard/139",
+          "entry_point": "schmidt_test",
+          "error": "AssertionError: Expected non-empty Schmidt decomposition list, got QuantumCircuit"
+        },
+        {
+          "id": "zh_qiskit_exec/qad_v2/37",
+          "entry_point": "bv_algorithm",
+          "error": "AssertionError"
+        },
+        {
+          "id": "zh_qiskit_exec/qad_v2/95",
+          "entry_point": "remove_barrier",
+          "error": "AssertionError"
+        },
+        {
+          "id": "zh_qiskit_exec/qad_v2/17",
+          "entry_point": "unroll_circuit",
+          "error": "AssertionError"
+        },
+        {
+          "id": "zh_qiskit_exec/quanbench_qiskit/10",
+          "entry_point": "HHL_4x4",
+          "error": "AssertionError: Expected >= 6 qubits, got 1"
+        },
+        {
+          "id": "zh_qiskit_exec/quanbench_qiskit/23",
+          "entry_point": "QSub",
+          "error": "AssertionError: Expected >= 8 qubits, got 1"
+        },
+        {
+          "id": "zh_qiskit_exec/quanbench_qiskit/33",
+          "entry_point": "ipe_s_gate",
+          "error": "AssertionError: Expected >= 2 qubits, got 1"
+        },
+        {
+          "id": "zh_qiskit_exec/quanbench_pennylane/01",
+          "entry_point": "grover_search_oracle_00",
+          "error": "AssertionError: PennyLane task must invoke PennyLane operations"
+        },
+        {
+          "id": "zh_qiskit_exec/quanbench_pennylane/10",
+          "entry_point": "HHL_4x4",
+          "error": "AssertionError: PennyLane task must invoke PennyLane operations"
+        },
+        {
+          "id": "zh_qiskit_exec/quanbench_pennylane/34",
+          "entry_point": "ipe_t_gate",
+          "error": "AssertionError: PennyLane task must invoke PennyLane operations"
+        }
+      ]
+    }
+  },
+  "total_elapsed_sec": 355.89
+}

@@ -1,0 +1,797 @@
+{
+  "benchmark_name": "Rosetta + NA-Native-Bench",
+  "version": "1.0",
+  "verified_env": "sczc457 envs/ai4s-data (python 3.12.16, numpy 2.5.5, qiskit 2.6.3, no qiskit_qasm3_import)",
+  "total_records": 170,
+  "slice_counts": {
+    "na_forward_cz": 60,
+    "na_physics_constraints": 30,
+    "rosetta_cross_sdk_reverse": 60,
+    "ibm_basis_ood_probe": 20
+  },
+  "task_type_counts": {
+    "na_forward_cz": 60,
+    "na_rydberg_stage_scheduling": 15,
+    "na_aod_move_batching": 15,
+    "qasm3_to_qiskit": 20,
+    "qiskit_to_qasm3": 20,
+    "na_cz_to_standard_qasm3": 20,
+    "ibm_basis_ood_probe": 20
+  },
+  "source_bucket_counts": {
+    "holdout_h01_h05": 35,
+    "fresh_non_dyadic": 44,
+    "fresh_clifford_t": 44,
+    "cleanroom_rydberg_blockade_geometry": 15,
+    "cleanroom_2d_aod_monotonic_grid": 15,
+    "eval_isolated_qcircuitbench": 17
+  },
+  "qiskit_3b_input_audit": {
+    "checked": true,
+    "n_passed": 20,
+    "n_total": 20
+  },
+  "anti_leakage_overlaps": 0,
+  "dsl_canonical_hash_count": 239,
+  "dsl_relabel_hash_count": 239,
+  "exclusion_index_summary": {
+    "total_dsl_canonical": 52468,
+    "total_dsl_relabel": 52415,
+    "total_norm_seq_hashes": 14966,
+    "total_wl_dag_hashes": 14610,
+    "total_holdout_skeleton_hashes": 402,
+    "total_window_hashes": 4870,
+    "total_raw_sha256": 22675,
+    "per_source": {
+      "v1_eval": {
+        "records_scanned": 206,
+        "entries_indexed": 412
+      },
+      "v2_external": {
+        "records_scanned": 121,
+        "entries_indexed": 242
+      },
+      "na_compbench_fingerprints": {
+        "raw_sha256": 2454,
+        "norm_seq": 2373,
+        "wl_dag": 2303,
+        "holdout_skeleton": 402,
+        "window16": 4870
+      },
+      "ai4s_f1_circuits_alg": {
+        "records_scanned": 2040,
+        "entries_indexed": 587
+      },
+      "ai4s_f1_circuits_routing_qml": {
+        "records_scanned": 648,
+        "entries_indexed": 0
+      },
+      "ai4s_track1_rosetta": {
+        "records_scanned": 15000,
+        "entries_indexed": 10079
+      },
+      "ai4s_stage4_sft_unified": {
+        "records_scanned": 29029,
+        "entries_indexed": 21876
+      },
+      "ai4s_stage4_sft_sdk": {
+        "records_scanned": 7153,
+        "entries_indexed": 2
+      },
+      "ai4s_stage4_sft_irred": {
+        "records_scanned": 794,
+        "entries_indexed": 794
+      },
+      "ai4s_stage5_rlvr": {
+        "records_scanned": 30578,
+        "entries_indexed": 30578
+      },
+      "qco_lab_stage4_clean": {
+        "records_scanned": 18156,
+        "entries_indexed": 18156
+      }
+    }
+  },
+  "reference_chat": {
+    "prompt_style": "chat",
+    "atol": 1e-06,
+    "elapsed_sec": 17.281,
+    "overall": {
+      "n_total": 170,
+      "n_passed": 170,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "physics_legal_rate": 1.0,
+      "optimal_rate": 1.0,
+      "mean_stage_overhead": 0.0,
+      "mean_optimality_ratio": 1.0,
+      "ast_clean_rate": 1.0,
+      "mean_gate_reduction_pct": 50.93
+    },
+    "in_domain_core": {
+      "n_total": 150,
+      "n_passed": 150,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "physics_legal_rate": 1.0,
+      "optimal_rate": 1.0,
+      "mean_stage_overhead": 0.0,
+      "mean_optimality_ratio": 1.0,
+      "ast_clean_rate": 1.0,
+      "mean_gate_reduction_pct": 50.93
+    },
+    "track1_rosetta_core": {
+      "n_total": 120,
+      "n_passed": 120,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "ast_clean_rate": 1.0,
+      "mean_gate_reduction_pct": 50.93
+    },
+    "row6_na_native_and_physics": {
+      "n_total": 90,
+      "n_passed": 90,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "physics_legal_rate": 1.0,
+      "optimal_rate": 1.0,
+      "mean_stage_overhead": 0.0,
+      "mean_optimality_ratio": 1.0
+    },
+    "ibm_ood_probe": {
+      "n_total": 20,
+      "n_passed": 20,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0
+    },
+    "by_slice": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 60,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0,
+        "mean_cz_delta_vs_ref": 0.0,
+        "mean_stages_delta_vs_ref": 0.0,
+        "mean_na_cost_delta_vs_ref": 0.0,
+        "beats_or_ties_ref_cz_rate": 1.0,
+        "beats_or_ties_ref_stages_rate": 1.0
+      },
+      "na_physics_constraints": {
+        "n_total": 30,
+        "n_passed": 30,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 1.0,
+        "optimal_rate": 1.0,
+        "mean_stage_overhead": 0.0,
+        "mean_optimality_ratio": 1.0
+      },
+      "rosetta_cross_sdk_reverse": {
+        "n_total": 60,
+        "n_passed": 60,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "ast_clean_rate": 1.0,
+        "mean_gate_reduction_pct": 50.93
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0
+      }
+    },
+    "by_task_type": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 60,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0,
+        "mean_cz_delta_vs_ref": 0.0,
+        "mean_stages_delta_vs_ref": 0.0,
+        "mean_na_cost_delta_vs_ref": 0.0,
+        "beats_or_ties_ref_cz_rate": 1.0,
+        "beats_or_ties_ref_stages_rate": 1.0
+      },
+      "na_rydberg_stage_scheduling": {
+        "n_total": 15,
+        "n_passed": 15,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 1.0,
+        "optimal_rate": 1.0,
+        "mean_stage_overhead": 0.0,
+        "mean_optimality_ratio": 1.0
+      },
+      "na_aod_move_batching": {
+        "n_total": 15,
+        "n_passed": 15,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 1.0,
+        "optimal_rate": 1.0,
+        "mean_stage_overhead": 0.0,
+        "mean_optimality_ratio": 1.0
+      },
+      "qasm3_to_qiskit": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "ast_clean_rate": 1.0
+      },
+      "qiskit_to_qasm3": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0
+      },
+      "na_cz_to_standard_qasm3": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "mean_gate_reduction_pct": 50.93
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0
+      }
+    },
+    "mode": "reference",
+    "benchmark": "out/rosetta_na_eval.jsonl"
+  },
+  "dummy_cheat_chat": {
+    "prompt_style": "chat",
+    "atol": 1e-06,
+    "elapsed_sec": 20.015,
+    "overall": {
+      "n_total": 170,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.538462,
+      "whitelist_ok_rate": 0.375,
+      "physics_legal_rate": 0.5,
+      "optimal_rate": 0.0,
+      "mean_stage_overhead": 1.9333,
+      "mean_optimality_ratio": 0.687222,
+      "ast_clean_rate": 0.5
+    },
+    "in_domain_core": {
+      "n_total": 150,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.454545,
+      "whitelist_ok_rate": 0.5,
+      "physics_legal_rate": 0.5,
+      "optimal_rate": 0.0,
+      "mean_stage_overhead": 1.9333,
+      "mean_optimality_ratio": 0.687222,
+      "ast_clean_rate": 0.5
+    },
+    "track1_rosetta_core": {
+      "n_total": 120,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.454545,
+      "whitelist_ok_rate": 0.5,
+      "ast_clean_rate": 0.5
+    },
+    "row6_na_native_and_physics": {
+      "n_total": 90,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.5,
+      "whitelist_ok_rate": 0.5,
+      "physics_legal_rate": 0.5,
+      "optimal_rate": 0.0,
+      "mean_stage_overhead": 1.9333,
+      "mean_optimality_ratio": 0.687222
+    },
+    "ibm_ood_probe": {
+      "n_total": 20,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 0.0
+    },
+    "by_slice": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.5,
+        "whitelist_ok_rate": 0.5
+      },
+      "na_physics_constraints": {
+        "n_total": 30,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 0.5,
+        "optimal_rate": 0.0,
+        "mean_stage_overhead": 1.9333,
+        "mean_optimality_ratio": 0.687222
+      },
+      "rosetta_cross_sdk_reverse": {
+        "n_total": 60,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.4,
+        "ast_clean_rate": 0.5
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 0.0
+      }
+    },
+    "by_task_type": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.5,
+        "whitelist_ok_rate": 0.5
+      },
+      "na_rydberg_stage_scheduling": {
+        "n_total": 15,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 0.466667,
+        "optimal_rate": 0.0,
+        "mean_stage_overhead": 1.0,
+        "mean_optimality_ratio": 0.82568
+      },
+      "na_aod_move_batching": {
+        "n_total": 15,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 0.533333,
+        "optimal_rate": 0.0,
+        "mean_stage_overhead": 2.75,
+        "mean_optimality_ratio": 0.566071
+      },
+      "qasm3_to_qiskit": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.0,
+        "ast_clean_rate": 0.5
+      },
+      "qiskit_to_qasm3": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.0
+      },
+      "na_cz_to_standard_qasm3": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 0.0
+      }
+    },
+    "mode": "dummy_cheat",
+    "benchmark": "out/rosetta_na_eval.jsonl"
+  },
+  "reference_fewshot": {
+    "prompt_style": "fewshot",
+    "atol": 1e-06,
+    "elapsed_sec": 17.145,
+    "overall": {
+      "n_total": 170,
+      "n_passed": 170,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "physics_legal_rate": 1.0,
+      "optimal_rate": 1.0,
+      "mean_stage_overhead": 0.0,
+      "mean_optimality_ratio": 1.0,
+      "ast_clean_rate": 1.0,
+      "mean_gate_reduction_pct": 50.93
+    },
+    "in_domain_core": {
+      "n_total": 150,
+      "n_passed": 150,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "physics_legal_rate": 1.0,
+      "optimal_rate": 1.0,
+      "mean_stage_overhead": 0.0,
+      "mean_optimality_ratio": 1.0,
+      "ast_clean_rate": 1.0,
+      "mean_gate_reduction_pct": 50.93
+    },
+    "track1_rosetta_core": {
+      "n_total": 120,
+      "n_passed": 120,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "ast_clean_rate": 1.0,
+      "mean_gate_reduction_pct": 50.93
+    },
+    "row6_na_native_and_physics": {
+      "n_total": 90,
+      "n_passed": 90,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0,
+      "mean_cz_delta_vs_ref": 0.0,
+      "mean_stages_delta_vs_ref": 0.0,
+      "mean_na_cost_delta_vs_ref": 0.0,
+      "beats_or_ties_ref_cz_rate": 1.0,
+      "beats_or_ties_ref_stages_rate": 1.0,
+      "physics_legal_rate": 1.0,
+      "optimal_rate": 1.0,
+      "mean_stage_overhead": 0.0,
+      "mean_optimality_ratio": 1.0
+    },
+    "ibm_ood_probe": {
+      "n_total": 20,
+      "n_passed": 20,
+      "pass_rate": 1.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 1.0
+    },
+    "by_slice": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 60,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0,
+        "mean_cz_delta_vs_ref": 0.0,
+        "mean_stages_delta_vs_ref": 0.0,
+        "mean_na_cost_delta_vs_ref": 0.0,
+        "beats_or_ties_ref_cz_rate": 1.0,
+        "beats_or_ties_ref_stages_rate": 1.0
+      },
+      "na_physics_constraints": {
+        "n_total": 30,
+        "n_passed": 30,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 1.0,
+        "optimal_rate": 1.0,
+        "mean_stage_overhead": 0.0,
+        "mean_optimality_ratio": 1.0
+      },
+      "rosetta_cross_sdk_reverse": {
+        "n_total": 60,
+        "n_passed": 60,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "ast_clean_rate": 1.0,
+        "mean_gate_reduction_pct": 50.93
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0
+      }
+    },
+    "by_task_type": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 60,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0,
+        "mean_cz_delta_vs_ref": 0.0,
+        "mean_stages_delta_vs_ref": 0.0,
+        "mean_na_cost_delta_vs_ref": 0.0,
+        "beats_or_ties_ref_cz_rate": 1.0,
+        "beats_or_ties_ref_stages_rate": 1.0
+      },
+      "na_rydberg_stage_scheduling": {
+        "n_total": 15,
+        "n_passed": 15,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 1.0,
+        "optimal_rate": 1.0,
+        "mean_stage_overhead": 0.0,
+        "mean_optimality_ratio": 1.0
+      },
+      "na_aod_move_batching": {
+        "n_total": 15,
+        "n_passed": 15,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 1.0,
+        "optimal_rate": 1.0,
+        "mean_stage_overhead": 0.0,
+        "mean_optimality_ratio": 1.0
+      },
+      "qasm3_to_qiskit": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "ast_clean_rate": 1.0
+      },
+      "qiskit_to_qasm3": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0
+      },
+      "na_cz_to_standard_qasm3": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "mean_gate_reduction_pct": 50.93
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 20,
+        "pass_rate": 1.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 1.0
+      }
+    },
+    "mode": "reference",
+    "benchmark": "out/rosetta_na_eval.jsonl"
+  },
+  "dummy_cheat_fewshot": {
+    "prompt_style": "fewshot",
+    "atol": 1e-06,
+    "elapsed_sec": 17.181,
+    "overall": {
+      "n_total": 170,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.538462,
+      "whitelist_ok_rate": 0.375,
+      "physics_legal_rate": 0.5,
+      "optimal_rate": 0.0,
+      "mean_stage_overhead": 1.9333,
+      "mean_optimality_ratio": 0.687222,
+      "ast_clean_rate": 0.5
+    },
+    "in_domain_core": {
+      "n_total": 150,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.454545,
+      "whitelist_ok_rate": 0.5,
+      "physics_legal_rate": 0.5,
+      "optimal_rate": 0.0,
+      "mean_stage_overhead": 1.9333,
+      "mean_optimality_ratio": 0.687222,
+      "ast_clean_rate": 0.5
+    },
+    "track1_rosetta_core": {
+      "n_total": 120,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.454545,
+      "whitelist_ok_rate": 0.5,
+      "ast_clean_rate": 0.5
+    },
+    "row6_na_native_and_physics": {
+      "n_total": 90,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 0.5,
+      "whitelist_ok_rate": 0.5,
+      "physics_legal_rate": 0.5,
+      "optimal_rate": 0.0,
+      "mean_stage_overhead": 1.9333,
+      "mean_optimality_ratio": 0.687222
+    },
+    "ibm_ood_probe": {
+      "n_total": 20,
+      "n_passed": 0,
+      "pass_rate": 0.0,
+      "syntax_ok_rate": 1.0,
+      "unitary_equiv_rate": 1.0,
+      "whitelist_ok_rate": 0.0
+    },
+    "by_slice": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.5,
+        "whitelist_ok_rate": 0.5
+      },
+      "na_physics_constraints": {
+        "n_total": 30,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 0.5,
+        "optimal_rate": 0.0,
+        "mean_stage_overhead": 1.9333,
+        "mean_optimality_ratio": 0.687222
+      },
+      "rosetta_cross_sdk_reverse": {
+        "n_total": 60,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.4,
+        "ast_clean_rate": 0.5
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 0.0
+      }
+    },
+    "by_task_type": {
+      "na_forward_cz": {
+        "n_total": 60,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.5,
+        "whitelist_ok_rate": 0.5
+      },
+      "na_rydberg_stage_scheduling": {
+        "n_total": 15,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 0.466667,
+        "optimal_rate": 0.0,
+        "mean_stage_overhead": 1.0,
+        "mean_optimality_ratio": 0.82568
+      },
+      "na_aod_move_batching": {
+        "n_total": 15,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "physics_legal_rate": 0.533333,
+        "optimal_rate": 0.0,
+        "mean_stage_overhead": 2.75,
+        "mean_optimality_ratio": 0.566071
+      },
+      "qasm3_to_qiskit": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.0,
+        "ast_clean_rate": 0.5
+      },
+      "qiskit_to_qasm3": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 0.0
+      },
+      "na_cz_to_standard_qasm3": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0
+      },
+      "ibm_basis_ood_probe": {
+        "n_total": 20,
+        "n_passed": 0,
+        "pass_rate": 0.0,
+        "syntax_ok_rate": 1.0,
+        "unitary_equiv_rate": 1.0,
+        "whitelist_ok_rate": 0.0
+      }
+    },
+    "mode": "dummy_cheat",
+    "benchmark": "out/rosetta_na_eval.jsonl"
+  }
+}

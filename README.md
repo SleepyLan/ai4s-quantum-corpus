@@ -2,7 +2,7 @@
 
 面向**量子计算、量子电路优化与中性原子编译**领域的大模型语料构建流水线与训练清单仓库，覆盖从原始开源数据采集、守恒清洗、形式化验证合成（全白盒门级 CoT + 中间状态快照）、通用防遗忘回放构建，到多阶段训练配比与即训集导出的完整工程链路。
 
-> **代码与数据分层托管**：本 Git 仓库仅存放干净的流水线代码、测试、Schema、统计清单、轻量评测基准与文档图表（总计 **~4 MB**）；完整压缩语料包与实证闭环 SFT 快照（总计 **~424 MB**）挂载于本仓库的 [GitHub Release (`v2.3.1`)](https://github.com/SleepyLan/ai4s-quantum-corpus/releases/tag/v2.3.1) 附件，方便校验拉取且不污染 Git 历史。
+> **代码与数据分层托管**：本 Git 仓库仅存放干净的流水线代码、测试、Schema、统计清单、轻量宽松许可评测基准与文档图表（总计 **~7 MB**）；完整压缩语料包、实证闭环 SFT 快照与配套能力评测归档包（总计 **~425 MB**）挂载于本仓库的 [GitHub Release (`v2.3.1`)](https://github.com/SleepyLan/ai4s-quantum-corpus/releases/tag/v2.3.1) 附件，方便校验拉取且不污染 Git 历史；所有 `CC-BY-NC-SA` / `HF-gated` 外部受限基准严格**零原始题目入库**，仅留存去污染审计报告。
 
 ---
 
@@ -88,9 +88,24 @@ flowchart LR
 
 ---
 
-## 独立量子线路优化评测基准（[`benchmarks/`](benchmarks/README.md)，共 327 条零重叠）
+## 独立量子评测基准体系（[`benchmarks/`](benchmarks/README.md)）
 
-仓库同时锁定两套互补的离散 Clifford+T 评测基准（**`V1` + `V2` 经实测 `canonical_hash` / `relabel_hash` 重叠均为 `0`，严禁用于任何阶段训练**；所有下游训练与导出脚本的 `--eval_hashes` 必须同时加载两份黑名单）：
+仓库统一维护 **7 套宽松许可 / 原创净室评测基准（完整归档）** 与 **3 套外部受限基准审计报告（`CC-BY-NC-SA` / `HF-gated`，零原始题目入库）**，全部与 `ai4s_corpus_v2_3` 训练语料**严格零泄露隔离、严禁用于任何阶段训练**：
+
+| 评测基准 | 领域与核心评测维度 | 规模（N） | 许可与归档状态 | 防泄露黑名单 / 审计摘要 |
+| :--- | :--- | :--- | :--- | :--- |
+| **[`v1/`](benchmarks/v1/README.md)** | 离散 Clifford+T 线路优化（Suites A/B/C） | **`206`**（`191` 可化简 / `15` 不可化简，`3–15q`） | 宽松 / 原创（完整归档） | `eval_hashes.json`（`206` canon/relabel）；5 编译器 `100%` Equiv |
+| **[`v2_external/`](benchmarks/v2_external/README_v2_dedup_report.md)** | 外部 OOD 线路优化（Suites D/E/F） | **`121`**（`115` 可化简 / `6` 不可化简，`4–16q`） | 宽松 / 公开库（完整归档） | `v2_eval_hashes.json`（`121`）；扫 `103,814` 哈希 `0` 重叠 |
+| **[`irreducible_100/`](benchmarks/irreducible_100/README.md)** | 非平凡 Clifford+T 不可约不动点（Exact V-L2） | **`100`**（100% 5-编译器不动点，`4–10q, T≥4`） | 原创净室（完整归档） | `irreducible_100_hashes.json`（`100`）；扫 `124,389` 哈希 `0` 重叠 |
+| **[`long_stress_50/`](benchmarks/long_stress_50/README.md)** | 长线路迭代窗口压测（`200–800g`） | **`50`**（**`34` net-new** + `16` 复用 V2，`10–16q`） | 原创净室 + V2（完整归档） | `long_stress_50_hashes.json`（`50` / `34` net-new）；`0` 泄露 |
+| **[`hamsim_vqe/`](benchmarks/hamsim_vqe/README.md)** | 哈密顿量 Trotter / 防作弊 VQE / QAOA / PennyLane | **`96`**（`7A` 36 + `7B` 36 + `7C` 24，`4–8q`） | 原创净室（完整归档） | `hamsim_vqe_hashes.json`（`96`）；金标 `96/96`、作弊拦截 `576/576` |
+| **[`rosetta_na/`](benchmarks/rosetta_na/README.md)** | Rosetta 互译 + 中性原子编译 / 2D AOD + IBM OOD | **`170`**（`60 + 30 + 60 + 20`，`2–8q`） | 原创净室（完整归档） | `rosetta_na_hashes.json`（`479` + WL-DAG/skeleton）；金标 `170/170` |
+| **[`zh_qiskit_exec/`](benchmarks/zh_qiskit_exec/README.md)** | 中英平行纯 Qiskit `2.6.3` / PennyLane 执行（`Δ_ZH-EN`） | **`227`**（`187` 去重唯一） | **Apache-2.0 / MIT**（完整归档） | 源自 `base/eval_isolated/`；金标 `227/227`、`pass`/空电路作弊 `0/227` |
+| **[`QuantumBench`](benchmarks/external_nc_eval_reports/README.md)** | 8 选 1 量子科学 MCQ（`A–H`） | **`769`**（`358` 核心量子 / **`763` Clean**） | `CC-BY-NC-SA-eval-only`（**仅审计报告**） | `quantumbench_decontam_report.json`（4 分片 13-gram `99.22%` 净） |
+| **[`UGPhysics-QM`](benchmarks/external_nc_eval_reports/README.md)** | 双语平行量子力学符号推导（EN+ZH） | **`400`**（`200` 对 / **`398` Clean**） | `CC-BY-NC-SA-4.0-eval-only`（**仅审计报告**） | `ugphysics_qm_*_report.json`（6 分片 `99.5%` 净；SymPy `400/400`） |
+| **[`GPQA Diamond`](benchmarks/external_nc_eval_reports/README.md)** | 研究生级科学 4 选 1 MCQ（`A–D`） | **`198`**（**`86` Physics** + `93` Chem + `19` Bio） | `HF-gated`（**零原始数据**） | 通过 `qco-scaling-lab` + `HF_TOKEN` 按需本地安全拉取 |
+
+- **联合防泄露哈希黑名单（Combined Anti-Leakage Blacklist）**：所有下游训练与导出脚本的 `--eval_hashes` 必须联合加载全部 **6 份结构化哈希黑名单**——4 套离散 Clifford+T QCO 基准（`v1` + `v2_external` + `irreducible_100` + `long_stress_50`）合并去重共 **`461`** 个唯一 `canonical_hash` / `relabel_hash`；叠加 `hamsim_vqe`（`96`）与 `rosetta_na`（`479`）全量 6 份合并去重共 **`1,036`** 个唯一 `canonical_hash` / `relabel_hash`（除预设 `v2_external`×`long_stress_50` 16 条复用外，跨套件重叠均为 `0`），另配合 `base/eval_isolated/` 针对 `zh_qiskit_exec` 上游 3 源的 13-gram 与签名防火墙。
 
 ### 1. V1 权威锁定评测集（[`benchmarks/v1/`](benchmarks/v1/README.md)，206 条，Suites A/B/C）
 - **权威快照**：同步自 `sczc457` 主实验集群（`v1_eval.jsonl` SHA-256 `54a267c7...`，`eval_hashes.json` SHA-256 `d6f5a970...`），规模 `3 <= n_qubits <= 15`、`15 <= n_gates <= 280`（`191` 可化简 / `15` 不可化简）。
@@ -138,10 +153,16 @@ ai4s-quantum-corpus/
 │   ├── replay_reports/          # 通用防遗忘回放集统计与校验码
 │   ├── track_stats/             # 各类合成数据集生成与验证日志汇总
 │   └── tables/                  # 4 张可直接导入 Excel / Pandas 的 CSV 汇总表
-├── benchmarks/                  # 独立外部评测集（共 327 条，严禁入训，含双防泄露哈希黑名单与经典基线）
+├── benchmarks/                  # 独立评测基准体系（7 套宽松许可/净室基准 + 3 套外部受限审计报告，联合 1,036 唯一哈希黑名单）
 │   ├── README.md
 │   ├── v1/                      # V1 权威锁定 QCO 基准（206 条：Suite A 合成 + Suite B Feynman + Suite C MQT）
-│   └── v2_external/             # V2 权威外部 OOD 基准（121 条：Feynman/Nam/RevLib + QASMBench + LuWu）
+│   ├── v2_external/             # V2 权威外部 OOD 基准（121 条：Feynman/Nam/RevLib + QASMBench + LuWu）
+│   ├── irreducible_100/         # 非平凡 Clifford+T 不可约不动点基准（100 条，Exact V-L2）
+│   ├── long_stress_50/          # 长线路迭代窗口压测基准（50 条：34 net-new 400–800g + 16 复用 V2）
+│   ├── hamsim_vqe/              # 哈密顿量 Trotter / 防作弊 VQE / 加权 QAOA / PennyLane 基准（96 条）
+│   ├── rosetta_na/              # Rosetta 互译 + 中性原子原生编译 / 2D AOD + IBM OOD 探针（170 条）
+│   ├── zh_qiskit_exec/          # 中英平行纯 Qiskit 2.6.3 / PennyLane 执行基准（227 对，Apache-2.0/MIT）
+│   └── external_nc_eval_reports/# QuantumBench / UGPhysics-QM / GPQA Diamond 审计报告与拉取指南（零原始题目）
 ├── catalog/                     # 40 个原始数据源目录、许可说明与官方 URL（notion_catalog.json）
 ├── schemas/                     # 统一 JSONL 数据格式规范（record_schema.json）
 ├── scripts/                     # 集群复现脚本、图表/CSV 生成脚本与 Release 校验解压脚本
@@ -158,7 +179,7 @@ ai4s-quantum-corpus/
 PYTHONDONTWRITEBYTECODE=1 python3 -W error::SyntaxWarning -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-### 2. 下载并校验语料压缩包（GitHub Release `v2.3.1`，共 ~424 MB）
+### 2. 下载并校验语料压缩包（GitHub Release `v2.3.1`，共 ~425 MB）
 
 | Release 附件 | 体积 | 内容说明 |
 | :--- | ---: | :--- |
@@ -168,6 +189,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -W error::SyntaxWarning -m unittest discover -
 | `stage4_v2_clean_closedloop_sft.tar.gz` | **7.2 MB** | 实证闭环 Stage-4 白盒 CoT-SFT 主线快照（`18,156` QCO `91.2%` 位于 `20–120g` + `5,933` SDK + 统计与 V1 锁表，V1+V2 双重 `0` 泄露，SHA-256 `6137ce1f...`） |
 | `v1_qco_eval.tar.gz` | **72 KB** | V1 权威锁定量子线路优化评测集（206 条 Suites A/B/C + 哈希黑名单 + 口径 A 经典基线，SHA-256 `94caa535...`） |
 | `v2_external_qco_eval.tar.gz` | **53 KB** | V2 权威外部 OOD 量子线路优化评测集（121 条 Suites D/E/F + 哈希黑名单 + 口径 A 经典基线 + 去重审计报告，SHA-256 `349e1119...`） |
+| `capability_eval_benchmarks_v2.3.1.tar.gz` | **342 KB** | P0+P1 宽松许可能力评测归档包（`irreducible_100` 100 + `long_stress_50` 50 + `hamsim_vqe` 96 + `rosetta_na` 170 + `zh_qiskit_exec` 227，含全套防泄露哈希/基线/验证报告/SHA256SUMS，零 NC/门控原始数据，SHA-256 `86a3a28f...`） |
 | `RELEASE_SHA256SUMS.txt` | 307 B | 上述 3 个主语料归档包的 SHA256 校验码（同步存于 [`manifests/RELEASE_SHA256SUMS.txt`](manifests/RELEASE_SHA256SUMS.txt)） |
 
 一键拉取、校验并解压到目标目录：

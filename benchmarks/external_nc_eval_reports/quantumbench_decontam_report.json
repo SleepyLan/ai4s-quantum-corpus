@@ -1,0 +1,489 @@
+{
+  "benchmark": "QuantumBench",
+  "source_repo": "https://github.com/shunyaist/QuantumBench",
+  "source_license": "CC-BY-NC-SA-eval-only",
+  "ngram_size": 13,
+  "min_short_tokens": 5,
+  "total_items": 769,
+  "indexed_unique_question_ngrams": 79992,
+  "short_questions_checked_exact": 9,
+  "clean_items": 763,
+  "contaminated_items": 6,
+  "contamination_rate_pct": 0.78,
+  "core_quantum_total": 358,
+  "core_quantum_clean": 352,
+  "core_quantum_contaminated": 6,
+  "contaminated_ids": [
+    "quantumbench/223",
+    "quantumbench/238",
+    "quantumbench/239",
+    "quantumbench/249",
+    "quantumbench/258",
+    "quantumbench/675"
+  ],
+  "contaminated_core_quantum_ids": [
+    "quantumbench/223",
+    "quantumbench/238",
+    "quantumbench/239",
+    "quantumbench/249",
+    "quantumbench/258",
+    "quantumbench/675"
+  ],
+  "contaminated_by_topic": {
+    "Quantum Computation": 6
+  },
+  "qa_combined_additional_overlap_count": 3,
+  "qa_combined_additional_overlap_ids": [
+    "quantumbench/659",
+    "quantumbench/660",
+    "quantumbench/664"
+  ],
+  "shards": {
+    "replay/cpt/replay_stem_edu_en.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/replay/cpt/replay_stem_edu_en.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 84512,
+      "matched_corpus_records": 0,
+      "matched_question_items": 0,
+      "matched_question_ids": [],
+      "matched_qa_items": 0,
+      "elapsed_sec": 19.61,
+      "sample_matches": []
+    },
+    "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 1218,
+      "matched_corpus_records": 3,
+      "matched_question_items": 2,
+      "matched_question_ids": [
+        "quantumbench/238",
+        "quantumbench/249"
+      ],
+      "matched_qa_items": 4,
+      "elapsed_sec": 1.38,
+      "sample_matches": [
+        {
+          "quantumbench_id": "quantumbench/249",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:55de1bd8863c99e62348ed2a",
+          "corpus_source_path": "QuantumKatas/Measurements/Workbook_Measurements_Part2.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "0 0 0 0 1 0 0 0 0 1 end array right"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:e8ecee5b21f56f3a6c8b1661",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "rangle frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:e8ecee5b21f56f3a6c8b1661",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:e8ecee5b21f56f3a6c8b1661",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:e8ecee5b21f56f3a6c8b1661",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:e8ecee5b21f56f3a6c8b1661",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:e8ecee5b21f56f3a6c8b1661",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:9b930f4dfebe4629c512f78b",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/Workbook_RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "rangle frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:9b930f4dfebe4629c512f78b",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/Workbook_RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:9b930f4dfebe4629c512f78b",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/Workbook_RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:9b930f4dfebe4629c512f78b",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/Workbook_RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:9b930f4dfebe4629c512f78b",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/Workbook_RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "qiskit_textbook_and_quantumkatas:9b930f4dfebe4629c512f78b",
+          "corpus_source_path": "QuantumKatas/RippleCarryAdder/Workbook_RippleCarryAdder.ipynb",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1 rangle"
+        }
+      ]
+    },
+    "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 7924,
+      "matched_corpus_records": 16,
+      "matched_question_items": 6,
+      "matched_question_ids": [
+        "quantumbench/223",
+        "quantumbench/238",
+        "quantumbench/239",
+        "quantumbench/249",
+        "quantumbench/258",
+        "quantumbench/675"
+      ],
+      "matched_qa_items": 8,
+      "elapsed_sec": 4.18,
+      "sample_matches": [
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "rangle frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "rangle frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:166e5c3aa2a5980522e5868c",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a1&a=qcse_12925_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "rangle frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "rangle frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "2 0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:700104294fd8c5f515ba13a0",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_12925_a2&a=qcse_12925_a2_a",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle rangle frac 1 sqrt 2 0 rangle 1 rangle"
+        },
+        {
+          "quantumbench_id": "quantumbench/238",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "quantum_computing_stackexchange:c412e020a5effa3e6f870a1f",
+          "corpus_source_path": "qa_pairs.jsonl#q=qcse_14043_a1&a=qcse_14043_a1_a",
+          "match_type": "13-gram",
+          "matched_span": "rangle frac 1 sqrt 2 0 rangle 1 rangle rangle frac 1 sqrt"
+        }
+      ]
+    },
+    "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst": {
+      "path": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3/synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
+      "status": "scanned",
+      "records_scanned": 14191,
+      "matched_corpus_records": 3,
+      "matched_question_items": 3,
+      "matched_question_ids": [
+        "quantumbench/249",
+        "quantumbench/258",
+        "quantumbench/675"
+      ],
+      "matched_qa_items": 5,
+      "elapsed_sec": 4.36,
+      "sample_matches": [
+        {
+          "quantumbench_id": "quantumbench/258",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:d1cab94ddccd0b16125f3942",
+          "corpus_source_path": "track5g/qcse/00680.md",
+          "match_type": "13-gram",
+          "matched_span": "state psi rangle frac 1 sqrt n sum_ x 0 n 1 x"
+        },
+        {
+          "quantumbench_id": "quantumbench/258",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:d1cab94ddccd0b16125f3942",
+          "corpus_source_path": "track5g/qcse/00680.md",
+          "match_type": "13-gram",
+          "matched_span": "state psi rangle frac 1 sqrt n sum_ x 0 n 1 x"
+        },
+        {
+          "quantumbench_id": "quantumbench/675",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:7bd3ba3798cdf81a17a76d54",
+          "corpus_source_path": "track5g/qcse/00776.md",
+          "match_type": "13-gram",
+          "matched_span": "frac 0 rangle 1 rangle sqrt 2 frac 0 rangle 1 rangle sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/675",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:7bd3ba3798cdf81a17a76d54",
+          "corpus_source_path": "track5g/qcse/00776.md",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle sqrt 2 frac 0 rangle 1 rangle sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/675",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:7bd3ba3798cdf81a17a76d54",
+          "corpus_source_path": "track5g/qcse/00776.md",
+          "match_type": "13-gram",
+          "matched_span": "frac 0 rangle 1 rangle sqrt 2 frac 0 rangle 1 rangle sqrt"
+        },
+        {
+          "quantumbench_id": "quantumbench/675",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:7bd3ba3798cdf81a17a76d54",
+          "corpus_source_path": "track5g/qcse/00776.md",
+          "match_type": "13-gram",
+          "matched_span": "0 rangle 1 rangle sqrt 2 frac 0 rangle 1 rangle sqrt 2"
+        },
+        {
+          "quantumbench_id": "quantumbench/249",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:e01f678b4a3ff5b8cb3b5e18",
+          "corpus_source_path": "track5g/qcse/01552.md",
+          "match_type": "13-gram",
+          "matched_span": "left begin array cccc 1 0 0 0 0 1 0 0 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/249",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:e01f678b4a3ff5b8cb3b5e18",
+          "corpus_source_path": "track5g/qcse/01552.md",
+          "match_type": "13-gram",
+          "matched_span": "begin array cccc 1 0 0 0 0 1 0 0 0 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/249",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:e01f678b4a3ff5b8cb3b5e18",
+          "corpus_source_path": "track5g/qcse/01552.md",
+          "match_type": "13-gram",
+          "matched_span": "left begin array cccc 1 0 0 0 0 1 0 0 0"
+        },
+        {
+          "quantumbench_id": "quantumbench/249",
+          "topic": "Quantum Computation",
+          "corpus_record_id": "ai4s_v2_track5g_research_qa_derivations:e01f678b4a3ff5b8cb3b5e18",
+          "corpus_source_path": "track5g/qcse/01552.md",
+          "match_type": "13-gram",
+          "matched_span": "begin array cccc 1 0 0 0 0 1 0 0 0 0"
+        }
+      ]
+    }
+  },
+  "total_elapsed_sec": 30.0
+}
