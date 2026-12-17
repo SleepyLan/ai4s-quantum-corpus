@@ -52,6 +52,42 @@ flowchart LR
 
 ---
 
+## 核心方法与论文来源
+
+本语料库从清洗、增强、回放到五阶段配比的每一项关键工程决策均锚定学术文献与技术报告，确保方法可复现、可审计（详见 [`docs/AUGMENTATION_DESIGN.md`](docs/AUGMENTATION_DESIGN.md)）：
+
+### 1. 构建方法总览
+
+| 链路环节 | 采用的核心方法 | 关键工程指标 |
+| :--- | :--- | :--- |
+| **深度清洗与防泄露** | 15 类守恒清洗隔离（`Δ=0`）+ 中性原子数字编译/模拟脉冲拆分 + `>32K` 超长电路分桶 + **五层防泄露防火墙**（精确哈希、13-gram、归一化代码指纹、OpenQASM `u2/u3` 门展开与寄存器规范指纹、比特置换不变拓扑指纹） | 清洗守恒 `Δ=0`；全库 0 评测泄露；`Qwen3-1.7B` 真实分词器精确计量 |
+| **形式化与沙箱验证增强** | **神经—符号分离（Formal-First）**：确定性编译器与符号引擎生成 + **四层形式化校验器**（`L1` Clifford 稳定子表 / `L2` 精确酉矩阵 / `L3` MQT QCEC + PyZX + Haar 态矢探针 / `L4` 因果凸窗口局部证明）+ Qiskit `2.6.3`/PennyLane `0.45.1` 实时代码沙箱；涵盖**多视图等价互译**、**错题注入与对比纠错**、**门级白盒 CoT + `<state>` 快照**（`norm_lev ≤ 0.55`）、**20–60 门因果凸窗口分解回拼**与**5 主题簇中英术语桥** | 主干 0% LLM 自由散文（843 条 LLM 改写独立隔离消融）；48,122 代码块 0 AST 错；9,580/9,580 沙箱通过 |
+| **通用防遗忘回放** | 放弃低信噪比通用中文网页（中英专业对齐由双语量子术语桥承担），将 25%–30% CPT / 15% SFT 回放预算全部投入高迁移率英文 **Python 代码 + 符号数学 + 英文 STEM + 分层指令遵循** | `192.17M` 精确 tokens，保护 `HumanEval+` / `LiveCodeBench` / `MMLU-Pro` / `IFEval` |
+| **五阶段课程与配比** | **8K 基础打底 → 16K 专精中训 → 32K WSD 余弦退火 → 白盒 CoT-SFT → 四档 RLVR**：强制全库跨三阶段累计重复 **≤ 4.0×**、后两阶段保留 **≥17%–20%** 上游雪球回放、阶段内前 15% 易→难课程热身、`>32K` 长电路在 32K 阶段限压 **≤3.2%** | 跨阶段最高 `3.215× ≤ 4.0×`；真实领域主干占比 `50.66%` |
+| **后训练去毒与防作弊** | **SFT 白盒门禁**：剔除黑盒 ZX 跳转与无步骤元数据摘要、拆离 794 条不可约原样复制不动点、合并输出统一纯净集；**RLVR 防奖励作弊**：`r_copy = 0.0`、拆分 `Phase 0 <20g` 公理、强制 `≤16q` 与实测 `j_teacher < j_in`、为全部 `2,381` 条 V-Code 题实盘烘焙变量名无关数值真值 `test_harness` | SFT 0 黑盒/0 原样复制；V-Code `2,381/2,381` 真值全通过且 100% 拦 `pass` |
+
+### 2. 核心参考文献与技术报告来源
+
+#### （1）数据合成、形式化验证与防模型坍塌
+- **防模型坍塌与校验器护航**：Shumailov et al. (*Nature* 2024), *AI models collapse when trained on recursively generated data*; Gerstgrasser et al. (COLM 2024), *Is Model Collapse Inevitable? Accumulating Real and Synthetic Data*, [`arXiv:2404.01413`](https://arxiv.org/abs/2404.01413); *Beyond Model Collapse: Scaling Up with Synthesized Data Requires Verification* (ICLR 2025), [`arXiv:2406.07515`](https://arxiv.org/abs/2406.07515)
+- **多视图等价互译（Multi-View Augmentation）**：Allen-Zhu & Li (ICML 2024), *Physics of Language Models: Part 3.1*, [`arXiv:2309.14316`](https://arxiv.org/abs/2309.14316)
+- **错误诊断与修复轨迹（Retry / Critique Data）**：Ye et al. (2024), *Physics of Language Models: Part 2.2 (Retry Data)*, [`arXiv:2408.16293`](https://arxiv.org/abs/2408.16293)
+- **递归分解、长链推理激励与可验证量子奖励**：Ren et al. (2025), *DeepSeek-Prover-V2*, [`arXiv:2504.21801`](https://arxiv.org/abs/2504.21801); Wang et al. (2025), *OctoThinker: Mid-training Incentivizes RL Scaling*, [`arXiv:2506.20512`](https://arxiv.org/abs/2506.20512); Dupuis et al. (IBM, 2024–2025), *Qiskit Code Assistant & Quantum Verifiable Rewards*, [`arXiv:2405.19495`](https://arxiv.org/abs/2405.19495), [`arXiv:2508.20907`](https://arxiv.org/abs/2508.20907)
+- **独立消融改写方法（默认关闭）**：Maini et al. (2024), *Rephrasing the Web (WRAP)*, [`arXiv:2401.16380`](https://arxiv.org/abs/2401.16380); Yang et al. (2024), *Synthetic Continued Pretraining (EntiGraph)*, [`arXiv:2409.07431`](https://arxiv.org/abs/2409.07431)
+
+#### （2）数据配比、重复上限、回放与长上下文课程
+- **领域/通用回放黄金比例**：Que et al. (NeurIPS 2024), *D-CPT Law*, [`arXiv:2406.01375`](https://arxiv.org/abs/2406.01375); Liu et al. (CMU 2025), *Midtraining Bridges Pretraining and Posttraining Distributions*, [`arXiv:2510.14865`](https://arxiv.org/abs/2510.14865); Abbes et al. (Mila/IBM CoLLAs 2025), *Revisiting Replay and Gradient Alignment for CPT*, [`arXiv:2508.01908`](https://arxiv.org/abs/2508.01908); NVIDIA (2026), *Priming Base Models for Agentic Post-Training*, [`arXiv:2610.22019`](https://arxiv.org/abs/2610.22019); Qwen2.5-Coder ([`arXiv:2409.12186`](https://arxiv.org/abs/2409.12186)); DeepSeek-Coder-V2 ([`arXiv:2406.11931`](https://arxiv.org/abs/2406.11931))
+- **跨阶段重复轮次 ≤ 4.0× 护栏**：Muennighoff et al. (NeurIPS 2023), *Scaling Data-Constrained Language Models*, [`arXiv:2305.16264`](https://arxiv.org/abs/2305.16264); *Scaling Domain Data Repetition* (2026), [`arXiv:2608.14071`](https://arxiv.org/abs/2608.14071), [`arXiv:2606.24998`](https://arxiv.org/abs/2606.24998)
+- **WSD 三阶段退火、雪球回放与阶段内课程**：Yang et al. (2025), *Qwen3 Technical Report*, [`arXiv:2505.09388`](https://arxiv.org/abs/2505.09388); Cummins et al. (Meta 2024), *Large Language Model Compiler*, [`arXiv:2407.02524`](https://arxiv.org/abs/2407.02524); SmolLM2 ([`arXiv:2502.02737`](https://arxiv.org/abs/2502.02737)); Mosaic ([`arXiv:2406.03476`](https://arxiv.org/abs/2406.03476)); Zhang et al. (EACL 2026), *Beyond Random Sampling: Curriculum Learning*, [`arXiv:2506.11300`](https://arxiv.org/abs/2506.11300); *Perplexity-Aware Data Scaling Law (DOS)* (2025), [`arXiv:2512.21515`](https://arxiv.org/abs/2512.21515)
+- **长上下文（32K）混配护栏**：Gao et al. (ACL 2025), *ProLong: How to Train Long-Context Language Models*, [`arXiv:2410.02660`](https://arxiv.org/abs/2410.02660); Fu et al. (ICML 2024), *Data Engineering for Scaling Language Models to 128K Context*, [`arXiv:2402.10171`](https://arxiv.org/abs/2402.10171)
+
+#### （3）量子编译引擎、形式化验证器与评测基准
+- **等价验证与仿真工具**：MQT QCEC ([`arXiv:2004.08420`](https://arxiv.org/abs/2004.08420))、PyZX ([`arXiv:1904.04735`](https://arxiv.org/abs/1904.04735))、Stim ([`arXiv:2103.02202`](https://arxiv.org/abs/2103.02202))
+- **中性原子编译与形式化量子定理库**：Enola ([`arXiv:2405.06183`](https://arxiv.org/abs/2405.06183))、DasAtom ([`arXiv:2408.08288`](https://arxiv.org/abs/2408.08288))、ZAC ([`arXiv:2411.11784`](https://arxiv.org/abs/2411.11784))、DeepMind Formal Quantum Computation ([`arXiv:2611.09822`](https://arxiv.org/abs/2611.09822))
+- **独立隔离评测基准（严禁入训）**：QCircuitBench ([`arXiv:2410.07961`](https://arxiv.org/abs/2410.07961))、Qiskit HumanEval ([`arXiv:2406.14712`](https://arxiv.org/abs/2406.14712))、QuanBench+ ([`arXiv:2604.08570`](https://arxiv.org/abs/2604.08570))、quantum-api-drift ([`arXiv:2607.04072`](https://arxiv.org/abs/2607.04072))
+
+---
+
 ## 仓库目录结构（每个文件夹均含详细 `README.md`）
 
 ```text

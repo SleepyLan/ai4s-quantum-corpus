@@ -65,14 +65,22 @@
 
 ## 六、核心参考文献索引
 
-- Allen-Zhu & Li (ICML 2024), *Physics of Language Models: Part 3.1*, [`arXiv:2309.14316`](https://arxiv.org/abs/2309.14316)
-- Ye et al. (2024), *Physics of Language Models: Part 2.2 (Retry Data)*, [`arXiv:2408.16293`](https://arxiv.org/abs/2408.16293)
-- Shumailov et al. (*Nature* 2024), *AI models collapse when trained on recursively generated data*
-- Muennighoff et al. (NeurIPS 2023), *Scaling Data-Constrained Language Models*, [`arXiv:2305.16264`](https://arxiv.org/abs/2305.16264)
-- Gao et al. (2024), *How to Train Long-Context Language Models (ProLong)*, [`arXiv:2410.02660`](https://arxiv.org/abs/2410.02660)
-- Yang et al. (2025), *Qwen3 Technical Report*, [`arXiv:2505.09388`](https://arxiv.org/abs/2505.09388)
-- Wang et al. (2025), *OctoThinker: Mid-training Incentivizes RL Scaling*, [`arXiv:2506.20512`](https://arxiv.org/abs/2506.20512)
-- Ren et al. (2025), *DeepSeek-Prover-V2*, [`arXiv:2504.21801`](https://arxiv.org/abs/2504.21801)
-- Dupuis et al. (IBM, 2024–2025), *Qiskit Code Assistant & Quantum Verifiable Rewards*, [`arXiv:2405.19495`](https://arxiv.org/abs/2405.19495), [`arXiv:2508.20907`](https://arxiv.org/abs/2508.20907)
-- QCircuitBench (`arXiv:2410.07961`), QuanBench+ (`arXiv:2604.08570`), Qiskit HumanEval (`arXiv:2406.14712`), quantum-api-drift (`arXiv:2607.04072`)
-- MQT QCEC (`arXiv:2004.08420`), PyZX (`arXiv:1904.04735`), Stim (`arXiv:2103.02202`), Enola (`arXiv:2405.06183`), DasAtom (`arXiv:2408.08288`), ZAC (`arXiv:2411.11784`)
+- **合成数据与防模型坍塌**：
+  - Allen-Zhu & Li (ICML 2024), *Physics of Language Models: Part 3.1*, [`arXiv:2309.14316`](https://arxiv.org/abs/2309.14316)
+  - Ye et al. (2024), *Physics of Language Models: Part 2.2 (Retry Data)*, [`arXiv:2408.16293`](https://arxiv.org/abs/2408.16293)
+  - Shumailov et al. (*Nature* 2024), *AI models collapse when trained on recursively generated data*
+  - Gerstgrasser et al. (COLM 2024), *Is Model Collapse Inevitable? Accumulating Real and Synthetic Data*, [`arXiv:2404.01413`](https://arxiv.org/abs/2404.01413)
+  - *Beyond Model Collapse: Scaling Up with Synthesized Data Requires Verification* (ICLR 2025), [`arXiv:2406.07515`](https://arxiv.org/abs/2406.07515)
+  - Maini et al. (2024), *Rephrasing the Web (WRAP)*, [`arXiv:2401.16380`](https://arxiv.org/abs/2401.16380); Yang et al. (2024), *EntiGraph*, [`arXiv:2409.07431`](https://arxiv.org/abs/2409.07431) *(仅用于独立隔离消融集)*
+- **数据配比、重复上限、回放与长上下文课程**：
+  - Muennighoff et al. (NeurIPS 2023), *Scaling Data-Constrained Language Models*, [`arXiv:2305.16264`](https://arxiv.org/abs/2305.16264); *Scaling Domain Data Repetition* (2026), [`arXiv:2608.14071`](https://arxiv.org/abs/2608.14071), [`arXiv:2606.24998`](https://arxiv.org/abs/2606.24998)
+  - Que et al. (NeurIPS 2024), *D-CPT Law*, [`arXiv:2406.01375`](https://arxiv.org/abs/2406.01375); Liu et al. (CMU 2025), *Midtraining Bridges Pretraining and Posttraining Distributions*, [`arXiv:2510.14865`](https://arxiv.org/abs/2510.14865)
+  - Abbes et al. (Mila/IBM CoLLAs 2025), *Revisiting Replay and Gradient Alignment for CPT*, [`arXiv:2508.01908`](https://arxiv.org/abs/2508.01908); NVIDIA (2026), *Priming Base Models for Agentic Post-Training*, [`arXiv:2610.22019`](https://arxiv.org/abs/2610.22019)
+  - Qwen2.5-Coder ([`arXiv:2409.12186`](https://arxiv.org/abs/2409.12186)); DeepSeek-Coder-V2 ([`arXiv:2406.11931`](https://arxiv.org/abs/2406.11931)); Yang et al. (2025), *Qwen3 Technical Report*, [`arXiv:2505.09388`](https://arxiv.org/abs/2505.09388)
+  - Cummins et al. (Meta 2024), *Large Language Model Compiler*, [`arXiv:2407.02524`](https://arxiv.org/abs/2407.02524); SmolLM2 ([`arXiv:2502.02737`](https://arxiv.org/abs/2502.02737)); Mosaic ([`arXiv:2406.03476`](https://arxiv.org/abs/2406.03476)); Zhang et al. (EACL 2026), *Beyond Random Sampling*, [`arXiv:2506.11300`](https://arxiv.org/abs/2506.11300); *DOS* ([`arXiv:2512.21515`](https://arxiv.org/abs/2512.21515))
+  - Gao et al. (ACL 2025), *ProLong*, [`arXiv:2410.02660`](https://arxiv.org/abs/2410.02660); Fu et al. (ICML 2024), *128K Context Data Engineering*, [`arXiv:2402.10171`](https://arxiv.org/abs/2402.10171)
+- **推理激励、形式化证明与量子领域工具/基准**：
+  - Wang et al. (2025), *OctoThinker: Mid-training Incentivizes RL Scaling*, [`arXiv:2506.20512`](https://arxiv.org/abs/2506.20512); Ren et al. (2025), *DeepSeek-Prover-V2*, [`arXiv:2504.21801`](https://arxiv.org/abs/2504.21801)
+  - Dupuis et al. (IBM, 2024–2025), *Qiskit Code Assistant & Quantum Verifiable Rewards*, [`arXiv:2405.19495`](https://arxiv.org/abs/2405.19495), [`arXiv:2508.20907`](https://arxiv.org/abs/2508.20907)
+  - QCircuitBench ([`arXiv:2410.07961`](https://arxiv.org/abs/2410.07961)), Qiskit HumanEval ([`arXiv:2406.14712`](https://arxiv.org/abs/2406.14712)), QuanBench+ ([`arXiv:2604.08570`](https://arxiv.org/abs/2604.08570)), quantum-api-drift ([`arXiv:2607.04072`](https://arxiv.org/abs/2607.04072))
+  - MQT QCEC ([`arXiv:2004.08420`](https://arxiv.org/abs/2004.08420)), PyZX ([`arXiv:1904.04735`](https://arxiv.org/abs/1904.04735)), Stim ([`arXiv:2103.02202`](https://arxiv.org/abs/2103.02202)), Enola ([`arXiv:2405.06183`](https://arxiv.org/abs/2405.06183)), DasAtom ([`arXiv:2408.08288`](https://arxiv.org/abs/2408.08288)), ZAC ([`arXiv:2411.11784`](https://arxiv.org/abs/2411.11784)), DeepMind Formal Quantum Computation ([`arXiv:2611.09822`](https://arxiv.org/abs/2611.09822))
