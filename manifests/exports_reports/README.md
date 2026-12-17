@@ -11,6 +11,7 @@
 | [`stage4_sft_export_report.json`](stage4_sft_export_report.json) | 白盒思维链监督微调（CoT-SFT）导出统计（统一纯净集 / 纯电路白盒 CoT / 纯量子 SDK / 全量对话 / 独立不动点证书，以及防毒门禁审计计数） |
 | [`stage5_rlvr_export_report.json`](stage5_rlvr_export_report.json) | 可验证强化学习（RLVR）导出统计（四档 `≤16q` 严格可约简电路课程 + 2,381 条实盘防作弊 V-Code 单测校验计数） |
 | [`checksums.sha256`](checksums.sha256) | `exports/` 下全部 **11 个**导出文件的 SHA256 校验值 |
+| [`stage4_v2_clean_closedloop/`](stage4_v2_clean_closedloop/README.md) | 实证闭环 Stage-4 白盒 CoT-SFT 快照（`18,156` QCO 黄金区间 `20–120g` 占 `91.2%` + `5,933` SDK；对应 Release 伴随包 `stage4_v2_clean_closedloop_sft.tar.gz`）的统计与校验清单 |
 
 ---
 
@@ -29,6 +30,7 @@
 - **白盒电路 CoT 按来源分布（`21,876` 条）**：量子门代数公理 `3,821`、门级白盒优化轨迹 `8,831`、大电路窗口切片与扰动恢复 `9,224`（含 `1,479` 条 `window_standalone`）。
 - **白盒电路 CoT 按难度分档**：`phase1_easy_20_60g` `10,162`、`phase2_medium_60_120g` `6,343`、`phase3_hard_xl_120g_plus` `5,371`。
 - **上游防毒门禁审计计数**：`blocked_blackbox_zx = 0`、`blocked_metadata_only_steps = 0`、`blocked_non_reducing_qco = 0`、`blocked_high_norm_lev = 0`、`rebuilt_openqasm3_mismatches = 0`、`leaks_blocked = 0`。
+- **实证闭环主线伴随快照（[`stage4_v2_clean_closedloop/`](stage4_v2_clean_closedloop/README.md)）**：下游 `1.7B / 4B` `G1-v2` 与 `G2` 严格同构训练主线使用实证优化版 `stage4_v2_clean_closedloop_sft.tar.gz`（`18,156` 条 `91.2%` 位于 `20–120g` 高密度非局域改写白盒 CoT，`norm_lev=0.2731`，`max 220g/14q` + `5,933` 条 SDK + `18%` 通用回放，经 V1+V2 双重零泄露核验），以避免 `stage4_sft_unified_clean.jsonl.zst` 中 `24.6%` `>120g`（最高 `2,016g/24q`）在 `3072` 窗口下的截断与 `17.1%` `<20g` 短公理稀释风险；`stage4_sft_sdk_non_qco.jsonl.zst`（`7,153` 条）保留供主线完成后的 SDK 增量消融与 `8B+` 路线使用。
 
 ---
 

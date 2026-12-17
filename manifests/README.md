@@ -39,8 +39,8 @@
    - `training_regime` 字段给出了建议上下文窗口（`8K → 16K → 32K`）、WSD 学习率调度与阶段内前 15% 课程热身设置。
 2. **白盒思维链监督微调（CoT-SFT）**：
    - 遵循 [`stage_manifests/stage4_sft_cot.json`](stage_manifests/stage4_sft_cot.json) 中的 `record_filter_policy.exports`：
-     - **推荐直接加载统一纯净集**：`<DATA_ROOT>/exports/stage4_sft/stage4_sft_unified_clean.jsonl.zst`（**`29,029` 条** = `21,876` 白盒电路 CoT 含 `12,412` `<state>` 快照 + `7,153` 量子 SDK/互译；黑盒 ZX、纯元数据摘要、原样复制、格式错位与泄露全部为 `0`），并按 `85:15` 混入 `<DATA_ROOT>/replay/sft/replay_sft_code_math_ifeval_en.jsonl.zst`（`8,000` 条通用英文回放）；
-     - 若需自定义电路与 SDK 比例，可分别加载 `stage4_sft_qco_dsl_cot.jsonl`（`21,876` 条纯白盒电路 CoT）与 `stage4_sft_sdk_non_qco.jsonl.zst`（`7,153` 条量子 SDK/互译）；最简不动点证书单独存放于 `stage4_sft_irreducible_certificates.jsonl`（`794` 条，默认不混入）。
+     - **实证闭环主线（`1.7B / 4B` `G1-v2` 与 `G2` 严格同构推荐）**：拉取 GitHub Release `v2.3.1` 伴随包 `stage4_v2_clean_closedloop_sft.tar.gz`（[`exports_reports/stage4_v2_clean_closedloop/README.md`](exports_reports/stage4_v2_clean_closedloop/README.md)）：`stage4_clean_qco_cot.jsonl.zst`（**`18,156` 条**，`91.2%` 落在 `20–120g` 黄金区间、`max 220g/14q`、`mean norm_lev = 0.2731`、经 V1+V2 双重零泄露核验）+ `stage4_clean_sdk.jsonl.zst`（`5,933` 条）+ **`18%`** `<DATA_ROOT>/replay/sft/replay_sft_code_math_ifeval_en.jsonl.zst`；
+     - **通用 `v2.3.1` 全库导出（适合大窗口 / `8B+` 或 SDK 增量消融）**：`<DATA_ROOT>/exports/stage4_sft/stage4_sft_unified_clean.jsonl.zst`（**`29,029` 条** = `21,876` 白盒电路 CoT 含 `12,412` `<state>` 快照 + `7,153` 量子 SDK/互译）+ `15%` 通用英文回放；若需自定义电路与 SDK 比例，可分别加载 `stage4_sft_qco_dsl_cot.jsonl` 与升级版 `stage4_sft_sdk_non_qco.jsonl.zst`（`7,153` 条）；最简不动点证书单独存放于 `stage4_sft_irreducible_certificates.jsonl`（`794` 条，默认不混入）。
 3. **可验证强化学习（RLVR）**：
    - 遵循 [`stage_manifests/stage5_rlvr_prompts.json`](stage_manifests/stage5_rlvr_prompts.json) 中的 `prompt_filter_policy.exports` 与 `progressive_curriculum`：
      - `qco-scaling-lab/train/rlvr.py` 按门数难度课程加载 `phase1_easy_20_60g.jsonl`（严格 `20–60` 门，`11,124` 条）、`phase2_medium_60_120g.jsonl`（`61–120` 门，`6,778` 条）、`phase3_hard_xl_120g_plus.jsonl`（`121+` 门，`5,225` 条），独立热身公理 `phase0_axioms_lt20g.jsonl`（`1–19` 门，`7,451` 条），或去重合集 `rlvr_circuits_all_reducible.jsonl`（全部 `≤16q` 严格可约简，`30,578` 条）；
