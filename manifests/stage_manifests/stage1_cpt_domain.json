@@ -3,8 +3,8 @@
   "stage_name": "stage1_cpt_domain",
   "description": "Self closed-loop CPT Stage 1 (DAPT Broad Base): quantum SDK/compilers + Rosetta QASM3/CZ + early Clifford+T/CZ axioms (Track 2) + EN-ZH bridges + capped HamLib/MNISQ/QUEKO + 30% Scheme-B Code/Math/STEM-EN replay (0% general ZH replay; quantum ZH preserved by Track 5).",
   "schema_version": "1.0.0",
-  "v2_packager_version": "2.3.0",
-  "generated_at": "2026-12-17T00:34:19Z",
+  "v2_packager_version": "2.3.1",
+  "generated_at": "2026-12-17T02:17:39Z",
   "license_policy": "pure_research_unified_tier1_and_tier2",
   "token_basis": "exact_qwen3_tokenizer",
   "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
@@ -107,11 +107,11 @@
   ],
   "summary": {
     "shard_count": 16,
-    "total_records": 83421,
-    "total_est_tokens": 111277434,
-    "total_exact_qwen3_est_tokens": 174750570,
-    "total_exact_qwen3_tokens": 177113512,
-    "domain_weight_sum": 0.7,
+    "total_records": 83414,
+    "total_est_tokens": 111275324,
+    "total_exact_qwen3_est_tokens": 174746401,
+    "total_exact_qwen3_tokens": 177110743,
+    "domain_weight_sum": 0.699999,
     "max_reference_stage_epochs": 2.168,
     "missing_optional_synthetic_tracks": []
   },
@@ -119,52 +119,52 @@
     {
       "name": "tier1_permissive_arxiv_quant_ph_ccby4",
       "path": "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst",
-      "weight": 0.025053
+      "weight": 0.025054
     },
     {
       "name": "tier1_permissive_f1_circuits_alg",
       "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
-      "weight": 0.063985
+      "weight": 0.063956
     },
     {
       "name": "tier1_permissive_f1_circuits_routing_qml",
       "path": "base/train_tier1_permissive/f1_circuits_routing_qml.jsonl.zst",
-      "weight": 0.008837
+      "weight": 0.008838
     },
     {
       "name": "tier1_permissive_f1_hamiltonians_variational",
       "path": "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst",
-      "weight": 0.120355
+      "weight": 0.120359
     },
     {
       "name": "tier1_permissive_f2_compilers_sdk_code",
       "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
-      "weight": 0.217604
+      "weight": 0.217611
     },
     {
       "name": "tier1_permissive_f3a_neutral_atom_core",
       "path": "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst",
-      "weight": 0.025669
+      "weight": 0.02567
     },
     {
       "name": "tier1_permissive_f3b_neutral_atom_pulse",
       "path": "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst",
-      "weight": 0.007951
+      "weight": 0.007952
     },
     {
       "name": "tier1_permissive_f4_verifiers_simulators",
       "path": "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst",
-      "weight": 0.031769
+      "weight": 0.03177
     },
     {
       "name": "tier1_permissive_f5_docs_papers_formal",
       "path": "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.041145
+      "weight": 0.041147
     },
     {
       "name": "tier2_research_arxiv_quant_ph_research",
       "path": "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst",
-      "weight": 0.019492
+      "weight": 0.019493
     },
     {
       "name": "tier2_research_f1_circuits_routing_qml",
@@ -179,35 +179,35 @@
     {
       "name": "tier2_research_f5_docs_papers_formal",
       "path": "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.05268
+      "weight": 0.052682
     },
     {
       "name": "tier1_permissive_track1_rosetta",
       "path": "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst",
-      "weight": 0.188756
+      "weight": 0.188761
     },
     {
       "name": "tier1_permissive_track2_algebra",
       "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
-      "weight": 0.068045
+      "weight": 0.068047
     },
     {
       "name": "tier1_permissive_track5_crossmodal_zh",
       "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
-      "weight": 0.113379
+      "weight": 0.113382
     }
   ],
   "qco_cpt_sources_with_replay": [
     {
       "name": "tier1_permissive_arxiv_quant_ph_ccby4",
       "path": "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst",
-      "weight": 0.017537,
+      "weight": 0.017538,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f1_circuits_alg",
       "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
-      "weight": 0.04479,
+      "weight": 0.044769,
       "role": "domain"
     },
     {
@@ -219,19 +219,19 @@
     {
       "name": "tier1_permissive_f1_hamiltonians_variational",
       "path": "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst",
-      "weight": 0.084249,
+      "weight": 0.084251,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f2_compilers_sdk_code",
       "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
-      "weight": 0.152323,
+      "weight": 0.152328,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f3a_neutral_atom_core",
       "path": "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst",
-      "weight": 0.017968,
+      "weight": 0.017969,
       "role": "domain"
     },
     {
@@ -249,7 +249,7 @@
     {
       "name": "tier1_permissive_f5_docs_papers_formal",
       "path": "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.028802,
+      "weight": 0.028803,
       "role": "domain"
     },
     {
@@ -273,25 +273,25 @@
     {
       "name": "tier2_research_f5_docs_papers_formal",
       "path": "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.036876,
+      "weight": 0.036877,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track1_rosetta",
       "path": "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst",
-      "weight": 0.132129,
+      "weight": 0.132133,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track2_algebra",
       "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
-      "weight": 0.047631,
+      "weight": 0.047633,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track5_crossmodal_zh",
       "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
-      "weight": 0.079365,
+      "weight": 0.079368,
       "role": "domain"
     },
     {
@@ -343,10 +343,10 @@
           "est_tokens": 1859228
         }
       },
-      "target_weight": 0.017537,
+      "target_weight": 0.017538,
       "upsampling_factor": 1.5,
-      "within_domain_weight": 0.025053,
-      "reference_tokens_read": 4008541,
+      "within_domain_weight": 0.025054,
+      "reference_tokens_read": 4008664,
       "reference_stage_epochs": 1.971
     },
     {
@@ -354,20 +354,20 @@
       "category": "base_tier1",
       "bucket_id": "f1_circuits_alg",
       "tier": "tier1_permissive",
-      "record_count": 2047,
-      "est_tokens": 3777755,
-      "exact_qwen3_est_tokens": 6744717,
-      "exact_qwen3_tokens": 5771940,
+      "record_count": 2040,
+      "est_tokens": 3775645,
+      "exact_qwen3_est_tokens": 6740548,
+      "exact_qwen3_tokens": 5769171,
       "token_calibrated_exact": true,
-      "byte_size": 1789256,
-      "sha256": "e19ec702d18c6f7c668dd61953c79377cbdd365f714c5ec9da322180b4a9017f",
+      "byte_size": 1787075,
+      "sha256": "c9290ccc84ccc40b3f2b6e49c45f6a53bc3cd4a5d62cdfb9080c211f4f7c2f85",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
         "Apache-2.0": 415,
         "Apache-2.0 (OpenQASM) / Community-Spec-1.0 + MIT (QIR)": 1,
         "Apache-2.0 WITH LLVM-exception": 11,
-        "BSD-3-Clause": 156,
+        "BSD-3-Clause": 149,
         "BSD-3-Clause (Battelle Memorial Institute)": 92,
         "BSD-3-Clause-LBNL": 6,
         "CC-BY-4.0 (data) / MIT (tools)": 164,
@@ -375,8 +375,8 @@
       },
       "modalities": {
         "circuit_qasm": {
-          "records": 1611,
-          "est_tokens": 2979738
+          "records": 1604,
+          "est_tokens": 2977628
         },
         "code": {
           "records": 215,
@@ -397,14 +397,14 @@
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2047,
-          "est_tokens": 3777755
+          "records": 2040,
+          "est_tokens": 3775645
         }
       },
-      "target_weight": 0.04479,
+      "target_weight": 0.044769,
       "upsampling_factor": 1.35,
-      "within_domain_weight": 0.063985,
-      "reference_tokens_read": 10237612,
+      "within_domain_weight": 0.063956,
+      "reference_tokens_read": 10233015,
       "reference_stage_epochs": 1.774
     },
     {
@@ -442,8 +442,8 @@
       },
       "target_weight": 0.006186,
       "upsampling_factor": 0.25,
-      "within_domain_weight": 0.008837,
-      "reference_tokens_read": 1413974,
+      "within_domain_weight": 0.008838,
+      "reference_tokens_read": 1414017,
       "reference_stage_epochs": 0.328
     },
     {
@@ -480,10 +480,10 @@
           "est_tokens": 22789610
         }
       },
-      "target_weight": 0.084249,
+      "target_weight": 0.084251,
       "upsampling_factor": 0.45,
-      "within_domain_weight": 0.120355,
-      "reference_tokens_read": 19256814,
+      "within_domain_weight": 0.120359,
+      "reference_tokens_read": 19257405,
       "reference_stage_epochs": 0.591
     },
     {
@@ -529,10 +529,10 @@
           "est_tokens": 15299471
         }
       },
-      "target_weight": 0.152323,
+      "target_weight": 0.152328,
       "upsampling_factor": 1.65,
-      "within_domain_weight": 0.217604,
-      "reference_tokens_read": 34816712,
+      "within_domain_weight": 0.217611,
+      "reference_tokens_read": 34817781,
       "reference_stage_epochs": 2.168
     },
     {
@@ -574,10 +574,10 @@
           "est_tokens": 3626491
         }
       },
-      "target_weight": 0.017968,
+      "target_weight": 0.017969,
       "upsampling_factor": 0.85,
-      "within_domain_weight": 0.025669,
-      "reference_tokens_read": 4107021,
+      "within_domain_weight": 0.02567,
+      "reference_tokens_read": 4107147,
       "reference_stage_epochs": 1.117
     },
     {
@@ -626,8 +626,8 @@
       },
       "target_weight": 0.005566,
       "upsampling_factor": 1.2,
-      "within_domain_weight": 0.007951,
-      "reference_tokens_read": 1272235,
+      "within_domain_weight": 0.007952,
+      "reference_tokens_read": 1272274,
       "reference_stage_epochs": 1.577
     },
     {
@@ -674,8 +674,8 @@
       },
       "target_weight": 0.022239,
       "upsampling_factor": 1.4,
-      "within_domain_weight": 0.031769,
-      "reference_tokens_read": 5083088,
+      "within_domain_weight": 0.03177,
+      "reference_tokens_read": 5083244,
       "reference_stage_epochs": 1.839
     },
     {
@@ -719,10 +719,10 @@
           "est_tokens": 3344238
         }
       },
-      "target_weight": 0.028802,
+      "target_weight": 0.028803,
       "upsampling_factor": 1.4,
-      "within_domain_weight": 0.041145,
-      "reference_tokens_read": 6583259,
+      "within_domain_weight": 0.041147,
+      "reference_tokens_read": 6583461,
       "reference_stage_epochs": 1.839
     },
     {
@@ -757,8 +757,8 @@
       },
       "target_weight": 0.013645,
       "upsampling_factor": 1.4,
-      "within_domain_weight": 0.019492,
-      "reference_tokens_read": 3118753,
+      "within_domain_weight": 0.019493,
+      "reference_tokens_read": 3118849,
       "reference_stage_epochs": 1.839
     },
     {
@@ -793,7 +793,7 @@
       "target_weight": 0.006987,
       "upsampling_factor": 0.022,
       "within_domain_weight": 0.009982,
-      "reference_tokens_read": 1597079,
+      "reference_tokens_read": 1597128,
       "reference_stage_epochs": 0.029
     },
     {
@@ -828,7 +828,7 @@
       "target_weight": 0.003707,
       "upsampling_factor": 1.0,
       "within_domain_weight": 0.005296,
-      "reference_tokens_read": 847383,
+      "reference_tokens_read": 847409,
       "reference_stage_epochs": 1.314
     },
     {
@@ -860,10 +860,10 @@
           "est_tokens": 4297221
         }
       },
-      "target_weight": 0.036876,
+      "target_weight": 0.036877,
       "upsampling_factor": 1.35,
-      "within_domain_weight": 0.05268,
-      "reference_tokens_read": 8428828,
+      "within_domain_weight": 0.052682,
+      "reference_tokens_read": 8429087,
       "reference_stage_epochs": 1.774
     },
     {
@@ -915,10 +915,10 @@
           "est_tokens": 255599
         }
       },
-      "target_weight": 0.132129,
+      "target_weight": 0.132133,
       "upsampling_factor": 1.1,
-      "within_domain_weight": 0.188756,
-      "reference_tokens_read": 30200908,
+      "within_domain_weight": 0.188761,
+      "reference_tokens_read": 30201835,
       "reference_stage_epochs": 1.445
     },
     {
@@ -958,10 +958,10 @@
           "est_tokens": 2966618
         }
       },
-      "target_weight": 0.047631,
+      "target_weight": 0.047633,
       "upsampling_factor": 0.85,
-      "within_domain_weight": 0.068045,
-      "reference_tokens_read": 10887178,
+      "within_domain_weight": 0.068047,
+      "reference_tokens_read": 10887512,
       "reference_stage_epochs": 1.117
     },
     {
@@ -1014,10 +1014,10 @@
           "est_tokens": 4351621
         }
       },
-      "target_weight": 0.079365,
+      "target_weight": 0.079368,
       "upsampling_factor": 1.1,
-      "within_domain_weight": 0.113379,
-      "reference_tokens_read": 18140614,
+      "within_domain_weight": 0.113382,
+      "reference_tokens_read": 18141170,
       "reference_stage_epochs": 1.445
     }
   ],

@@ -1,8 +1,8 @@
 {
   "report_type": "ai4s_v2_stage4_sft_export",
-  "exporter_version": "2.3.0",
+  "exporter_version": "2.3.1",
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-17T00:40:10Z",
+  "generated_at": "2026-12-17T02:17:25Z",
   "policy_mode": "pure_research_unified",
   "include_tier2": true,
   "whitebox_gate_config": {
@@ -69,40 +69,42 @@
   },
   "by_phase_all_messages": {
     "general_quantum_sft": 5530,
-    "phase1_easy_20_60g": 19050,
+    "phase0_axioms_lt20g": 9231,
+    "phase1_easy_20_60g": 9819,
     "phase2_medium_60_120g": 4229,
     "phase3_hard_xl_120g_plus": 5373
   },
   "by_phase_qco_dsl_cot": {
-    "phase1_easy_20_60g": 12274,
+    "phase0_axioms_lt20g": 3737,
+    "phase1_easy_20_60g": 8537,
     "phase2_medium_60_120g": 4229,
     "phase3_hard_xl_120g_plus": 5373
   },
   "files": {
     "stage4_sft_unified_clean": {
       "path": "exports/stage4_sft/stage4_sft_unified_clean.jsonl.zst",
-      "bytes": 14190448,
-      "sha256": "1bf55fa74d6168888274b81ace7ab81b0b02a64cfcec497cb2ca268d214ef241"
+      "bytes": 14191906,
+      "sha256": "fb8a0e5e44d714c007988263afae6ed15dd7ec9810516bd4aa08760616711595"
     },
     "stage4_sft_all_messages": {
       "path": "exports/stage4_sft/stage4_sft_all_messages.jsonl.zst",
-      "bytes": 15308317,
-      "sha256": "dd9f45849c7b518f0890eaab4dad7cc49226e9470a9f0af875ce809c237b52f5"
+      "bytes": 15311255,
+      "sha256": "c0a3810d8e79fddf6c013fab78fab28a21349e158b3e9f79b299aa48256a1f65"
     },
     "stage4_sft_qco_dsl_cot": {
       "path": "exports/stage4_sft/stage4_sft_qco_dsl_cot.jsonl",
-      "bytes": 241738712,
-      "sha256": "9e72e4a1fa2ee751de1ddf37fb3c1634097a7a1bb294ab7e96d03f0bd2da7991"
+      "bytes": 241742449,
+      "sha256": "7a58f9f96de753a2f59a116c5cff31bd5ae04e4c7bf42f945da106fa75116211"
     },
     "stage4_sft_sdk_non_qco": {
       "path": "exports/stage4_sft/stage4_sft_sdk_non_qco.jsonl.zst",
-      "bytes": 2405302,
-      "sha256": "65c8d00b4c2d2c674c9abbf414bbbe793c0ee7529e3a087b9b9eafbe057810b9"
+      "bytes": 2406659,
+      "sha256": "d9fdb1c4d339311506f683e036e21c26d42ddac84ac6190fe8efd4629b205d4b"
     },
     "stage4_sft_irreducible_certificates": {
       "path": "exports/stage4_sft/stage4_sft_irreducible_certificates.jsonl",
-      "bytes": 4194087,
-      "sha256": "9a62118758efef88091cf438fc856a02a5d2ad783844bf7f81973ba4629c1570"
+      "bytes": 4194351,
+      "sha256": "783c48c899b0692b32434741ee32b81e13859b79654942dcd93232e9d94c0e73"
     }
   }
 }

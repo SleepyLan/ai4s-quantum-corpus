@@ -6,7 +6,7 @@
 #   ./scripts/verify_release_assets.sh <download_dir> [extract_target_dir]
 #
 # Example:
-#   gh release download v2.3 -D ./downloads
+#   gh release download v2.3.1 -D ./downloads
 #   ./scripts/verify_release_assets.sh ./downloads ./ai4s_corpus_v2_3
 
 set -euo pipefail

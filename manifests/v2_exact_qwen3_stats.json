@@ -1,6 +1,6 @@
 {
   "report_type": "ai4s_v2_exact_qwen3_stats",
-  "generated_at": "2026-12-17T00:34:04Z",
+  "generated_at": "2026-12-17T01:57:13Z",
   "v2_root": "/data/run01/sczc457/yhj/ai4s_corpus_v2_3",
   "tokenizer_path": "/data/home/sczc457/run/yhj/models/Qwen3-1.7B/tokenizer.json",
   "tokenization_config": {
@@ -9,26 +9,26 @@
     "chunk_boundary": "newline_if_gt_half_chunk_else_hard_65536"
   },
   "runtime": {
-    "elapsed_seconds": 601.69,
-    "peak_rss_mb": 198.8,
+    "elapsed_seconds": 564.26,
+    "peak_rss_mb": 198.5,
     "shards_scanned": 26
   },
   "conservation_check": {
-    "global_records": 152641,
-    "sum_per_shard_records": 152641,
+    "global_records": 152634,
+    "sum_per_shard_records": 152634,
     "records_delta": 0,
-    "global_exact_qwen3_tokens": 317303130,
-    "sum_per_shard_exact_qwen3_tokens": 317303130,
+    "global_exact_qwen3_tokens": 317300361,
+    "sum_per_shard_exact_qwen3_tokens": 317300361,
     "tokens_delta": 0,
     "passed": true
   },
   "global_summary": {
-    "records": 152641,
-    "est_tokens": 203527313,
-    "exact_qwen3_tokens": 317303130,
-    "qasm_records": 69249,
+    "records": 152634,
+    "est_tokens": 203525203,
+    "exact_qwen3_tokens": 317300361,
+    "qasm_records": 69242,
     "qasm3_records": 59289,
-    "qasm2_records": 9960,
+    "qasm2_records": 9953,
     "has_cz_records": 26970,
     "clifford_t_records": 8737,
     "hash_comment_on_qasm_records": 0,
@@ -36,7 +36,7 @@
     "cjk_chars": 437529,
     "cjk_exact_qwen3_tokens": 1215448,
     "len_buckets": {
-      "lt_2k": 129421,
+      "lt_2k": 129414,
       "2k_8k": 17938,
       "8k_32k": 4133,
       "32k_64k": 866,
@@ -45,12 +45,12 @@
     "qwen3_to_est_ratio": 1.559
   },
   "train_tier1_non_llm_summary": {
-    "records": 97228,
-    "est_tokens": 157103066,
-    "exact_qwen3_tokens": 224855510,
-    "qasm_records": 50738,
+    "records": 97221,
+    "est_tokens": 157100956,
+    "exact_qwen3_tokens": 224852741,
+    "qasm_records": 50731,
     "qasm3_records": 42916,
-    "qasm2_records": 7822,
+    "qasm2_records": 7815,
     "has_cz_records": 26683,
     "clifford_t_records": 1568,
     "hash_comment_on_qasm_records": 0,
@@ -58,7 +58,7 @@
     "cjk_chars": 319295,
     "cjk_exact_qwen3_tokens": 966515,
     "len_buckets": {
-      "lt_2k": 77885,
+      "lt_2k": 77878,
       "2k_8k": 16474,
       "8k_32k": 2464,
       "32k_64k": 133,
@@ -67,12 +67,12 @@
     "qwen3_to_est_ratio": 1.4313
   },
   "train_all_summary": {
-    "records": 108595,
-    "est_tokens": 182107104,
-    "exact_qwen3_tokens": 287673075,
-    "qasm_records": 52875,
+    "records": 108588,
+    "est_tokens": 182104994,
+    "exact_qwen3_tokens": 287670306,
+    "qasm_records": 52868,
     "qasm3_records": 42917,
-    "qasm2_records": 9958,
+    "qasm2_records": 9951,
     "has_cz_records": 26704,
     "clifford_t_records": 1568,
     "hash_comment_on_qasm_records": 0,
@@ -80,7 +80,7 @@
     "cjk_chars": 435944,
     "cjk_exact_qwen3_tokens": 1130756,
     "len_buckets": {
-      "lt_2k": 86804,
+      "lt_2k": 86797,
       "2k_8k": 16724,
       "8k_32k": 3953,
       "32k_64k": 842,
@@ -93,7 +93,7 @@
       "p90": 3055,
       "p99": 37557,
       "max": 2840298,
-      "mean": 2649.05
+      "mean": 2649.19
     }
   },
   "eval_isolated_summary": {
@@ -186,12 +186,12 @@
       "qwen3_to_est_ratio": 1.4809
     },
     "base_tier1": {
-      "records": 21206,
-      "est_tokens": 57166781,
-      "exact_qwen3_tokens": 71569283,
-      "qasm_records": 7714,
+      "records": 21199,
+      "est_tokens": 57164671,
+      "exact_qwen3_tokens": 71566514,
+      "qasm_records": 7707,
       "qasm3_records": 226,
-      "qasm2_records": 7488,
+      "qasm2_records": 7481,
       "has_cz_records": 439,
       "clifford_t_records": 1288,
       "hash_comment_on_qasm_records": 0,
@@ -199,7 +199,7 @@
       "cjk_chars": 28394,
       "cjk_exact_qwen3_tokens": 150408,
       "len_buckets": {
-        "lt_2k": 12346,
+        "lt_2k": 12339,
         "2k_8k": 6532,
         "8k_32k": 2254,
         "32k_64k": 62,
@@ -386,12 +386,12 @@
       "qwen3_to_est_ratio": 1.3833
     },
     "tier1_permissive": {
-      "records": 98071,
-      "est_tokens": 157587565,
-      "exact_qwen3_tokens": 225326801,
-      "qasm_records": 50738,
+      "records": 98064,
+      "est_tokens": 157585455,
+      "exact_qwen3_tokens": 225324032,
+      "qasm_records": 50731,
       "qasm3_records": 42916,
-      "qasm2_records": 7822,
+      "qasm2_records": 7815,
       "has_cz_records": 26684,
       "clifford_t_records": 1568,
       "hash_comment_on_qasm_records": 0,
@@ -399,7 +399,7 @@
       "cjk_chars": 435942,
       "cjk_exact_qwen3_tokens": 1130756,
       "len_buckets": {
-        "lt_2k": 78728,
+        "lt_2k": 78721,
         "2k_8k": 16474,
         "8k_32k": 2464,
         "32k_64k": 133,
@@ -586,12 +586,12 @@
       "qwen3_to_est_ratio": 1.094
     },
     "tier1_permissive:f1_circuits_alg": {
-      "records": 2047,
-      "est_tokens": 3777755,
-      "exact_qwen3_tokens": 5771940,
-      "qasm_records": 1611,
+      "records": 2040,
+      "est_tokens": 3775645,
+      "exact_qwen3_tokens": 5769171,
+      "qasm_records": 1604,
       "qasm3_records": 189,
-      "qasm2_records": 1422,
+      "qasm2_records": 1415,
       "has_cz_records": 284,
       "clifford_t_records": 641,
       "hash_comment_on_qasm_records": 0,
@@ -599,13 +599,13 @@
       "cjk_chars": 2646,
       "cjk_exact_qwen3_tokens": 22730,
       "len_buckets": {
-        "lt_2k": 1445,
+        "lt_2k": 1438,
         "2k_8k": 446,
         "8k_32k": 134,
         "32k_64k": 22,
         "gt_64k": 0
       },
-      "qwen3_to_est_ratio": 1.5279
+      "qwen3_to_est_ratio": 1.528
     },
     "tier1_permissive:f1_circuits_routing_qml": {
       "records": 648,
@@ -1006,12 +1006,12 @@
   },
   "by_modality": {
     "circuit_qasm": {
-      "records": 36412,
-      "est_tokens": 113643932,
-      "exact_qwen3_tokens": 195192769,
-      "qasm_records": 36412,
+      "records": 36405,
+      "est_tokens": 113641822,
+      "exact_qwen3_tokens": 195190000,
+      "qasm_records": 36405,
       "qasm3_records": 26562,
-      "qasm2_records": 9850,
+      "qasm2_records": 9843,
       "has_cz_records": 6800,
       "clifford_t_records": 8737,
       "hash_comment_on_qasm_records": 0,
@@ -1019,7 +1019,7 @@
       "cjk_chars": 0,
       "cjk_exact_qwen3_tokens": 0,
       "len_buckets": {
-        "lt_2k": 27571,
+        "lt_2k": 27564,
         "2k_8k": 4529,
         "8k_32k": 3227,
         "32k_64k": 814,
@@ -1404,12 +1404,12 @@
       "qwen3_to_est_ratio": 1.68
     },
     "dasatom": {
-      "records": 142,
-      "est_tokens": 1321906,
-      "exact_qwen3_tokens": 2042122,
-      "qasm_records": 136,
+      "records": 135,
+      "est_tokens": 1319796,
+      "exact_qwen3_tokens": 2039353,
+      "qasm_records": 129,
       "qasm3_records": 0,
-      "qasm2_records": 136,
+      "qasm2_records": 129,
       "has_cz_records": 5,
       "clifford_t_records": 52,
       "hash_comment_on_qasm_records": 0,
@@ -1417,13 +1417,13 @@
       "cjk_chars": 129,
       "cjk_exact_qwen3_tokens": 5225,
       "len_buckets": {
-        "lt_2k": 81,
+        "lt_2k": 74,
         "2k_8k": 24,
         "8k_32k": 21,
         "32k_64k": 8,
         "gt_64k": 8
       },
-      "qwen3_to_est_ratio": 1.5448
+      "qwen3_to_est_ratio": 1.5452
     },
     "deepmind_formal_quantum": {
       "records": 72,
@@ -2756,12 +2756,12 @@
       }
     },
     "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst": {
-      "records": 2047,
-      "est_tokens": 3777755,
-      "exact_qwen3_tokens": 5771940,
-      "qasm_records": 1611,
+      "records": 2040,
+      "est_tokens": 3775645,
+      "exact_qwen3_tokens": 5769171,
+      "qasm_records": 1604,
       "qasm3_records": 189,
-      "qasm2_records": 1422,
+      "qasm2_records": 1415,
       "has_cz_records": 284,
       "clifford_t_records": 641,
       "hash_comment_on_qasm_records": 0,
@@ -2769,24 +2769,24 @@
       "cjk_chars": 2646,
       "cjk_exact_qwen3_tokens": 22730,
       "len_buckets": {
-        "lt_2k": 1445,
+        "lt_2k": 1438,
         "2k_8k": 446,
         "8k_32k": 134,
         "32k_64k": 22,
         "gt_64k": 0
       },
-      "qwen3_to_est_ratio": 1.5279,
+      "qwen3_to_est_ratio": 1.528,
       "category": "base_tier1",
       "bucket_id": "f1_circuits_alg",
       "tier": "tier1_permissive",
       "is_llm_synthetic": false,
       "length_percentiles": {
         "min": 17,
-        "p50": 935,
-        "p90": 6495,
+        "p50": 942,
+        "p90": 6512,
         "p99": 34886,
         "max": 57009,
-        "mean": 2819.71
+        "mean": 2828.03
       }
     },
     "base/train_tier1_permissive/f1_circuits_routing_qml.jsonl.zst": {

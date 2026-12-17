@@ -379,6 +379,7 @@ def generate_csv_tables(manifests_dir: Path, tables_dir: Path) -> None:
         recs = s4_counts.get(name, s4e["totals"]["all_messages_records"] if "all_messages" in name else s4e["totals"]["qco_dsl_cot_records"])
         exp_rows.append({"stage": "stage4_sft", "export_name": name, "path": info["path"], "records": recs, "bytes": info["bytes"], "sha256": info["sha256"]})
     s5_counts = {
+        "phase0_axioms_lt20g": s5e["by_curriculum_phase"].get("phase0_axioms_lt20g", 0),
         "phase1_easy_20_60g": s5e["by_curriculum_phase"]["phase1_easy_20_60g"],
         "phase2_medium_60_120g": s5e["by_curriculum_phase"]["phase2_medium_60_120g"],
         "phase3_hard_xl_120g_plus": s5e["by_curriculum_phase"]["phase3_hard_xl_120g_plus"],
@@ -477,7 +478,7 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
         f"Exact record conservation across all 40 raw sources (delta = {gs['conservation_delta']}) | Every filtered record is auditable",
     )
     _draw_vbar_panel(svg2, x=20, y=68, w=470, h=430, title="A. Raw-to-Curated Record Conservation", ylabel="Records (Thousands)", bars=funnel_bars)
-    _draw_hbar_panel(svg2, x=506, y=68, w=654, h=430, title="B. 15 Quarantine Categories (Total: 79,716 Records)", xlabel="Quarantined Records (Log10 Scale)", rows=q_rows, label_w=200, log_scale=True)
+    _draw_hbar_panel(svg2, x=506, y=68, w=654, h=430, title=f"B. 15 Quarantine Categories (Total: {gs['v2_quarantined']:,} Records)", xlabel="Quarantined Records (Log10 Scale)", rows=q_rows, label_w=200, log_scale=True)
     svg2.append("</svg>")
     (figures_dir / "02_v2_2_cleaning_funnel.svg").write_text("\n".join(svg2), encoding="utf-8")
 
@@ -594,10 +595,11 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     exp_bars = [
         ("SFT\nUnified", sft_primary_n / 1e3, "#1F4E79", f"{sft_primary_n:,}"),
         ("SFT QCO\nCoT", s4e["totals"]["qco_dsl_cot_records"] / 1e3, "#2E9E7A", f"{s4e['totals']['qco_dsl_cot_records']:,}"),
-        ("RLVR\nEasy", s5e["by_curriculum_phase"]["phase1_easy_20_60g"] / 1e3, "#4CAF50", f"{s5e['by_curriculum_phase']['phase1_easy_20_60g']:,}"),
-        ("RLVR\nMed", s5e["by_curriculum_phase"]["phase2_medium_60_120g"] / 1e3, "#FB8C00", f"{s5e['by_curriculum_phase']['phase2_medium_60_120g']:,}"),
-        ("RLVR\nHard", s5e["by_curriculum_phase"]["phase3_hard_xl_120g_plus"] / 1e3, "#E53935", f"{s5e['by_curriculum_phase']['phase3_hard_xl_120g_plus']:,}"),
-        ("RLVR\nCode", s5e["totals"]["code_execution_qiskit2_prompts"] / 1e3, "#5C6BC0", f"{s5e['totals']['code_execution_qiskit2_prompts']:,}"),
+        ("RLVR\nP0 <20g", s5e["by_curriculum_phase"].get("phase0_axioms_lt20g", 0) / 1e3, "#26A69A", f"{s5e['by_curriculum_phase'].get('phase0_axioms_lt20g', 0):,}"),
+        ("RLVR\nP1 Easy", s5e["by_curriculum_phase"]["phase1_easy_20_60g"] / 1e3, "#4CAF50", f"{s5e['by_curriculum_phase']['phase1_easy_20_60g']:,}"),
+        ("RLVR\nP2 Med", s5e["by_curriculum_phase"]["phase2_medium_60_120g"] / 1e3, "#FB8C00", f"{s5e['by_curriculum_phase']['phase2_medium_60_120g']:,}"),
+        ("RLVR\nP3 Hard", s5e["by_curriculum_phase"]["phase3_hard_xl_120g_plus"] / 1e3, "#E53935", f"{s5e['by_curriculum_phase']['phase3_hard_xl_120g_plus']:,}"),
+        ("RLVR\nV-Code", s5e["totals"]["code_execution_qiskit2_prompts"] / 1e3, "#5C6BC0", f"{s5e['totals']['code_execution_qiskit2_prompts']:,}"),
     ]
     _draw_vbar_panel(svg4, x=414, y=68, w=396, h=370, title="B. CoT-SFT & RLVR Ready Exports", ylabel="Records (Thousands)", bars=exp_bars)
 

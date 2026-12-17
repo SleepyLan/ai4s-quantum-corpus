@@ -1,6 +1,6 @@
 # `manifests/exports_reports/` — CoT-SFT 与 RLVR 后训练导出报告
 
-本目录存放 [`pipeline/v2_export_posttrain.py`](../../pipeline/v2_export_posttrain.py)（`2.3.0`）生成后训练即训数据集时的完整审计报告与 SHA256 校验和。对应数据文件打包于 GitHub Release `v2.3` 的 `ai4s_corpus_v2.3_exports.tar.zst`（压缩 `52 MB`）。
+本目录存放 [`pipeline/v2_export_posttrain.py`](../../pipeline/v2_export_posttrain.py)（`2.3.1`）生成后训练即训数据集时的完整审计报告与 SHA256 校验和。对应数据文件打包于 GitHub Release `v2.3.1` 的 `ai4s_corpus_v2.3.1_exports.tar.zst`（压缩 `50 MB`）。
 
 ---
 
@@ -9,8 +9,8 @@
 | 文件 | 说明 |
 | :--- | :--- |
 | [`stage4_sft_export_report.json`](stage4_sft_export_report.json) | 白盒思维链监督微调（CoT-SFT）导出统计（统一纯净集 / 纯电路白盒 CoT / 纯量子 SDK / 全量对话 / 独立不动点证书，以及防毒门禁审计计数） |
-| [`stage5_rlvr_export_report.json`](stage5_rlvr_export_report.json) | 可验证强化学习（RLVR）导出统计（三档难度可约简电路课程 + Qiskit `2.6.3` 沙箱代码题与过滤计数） |
-| [`checksums.sha256`](checksums.sha256) | `exports/` 下全部 **10 个**导出文件的 SHA256 校验值 |
+| [`stage5_rlvr_export_report.json`](stage5_rlvr_export_report.json) | 可验证强化学习（RLVR）导出统计（四档 `≤16q` 严格可约简电路课程 + 2,381 条实盘防作弊 V-Code 单测校验计数） |
+| [`checksums.sha256`](checksums.sha256) | `exports/` 下全部 **11 个**导出文件的 SHA256 校验值 |
 
 ---
 
@@ -34,21 +34,22 @@
 
 ## 三、可验证强化学习（RLVR）导出明细（[`stage5_rlvr_export_report.json`](stage5_rlvr_export_report.json)）
 
-导出两类面向可验证奖励强化学习的提示集，并对电路执行规范哈希与重标记不变量去重（合并重复 `234` 条），严格剔除 `794` 条不可约不动点、`619` 条非改进样本与 `10` 条评测边界碰撞样本，**`0` 条解析失败、`0` 条 Python AST 语法错误**：
+导出两类面向可验证奖励强化学习的提示集：对电路强制 `n_qubits ≤ 16` 验真上限、真实算法电路（`f1_circuits_alg`）实测严格可约简（`j_teacher < j_in`）及规范哈希/重标记去重（合并重复 `168` 条），严格剔除 `956` 条不可约不动点、`652` 条非改进样本、`435` 条超 16 比特样本与 `3` 条评测碰撞样本；对全部 `2,381` 条 V-Code 题在真实 Qiskit `2.6.3` / PennyLane `0.45.1` 环境下烘焙变量名无关的数值真值 `test_harness`（**`2,381/2,381` 实盘真值通过、`2,381/2,381` 拒收 `pass` 占位作弊**）：
 
 | 导出文件（位于 `exports/stage5_rlvr/`） | 记录数 | 体积 | 说明 |
 | :--- | ---: | ---: | :--- |
-| `phase1_easy_20_60g.jsonl` | **18,785** | `12.77 MB` (`12,773,409` B) | 难度课程第一档（`1–60` 门，含完整找回的独立因果凸窗口电路，`max_response_tokens = 1024`） |
-| `phase2_medium_60_120g.jsonl` | **6,839** | `7.68 MB` (`7,684,333` B) | 难度课程第二档（`61–120` 门，`max_response_tokens = 2048`） |
-| `phase3_hard_xl_120g_plus.jsonl` | **5,518** | `11.28 MB` (`11,279,271` B) | 难度课程第三档（`121+` 门，`max_response_tokens = 4096`） |
-| `rlvr_circuits_all_reducible.jsonl` | **31,142** | `31.74 MB` (`31,737,013` B) | 上述三档严格可约简电路去重合集（来源：真实算法电路 `445`、代数公理 `7,503`、白盒优化轨迹 `11,199`、局部窗口与扰动 `11,995`） |
-| `code_execution_qiskit2_prompts.jsonl` | **2,381** | `4.83 MB` (`4,830,361` B) | Qiskit `2.6.3` / PennyLane `0.45.1` 沙箱可执行代码题（全部通过 AST 与实时执行验真） |
+| `phase0_axioms_lt20g.jsonl` | **7,451** | `3.76 MB` (`3,763,915` B) | 独立拆分的热身公理小电路（严格 `1–19` 门、`≤16q`，避免挤占 Phase 1 探索预算） |
+| `phase1_easy_20_60g.jsonl` | **11,124** | `8.89 MB` (`8,885,106` B) | 难度课程第一档（严格 `20–60` 门、`≤16q`，含独立因果凸窗口电路，`max_response_tokens = 1024`） |
+| `phase2_medium_60_120g.jsonl` | **6,778** | `7.61 MB` (`7,608,907` B) | 难度课程第二档（`61–120` 门、`≤16q`，`max_response_tokens = 2048`） |
+| `phase3_hard_xl_120g_plus.jsonl` | **5,225** | `9.39 MB` (`9,387,139` B) | 难度课程第三档（`121+` 门、`≤16q`，`max_response_tokens = 4096`） |
+| `rlvr_circuits_all_reducible.jsonl` | **30,578** | `29.65 MB` (`29,645,067` B) | 上述四档严格可约简 `≤16q` 电路去重合集（来源：真实算法电路 `89`、代数公理 `7,503`、白盒优化轨迹 `11,199`、局部窗口与扰动 `11,787`） |
+| `code_execution_qiskit2_prompts.jsonl` | **2,381** | `26.81 MB` (`26,806,521` B) | Qiskit `2.6.3` / PennyLane `0.45.1` 沙箱可执行代码题（**100% 附带实盘数值防作弊 `test_harness`**，`test_harness_ready=true`） |
 
 ---
 
 ## 四、完整性校验命令
 
-解压 `ai4s_corpus_v2.3_exports.tar.zst` 后，在 `<DATA_ROOT>/exports` 目录下执行：
+解压 `ai4s_corpus_v2.3.1_exports.tar.zst` 后，在 `<DATA_ROOT>/exports` 目录下执行：
 
 ```bash
 # Linux

@@ -80,8 +80,11 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
         self.assertEqual(normalize_rlvr_phase("100-160g"), "phase3_hard_xl_120g_plus")
         self.assertEqual(normalize_rlvr_phase("160-240g"), "phase3_hard_xl_120g_plus")
         self.assertEqual(normalize_rlvr_phase("xl_gt240g"), "phase3_hard_xl_120g_plus")
-        self.assertEqual(normalize_rlvr_phase("clifford_t_algebra"), "phase1_easy_20_60g")
+        self.assertEqual(normalize_rlvr_phase("clifford_t_algebra"), "phase0_axioms_lt20g")
         self.assertEqual(normalize_rlvr_phase("qiskit_2x_execution"), "code_execution_qiskit2")
+        self.assertEqual(normalize_rlvr_phase("anything", n_gates=8), "phase0_axioms_lt20g")
+        self.assertEqual(normalize_rlvr_phase("anything", n_gates=19), "phase0_axioms_lt20g")
+        self.assertEqual(normalize_rlvr_phase("anything", n_gates=20), "phase1_easy_20_60g")
         self.assertEqual(normalize_rlvr_phase("anything", n_gates=45), "phase1_easy_20_60g")
         self.assertEqual(normalize_rlvr_phase("anything", n_gates=85), "phase2_medium_60_120g")
         self.assertEqual(normalize_rlvr_phase("anything", n_gates=140), "phase3_hard_xl_120g_plus")
@@ -764,7 +767,7 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
             self.assertEqual(rlvr_rep["totals"]["excluded_leaks"], 4)
             self.assertEqual(rlvr_rep["totals"]["excluded_invalid_python_code_prompts"], 1)
             self.assertEqual(rlvr_rep["totals"]["reducible_circuit_prompts_total"], 6)
-            self.assertEqual(rlvr_rep["by_curriculum_phase"]["phase1_easy_20_60g"], 4)
+            self.assertEqual(rlvr_rep["by_curriculum_phase"]["phase0_axioms_lt20g"], 4)
             self.assertEqual(rlvr_rep["by_curriculum_phase"]["phase2_medium_60_120g"], 1)
             self.assertEqual(rlvr_rep["by_curriculum_phase"]["phase3_hard_xl_120g_plus"], 1)
             self.assertEqual(rlvr_rep["totals"]["code_execution_qiskit2_prompts"], 2)
@@ -772,6 +775,9 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
             code_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage5_rlvr" / "code_execution_qiskit2_prompts.jsonl")]
             code_sources = {r["source_id"] for r in code_rows}
             self.assertEqual(code_sources, {"t5b_code", "t5g_pennylane"})
+            for crow in code_rows:
+                self.assertTrue(crow.get("test_harness"), "Stage 5 V-Code prompt must carry non-empty test_harness")
+                self.assertTrue(crow.get("test_harness_ready"), "Stage 5 V-Code harness must be ready and reject dummy pass")
 
             # Verify exported RLVR circuits are 100% parseable QCO DSL and strictly J_teacher < J_in
             all_rlvr_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage5_rlvr" / "rlvr_circuits_all_reducible.jsonl")]
@@ -1086,6 +1092,138 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
         self.assertEqual(_classify_tulu_bucket("ai2-adapt-dev/personahub_ifdata_manual_seed_v3_29980", "hi", "ok"), "ifeval_guard")
         self.assertEqual(_classify_tulu_bucket("ai2-adapt-dev/evol_codealpaca_heval_decontaminated", "hi", "ok"), "code")
         self.assertEqual(_classify_tulu_bucket("ai2-adapt-dev/numinamath_tir_math_decontaminated", "hi", "ok"), "math_reasoning")
+
+    def test_v2_3_1_refiner_u2_u3_mqt_bench_dj_anti_leakage(self) -> None:
+        """Regression test: `v2_refiner.compute_qco_circuit_hashes` must decompose OpenQASM `u2`/`u3`/`u`
+        gates identically to `aug_verifier.qasm_to_dsl` so MQT-Bench DJ circuits cannot bypass CPT filtering."""
+        from pipeline.aug_verifier import qasm_to_dsl
+        from pipeline.v2_refiner import compute_qco_circuit_hashes
+
+        dj_qasm = (
+            'OPENQASM 2.0;\n'
+            'include "qelib1.inc";\n'
+            'qreg q[3];\n'
+            'creg c[2];\n'
+            'u2(0,pi) q[0];\n'
+            'u2(0,pi) q[1];\n'
+            'u2(-pi,0) q[2];\n'
+            'cx q[0],q[2];\n'
+            'cx q[1],q[2];\n'
+            'u2(0,pi) q[0];\n'
+            'u2(0,pi) q[1];\n'
+            'u3(pi/2,0,pi) q[2];\n'
+            'barrier q[0],q[1],q[2];\n'
+            'measure q[0] -> c[0];\n'
+            'measure q[1] -> c[1];\n'
+        )
+        hashes = compute_qco_circuit_hashes(dj_qasm)
+        self.assertIsNotNone(hashes, "compute_qco_circuit_hashes failed to parse u2/u3 DJ circuit!")
+        assert hashes is not None
+        dsl_ref = qasm_to_dsl(dj_qasm, quantize_kpi4=False)
+        self.assertEqual(hashes[0], canonical_circuit_hash(dsl_ref))
+        self.assertEqual(hashes[1], relabel_invariant_hash(dsl_ref))
+
+    def test_v2_3_1_stage5_phase0_split_f1_reducibility_vcode_antihack_and_manifest_sync(self) -> None:
+        """Regression test for v2.3.1 Stage-5 hardening:
+        1. `<20g` axioms split into `phase0_axioms_lt20g.jsonl`; `phase1_easy_20_60g.jsonl` is strictly 20-60g.
+        2. Irreducible & `>16q` `f1_circuits_alg` circuits are excluded; reducible ones receive verified `j_teacher < j_in`.
+        3. `code_execution_qiskit2_prompts.jsonl` carries standalone anti-hack `test_harness` rejecting `pass`.
+        4. Re-running `run_v2_packager` syncs `stage5_rlvr_prompts.json` phase counts with the export report.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            v2_root = Path(tmp) / "v2"
+            # 1) Track 2 short 6-gate axiom -> MUST land in phase0_axioms_lt20g (NOT phase1!)
+            t2_in = "QUBITS 2\nh q0; h q0; t q1; tdg q1; cx q0 q1; s q0"
+            t2_out = "QUBITS 2\ncx q0 q1; s q0"
+            _write_shard(
+                v2_root / "synthetic" / "track2" / "track2_algebra_axioms_contrastive.jsonl.zst",
+                [
+                    _mk_rec(
+                        source_id="t2_short",
+                        source_path="t2/0.md",
+                        text="### Prompt\nOpt\n\n### Response\n<think>Step 1: Cancel h q0; h q0 -> I.</think><circuit>" + t2_out + "</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={"subkind": "2A_axiom", "dsl_in": t2_in, "dsl_out": t2_out},
+                    )
+                ],
+            )
+            # 2) Track 3 genuine 24-gate reducible circuit -> MUST land in phase1_easy_20_60g!
+            t3_in = "QUBITS 3\n" + "; ".join(["h q0; h q0; cx q0 q1; t q1; tdg q1; cz q1 q2"] * 4)
+            t3_out = "QUBITS 3\n" + "; ".join(["cx q0 q1; cz q1 q2"] * 4)
+            _write_shard(
+                v2_root / "synthetic" / "track3" / "track3_causal_rewrites_compact_cot.jsonl.zst",
+                [
+                    _mk_rec(
+                        source_id="t3_24g",
+                        source_path="t3/0.md",
+                        text="### Prompt\nOpt\n\n### Response\n<think>Step 1: Cancel h q0; h q0 and t q1; tdg q1.</think><circuit>" + t3_out + "</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={"record_kind": "compact_cot", "dsl_in": t3_in, "dsl_out": t3_out},
+                    )
+                ],
+            )
+            # 3) f1_circuits_alg: 1 irreducible (4g GHZ), 1 wide (>16q), 1 genuinely reducible (22g)!
+            f1_irred_qasm = 'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[3];\nh q[0];\ncx q[0],q[1];\ncx q[1],q[2];\nt q[2];\n'
+            f1_wide_qasm = 'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[18];\nh q[0];\nh q[0];\ncx q[0],q[17];\nt q[17];\ntdg q[17];\n'
+            f1_red_qasm = (
+                'OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[3];\n'
+                + "h q[0];\nh q[0];\ncx q[0],q[1];\nt q[1];\ntdg q[1];\ncz q[1],q[2];\n" * 4
+            )
+            _write_shard(
+                v2_root / "base" / "train_tier1_permissive" / "f1_circuits_alg.jsonl.zst",
+                [
+                    _mk_rec(source_id="f1_irred", source_path="alg/irred.qasm", text=f1_irred_qasm, modality="circuit_qasm"),
+                    _mk_rec(source_id="f1_wide", source_path="alg/wide.qasm", text=f1_wide_qasm, modality="circuit_qasm"),
+                    _mk_rec(source_id="f1_red", source_path="alg/red.qasm", text=f1_red_qasm, modality="circuit_qasm"),
+                ],
+            )
+            # 4) Track 5 V-Code prompt
+            _write_shard(
+                v2_root / "synthetic" / "track5_knowledge" / "track5_crossmodal_migration_zh.jsonl.zst",
+                [
+                    _mk_rec(
+                        source_id="t5_vcode",
+                        source_path="t5/0.md",
+                        text="### Instruction\nMigrate to Qiskit 2.6.3\n\n### Response\n```python\nfrom qiskit import QuantumCircuit\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\n```",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={"subtrack": "5B", "task_type": "qiskit2_traceback_fix"},
+                        verification={"oracle_tier": "V-Code", "verified": True, "subtrack": "5B"},
+                    )
+                ],
+            )
+
+            exp = export_v2_posttrain(v2_root, max_rlvr_qubits=16)
+            rlvr_rep = exp["stage5_rlvr"]
+            # f1_irred excluded (1), f1_wide excluded (>16q, 1); t2_short -> phase0 (1); t3_24g + f1_red deduped (same hash!) -> phase1 (1)!
+            self.assertEqual(rlvr_rep["totals"]["excluded_irreducible_fixed_points"], 1)
+            self.assertEqual(rlvr_rep["totals"]["excluded_over_qubit_cap"], 1)
+            self.assertEqual(rlvr_rep["by_curriculum_phase"].get("phase0_axioms_lt20g"), 1)
+            self.assertEqual(rlvr_rep["by_curriculum_phase"].get("phase1_easy_20_60g"), 1)
+
+            p0_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage5_rlvr" / "phase0_axioms_lt20g.jsonl")]
+            p1_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage5_rlvr" / "phase1_easy_20_60g.jsonl")]
+            self.assertTrue(all(1 <= r["n_gates"] < 20 for r in p0_rows))
+            self.assertTrue(all(20 <= r["n_gates"] <= 60 for r in p1_rows))
+            self.assertTrue(all(r["j_teacher"] is not None and r["j_teacher"] < r["j_in"] for r in p0_rows + p1_rows))
+
+            vcode_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage5_rlvr" / "code_execution_qiskit2_prompts.jsonl")]
+            self.assertEqual(len(vcode_rows), 1)
+            harness = vcode_rows[0]["test_harness"]
+            self.assertTrue(harness.strip())
+            self.assertTrue(vcode_rows[0]["test_harness_ready"])
+            # Prove anti-hack: running `pass` against `test_harness` MUST fail!
+            with self.assertRaises(AssertionError):
+                exec(compile("pass\n\n" + harness, "<antihack_test>", "exec"), {"__name__": "__main__"})
+
+            # Re-run packager and prove stage5_rlvr_prompts.json syncs exact exported phase counts!
+            run_v2_packager(v2_root)
+            s5_man = json.loads((v2_root / "manifests" / "stage_manifests" / "stage5_rlvr_prompts.json").read_text(encoding="utf-8"))
+            self.assertEqual(s5_man["progressive_curriculum"]["counts_source"], "exports/stage5_rlvr/stage5_rlvr_export_report.json")
+            self.assertEqual(s5_man["progressive_curriculum"]["unified_phase_counts_reducible"], rlvr_rep["by_curriculum_phase"])
+            self.assertIn("phase0_axioms_lt20g_jsonl", s5_man["prompt_filter_policy"]["exports"])
 
 
 if __name__ == "__main__":

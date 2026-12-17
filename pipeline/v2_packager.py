@@ -53,7 +53,7 @@ from .common import (
     utc_now_iso,
 )
 
-V2_PACKAGER_VERSION = "2.3.0"
+V2_PACKAGER_VERSION = "2.3.1"
 
 VENDOR_MANIFEST_FILENAMES: Tuple[str, ...] = (
     "vendor_trillion_tier1_pure.json",
@@ -244,8 +244,14 @@ _SATURATION_PLASTICITY_TELEMETRY: Dict[str, Any] = {
 
 
 def normalize_rlvr_phase(raw_bucket: Optional[str], *, n_gates: Optional[int] = None) -> Optional[str]:
-    """Unify heterogeneous gate-count bucket labels into canonical 3-phase RLVR curriculum phases."""
+    """Unify heterogeneous gate-count bucket labels into canonical RLVR curriculum phases.
+
+    Phase 0 (`1..19g`) isolates short algebraic axioms so `phase1_easy_20_60g` strictly contains
+    20–60g optimization circuits without trivial `<10g` axiom dilution.
+    """
     if n_gates is not None and n_gates > 0:
+        if n_gates < 20:
+            return "phase0_axioms_lt20g"
         if n_gates <= 60:
             return "phase1_easy_20_60g"
         if n_gates <= 120:
@@ -254,14 +260,14 @@ def normalize_rlvr_phase(raw_bucket: Optional[str], *, n_gates: Optional[int] = 
     if not raw_bucket:
         return None
     b = raw_bucket.strip().lower()
-    if b in ("easy_20_60g", "g1_20", "g21_60", "phase1_easy", "phase1_easy_20_60g"):
+    if b in ("g1_20", "clifford_t_algebra", "phase0_axioms", "phase0_axioms_lt20g"):
+        return "phase0_axioms_lt20g"
+    if b in ("easy_20_60g", "g21_60", "phase1_easy", "phase1_easy_20_60g"):
         return "phase1_easy_20_60g"
     if b in ("medium_60_120g", "60-100g", "g61_120", "phase2_medium", "phase2_medium_60_120g"):
         return "phase2_medium_60_120g"
     if b in ("hard_120_240g", "100-160g", "160-240g", "xl_gt240g", "g121_240", "g241_1000", "g1001_plus", "phase3_hard_xl", "phase3_hard_xl_120g_plus"):
         return "phase3_hard_xl_120g_plus"
-    if b in ("clifford_t_algebra",):
-        return "phase1_easy_20_60g"
     if b in ("qiskit_2x_execution", "code_execution"):
         return "code_execution_qiskit2"
     return None
@@ -1122,10 +1128,24 @@ def _build_stage5_rlvr_manifest(
         except Exception:
             pass
 
+    # Align exported RLVR phase counts when stage5_rlvr_export_report.json is present
+    export_report_path = v2_root / "exports" / "stage5_rlvr" / "stage5_rlvr_export_report.json"
+    exported_phase_counts: Optional[Dict[str, int]] = None
+    exported_totals: Optional[Dict[str, Any]] = None
+    if export_report_path.is_file():
+        try:
+            er = json.loads(export_report_path.read_text(encoding="utf-8"))
+            if isinstance(er.get("by_curriculum_phase"), dict):
+                exported_phase_counts = {str(k): int(v) for k, v in sorted(er["by_curriculum_phase"].items())}
+            if isinstance(er.get("totals"), dict):
+                exported_totals = dict(er["totals"])
+        except Exception:
+            pass
+
     manifest: Dict[str, Any] = {
         "manifest_type": "ai4s_v2_stage_manifest",
         "stage_name": "stage5_rlvr_prompts",
-        "description": "Unified 3-phase zero-leakage RLVR prompt pool for Fixed MaxRL (r_copy=0.0, fixed-point certificates excluded) & Qiskit 2.6.3 sandbox execution rewards.",
+        "description": "Unified zero-leakage RLVR prompt pool for Fixed MaxRL (r_copy=0.0, fixed-point & irreducible circuits excluded, Phase 0 <20g axioms separated from Phase 1 20-60g) & executable-harness Qiskit 2.6.3 V-Code rewards.",
         "schema_version": SCHEMA_VERSION,
         "v2_packager_version": V2_PACKAGER_VERSION,
         "generated_at": utc_now_iso(),
@@ -1139,9 +1159,11 @@ def _build_stage5_rlvr_manifest(
             "exclude_irreducible_certificates": True,
             "irreducible_certificates_flagged_in_shards": irred_excluded_total,
             "require_reducible_or_executable": True,
+            "max_non_clifford_qubits": 16,
             "non_improving_reward": 0.0,
             "recommended_exports_dir": "exports/stage5_rlvr",
             "exports": {
+                "phase0_axioms_lt20g_jsonl": "exports/stage5_rlvr/phase0_axioms_lt20g.jsonl",
                 "phase1_easy_jsonl": "exports/stage5_rlvr/phase1_easy_20_60g.jsonl",
                 "phase2_medium_jsonl": "exports/stage5_rlvr/phase2_medium_60_120g.jsonl",
                 "phase3_hard_xl_jsonl": "exports/stage5_rlvr/phase3_hard_xl_120g_plus.jsonl",
@@ -1151,11 +1173,28 @@ def _build_stage5_rlvr_manifest(
         },
         "progressive_curriculum": {
             "length_stages": [
-                {"phase": "phase1_easy_20_60g", "gate_range": "1-60g", "max_response_tokens": 1024},
+                {
+                    "phase": "phase0_axioms_lt20g",
+                    "gate_range": "1-19g",
+                    "max_response_tokens": 512,
+                    "role": "optional_algebraic_warmup_separated_from_phase1",
+                },
+                {"phase": "phase1_easy_20_60g", "gate_range": "20-60g", "max_response_tokens": 1024},
                 {"phase": "phase2_medium_60_120g", "gate_range": "61-120g", "max_response_tokens": 2048},
                 {"phase": "phase3_hard_xl_120g_plus", "gate_range": "121g+", "max_response_tokens": 4096},
             ],
-            "unified_phase_counts_reducible": dict(sorted(unified_phase_counts.items())),
+            "unified_phase_counts_reducible": (
+                exported_phase_counts
+                if exported_phase_counts is not None
+                else dict(sorted(unified_phase_counts.items()))
+            ),
+            "counts_source": (
+                "exports/stage5_rlvr/stage5_rlvr_export_report.json"
+                if exported_phase_counts is not None
+                else "raw_shard_pre_dedup_scan"
+            ),
+            "raw_shard_phase_counts_pre_export": dict(sorted(unified_phase_counts.items())),
+            "exported_totals": exported_totals,
             "difficulty_bucket_counts": dict(sorted(curriculum_counts.items())),
             "qasm_feature_totals": dict(sorted(qasm_feature_totals.items())),
         },

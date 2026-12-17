@@ -3,8 +3,8 @@
   "stage_name": "stage3_cpt_anneal",
   "description": "CPT Stage 3 (WSD Cosine Annealing / Decay): compact verified CoT + windowed slicing + axioms + F3-A/docs/Lean4/arXiv + >=17% Stage-1/2 snowball replay + capped <=4.5% long-context circuits + 25% Scheme-B Code/Math/STEM-EN replay.",
   "schema_version": "1.0.0",
-  "v2_packager_version": "2.3.0",
-  "generated_at": "2026-12-17T00:34:19Z",
+  "v2_packager_version": "2.3.1",
+  "generated_at": "2026-12-17T02:17:39Z",
   "license_policy": "pure_research_unified_tier1_and_tier2",
   "token_basis": "exact_qwen3_tokenizer",
   "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
@@ -106,10 +106,10 @@
   ],
   "summary": {
     "shard_count": 14,
-    "total_records": 98088,
-    "total_est_tokens": 136394504,
-    "total_exact_qwen3_est_tokens": 218583404,
-    "total_exact_qwen3_tokens": 193620583,
+    "total_records": 98081,
+    "total_est_tokens": 136392394,
+    "total_exact_qwen3_est_tokens": 218579235,
+    "total_exact_qwen3_tokens": 193617814,
     "domain_weight_sum": 0.75,
     "max_reference_stage_epochs": 0.645,
     "missing_optional_synthetic_tracks": []
@@ -118,7 +118,7 @@
     {
       "name": "tier1_permissive_long_context_circuits",
       "path": "base/long_context_circuits/tier1_permissive.jsonl.zst",
-      "weight": 0.037746
+      "weight": 0.037747
     },
     {
       "name": "tier1_permissive_arxiv_quant_ph_ccby4",
@@ -128,17 +128,17 @@
     {
       "name": "tier1_permissive_f1_circuits_alg",
       "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
-      "weight": 0.022828
+      "weight": 0.022817
     },
     {
       "name": "tier1_permissive_f2_compilers_sdk_code",
       "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
-      "weight": 0.060343
+      "weight": 0.060344
     },
     {
       "name": "tier1_permissive_f3a_neutral_atom_core",
       "path": "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst",
-      "weight": 0.039998
+      "weight": 0.039999
     },
     {
       "name": "tier1_permissive_f4_verifiers_simulators",
@@ -153,12 +153,12 @@
     {
       "name": "tier2_research_arxiv_quant_ph_research",
       "path": "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst",
-      "weight": 0.015926
+      "weight": 0.015927
     },
     {
       "name": "tier2_research_f5_docs_papers_formal",
       "path": "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.049336
+      "weight": 0.049337
     },
     {
       "name": "tier1_permissive_track1_rosetta",
@@ -168,22 +168,22 @@
     {
       "name": "tier1_permissive_track2_algebra",
       "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
-      "weight": 0.10603
+      "weight": 0.106031
     },
     {
       "name": "tier1_permissive_track3_causal_cot",
       "path": "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst",
-      "weight": 0.231306
+      "weight": 0.231308
     },
     {
       "name": "tier1_permissive_track4_windowed_perturb",
       "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
-      "weight": 0.182005
+      "weight": 0.182007
     },
     {
       "name": "tier1_permissive_track5_crossmodal_zh",
       "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
-      "weight": 0.117903
+      "weight": 0.117904
     }
   ],
   "qco_cpt_sources_with_replay": [
@@ -202,13 +202,13 @@
     {
       "name": "tier1_permissive_f1_circuits_alg",
       "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
-      "weight": 0.017121,
+      "weight": 0.017113,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f2_compilers_sdk_code",
       "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
-      "weight": 0.045257,
+      "weight": 0.045258,
       "role": "domain"
     },
     {
@@ -226,7 +226,7 @@
     {
       "name": "tier1_permissive_f5_docs_papers_formal",
       "path": "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.03583,
+      "weight": 0.035831,
       "role": "domain"
     },
     {
@@ -250,25 +250,25 @@
     {
       "name": "tier1_permissive_track2_algebra",
       "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
-      "weight": 0.079523,
+      "weight": 0.079524,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track3_causal_cot",
       "path": "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst",
-      "weight": 0.173479,
+      "weight": 0.173481,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track4_windowed_perturb",
       "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
-      "weight": 0.136503,
+      "weight": 0.136505,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track5_crossmodal_zh",
       "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
-      "weight": 0.088427,
+      "weight": 0.088428,
       "role": "domain"
     },
     {
@@ -326,8 +326,8 @@
       },
       "target_weight": 0.02831,
       "upsampling_factor": 0.055,
-      "within_domain_weight": 0.037746,
-      "reference_tokens_read": 1698587,
+      "within_domain_weight": 0.037747,
+      "reference_tokens_read": 1698606,
       "reference_stage_epochs": 0.024
     },
     {
@@ -362,7 +362,7 @@
       "target_weight": 0.016592,
       "upsampling_factor": 1.1,
       "within_domain_weight": 0.022122,
-      "reference_tokens_read": 995500,
+      "reference_tokens_read": 995511,
       "reference_stage_epochs": 0.489
     },
     {
@@ -370,20 +370,20 @@
       "category": "base_tier1",
       "bucket_id": "f1_circuits_alg",
       "tier": "tier1_permissive",
-      "record_count": 2047,
-      "est_tokens": 3777755,
-      "exact_qwen3_est_tokens": 6744717,
-      "exact_qwen3_tokens": 5771940,
+      "record_count": 2040,
+      "est_tokens": 3775645,
+      "exact_qwen3_est_tokens": 6740548,
+      "exact_qwen3_tokens": 5769171,
       "token_calibrated_exact": true,
-      "byte_size": 1789256,
-      "sha256": "e19ec702d18c6f7c668dd61953c79377cbdd365f714c5ec9da322180b4a9017f",
+      "byte_size": 1787075,
+      "sha256": "c9290ccc84ccc40b3f2b6e49c45f6a53bc3cd4a5d62cdfb9080c211f4f7c2f85",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
         "Apache-2.0": 415,
         "Apache-2.0 (OpenQASM) / Community-Spec-1.0 + MIT (QIR)": 1,
         "Apache-2.0 WITH LLVM-exception": 11,
-        "BSD-3-Clause": 156,
+        "BSD-3-Clause": 149,
         "BSD-3-Clause (Battelle Memorial Institute)": 92,
         "BSD-3-Clause-LBNL": 6,
         "CC-BY-4.0 (data) / MIT (tools)": 164,
@@ -391,8 +391,8 @@
       },
       "modalities": {
         "circuit_qasm": {
-          "records": 1611,
-          "est_tokens": 2979738
+          "records": 1604,
+          "est_tokens": 2977628
         },
         "code": {
           "records": 215,
@@ -413,14 +413,14 @@
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2047,
-          "est_tokens": 3777755
+          "records": 2040,
+          "est_tokens": 3775645
         }
       },
-      "target_weight": 0.017121,
+      "target_weight": 0.017113,
       "upsampling_factor": 0.4,
-      "within_domain_weight": 0.022828,
-      "reference_tokens_read": 1027255,
+      "within_domain_weight": 0.022817,
+      "reference_tokens_read": 1026774,
       "reference_stage_epochs": 0.178
     },
     {
@@ -466,10 +466,10 @@
           "est_tokens": 15299471
         }
       },
-      "target_weight": 0.045257,
+      "target_weight": 0.045258,
       "upsampling_factor": 0.38,
-      "within_domain_weight": 0.060343,
-      "reference_tokens_read": 2715444,
+      "within_domain_weight": 0.060344,
+      "reference_tokens_read": 2715474,
       "reference_stage_epochs": 0.169
     },
     {
@@ -513,8 +513,8 @@
       },
       "target_weight": 0.029999,
       "upsampling_factor": 1.1,
-      "within_domain_weight": 0.039998,
-      "reference_tokens_read": 1799924,
+      "within_domain_weight": 0.039999,
+      "reference_tokens_read": 1799944,
       "reference_stage_epochs": 0.489
     },
     {
@@ -562,7 +562,7 @@
       "target_weight": 0.011271,
       "upsampling_factor": 0.55,
       "within_domain_weight": 0.015028,
-      "reference_tokens_read": 676263,
+      "reference_tokens_read": 676271,
       "reference_stage_epochs": 0.245
     },
     {
@@ -606,10 +606,10 @@
           "est_tokens": 3344238
         }
       },
-      "target_weight": 0.03583,
+      "target_weight": 0.035831,
       "upsampling_factor": 1.35,
       "within_domain_weight": 0.047774,
-      "reference_tokens_read": 2149811,
+      "reference_tokens_read": 2149834,
       "reference_stage_epochs": 0.601
     },
     {
@@ -644,8 +644,8 @@
       },
       "target_weight": 0.011945,
       "upsampling_factor": 0.95,
-      "within_domain_weight": 0.015926,
-      "reference_tokens_read": 716688,
+      "within_domain_weight": 0.015927,
+      "reference_tokens_read": 716696,
       "reference_stage_epochs": 0.423
     },
     {
@@ -679,8 +679,8 @@
       },
       "target_weight": 0.037002,
       "upsampling_factor": 1.05,
-      "within_domain_weight": 0.049336,
-      "reference_tokens_read": 2220119,
+      "within_domain_weight": 0.049337,
+      "reference_tokens_read": 2220143,
       "reference_stage_epochs": 0.467
     },
     {
@@ -735,7 +735,7 @@
       "target_weight": 0.038741,
       "upsampling_factor": 0.25,
       "within_domain_weight": 0.051655,
-      "reference_tokens_read": 2324453,
+      "reference_tokens_read": 2324479,
       "reference_stage_epochs": 0.111
     },
     {
@@ -775,10 +775,10 @@
           "est_tokens": 2966618
         }
       },
-      "target_weight": 0.079523,
+      "target_weight": 0.079524,
       "upsampling_factor": 1.1,
-      "within_domain_weight": 0.10603,
-      "reference_tokens_read": 4771365,
+      "within_domain_weight": 0.106031,
+      "reference_tokens_read": 4771417,
       "reference_stage_epochs": 0.489
     },
     {
@@ -822,10 +822,10 @@
           "est_tokens": 7587843
         }
       },
-      "target_weight": 0.173479,
+      "target_weight": 0.173481,
       "upsampling_factor": 1.45,
-      "within_domain_weight": 0.231306,
-      "reference_tokens_read": 10408763,
+      "within_domain_weight": 0.231308,
+      "reference_tokens_read": 10408877,
       "reference_stage_epochs": 0.645
     },
     {
@@ -870,10 +870,10 @@
           "est_tokens": 10756761
         }
       },
-      "target_weight": 0.136503,
+      "target_weight": 0.136505,
       "upsampling_factor": 0.75,
-      "within_domain_weight": 0.182005,
-      "reference_tokens_read": 8190205,
+      "within_domain_weight": 0.182007,
+      "reference_tokens_read": 8190294,
       "reference_stage_epochs": 0.334
     },
     {
@@ -926,10 +926,10 @@
           "est_tokens": 4351621
         }
       },
-      "target_weight": 0.088427,
+      "target_weight": 0.088428,
       "upsampling_factor": 0.95,
-      "within_domain_weight": 0.117903,
-      "reference_tokens_read": 5305623,
+      "within_domain_weight": 0.117904,
+      "reference_tokens_read": 5305681,
       "reference_stage_epochs": 0.423
     }
   ],

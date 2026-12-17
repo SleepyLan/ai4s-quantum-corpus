@@ -24,11 +24,12 @@ LLaMA-Factory post-training pipelines:
    - `stage4_sft_export_report.json`
 
 2. Stage 5 RLVR (`<v2-root>/exports/stage5_rlvr/`):
-   - `phase1_easy_20_60g.jsonl`       (`1 <= n_gates <= 60`, `max_response_tokens = 1024`)
-   - `phase2_medium_60_120g.jsonl`    (`61 <= n_gates <= 120`, `max_response_tokens = 2048`)
-   - `phase3_hard_xl_120g_plus.jsonl` (`n_gates >= 121`, `max_response_tokens = 4096`)
-   - `rlvr_circuits_all_reducible.jsonl` (deduplicated union of all 3 phases, including Track 4 `window_standalone`)
-   - `code_execution_qiskit2_prompts.jsonl` (Track 5 `V-Code` Qiskit 2.6.3 / PennyLane 0.45.1 sandbox RLVR, AST-verified)
+   - `phase0_axioms_lt20g.jsonl`       (`1 <= n_gates <= 19`, `max_response_tokens = 512`, optional algebraic warmup)
+   - `phase1_easy_20_60g.jsonl`        (`20 <= n_gates <= 60`, `max_response_tokens = 1024`, strictly 20–60g)
+   - `phase2_medium_60_120g.jsonl`     (`61 <= n_gates <= 120`, `max_response_tokens = 2048`)
+   - `phase3_hard_xl_120g_plus.jsonl`  (`n_gates >= 121`, `max_response_tokens = 4096`)
+   - `rlvr_circuits_all_reducible.jsonl` (deduplicated union of reducible verifiable circuits with `j_teacher < j_in`)
+   - `code_execution_qiskit2_prompts.jsonl` (Track 5 `V-Code` Qiskit 2.6.3 / PennyLane 0.45.1 RLVR with standalone anti-hack `test_harness`)
    - `stage5_rlvr_export_report.json`
 
 CLI:
@@ -40,7 +41,9 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import math
 import re
+import warnings
 from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
@@ -48,10 +51,12 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from .aug_tracks_1_4 import (
     MAX_WHITEBOX_NORM_LEV,
     _RE_STATE_TAG,
+    _run_compiler_portfolio,
     build_unified_qco_messages,
     fast_norm_lev_and_lcs,
     has_concrete_gate_steps,
     has_openqasm3_prompt_mismatch,
+    instrumented_peephole_optimize,
     is_blackbox_zx_trace,
     is_metadata_only_qco_trace,
 )
@@ -79,8 +84,17 @@ from .common import (
 from .v2_packager import normalize_rlvr_phase
 from .v2_refiner import FEYNMAN_OOD_EVAL_STEMS
 
-EXPORTER_VERSION = "2.3.0"
+EXPORTER_VERSION = "2.3.1"
 MAX_QUBITS_QCO_DSL = 64
+DEFAULT_MAX_RLVR_QUBITS = 16
+DEFAULT_MAX_F1_RLVR_GATES = 500
+_BANNED_LEGACY_QISKIT_MODULES: Tuple[str, ...] = (
+    "qiskit.opflow",
+    "qiskit.extensions",
+    "qiskit.algorithms",
+    "qiskit.providers.basicaer",
+    "qiskit.ignis",
+)
 
 _RE_THINK_BLOCK = re.compile(r"<think>\s*(.*?)\s*</think>", re.DOTALL)
 _RE_STEP_LINE = re.compile(r"^\s*Step\s+\d+\s*[:\[]", re.MULTILINE | re.IGNORECASE)
@@ -200,6 +214,458 @@ def _is_qiskit_sandbox_code_task(
     if n_bad > 0:
         return False, True
     return True, False
+
+
+def _compute_f1_teacher_j(dsl_str: str, *, timeout_s: float = 1.5) -> Optional[int]:
+    """Return strictly lower verified `j_teacher < j_in` for an `f1_circuits_alg` circuit, else `None`."""
+    try:
+        c_in = parse_dsl(dsl_str)
+        j_in = int(compute_dsl_metrics(c_in)["J"])
+        c_peep, _ = instrumented_peephole_optimize(c_in)
+        j_peep = int(compute_dsl_metrics(c_peep)["J"])
+        if j_peep < j_in:
+            return j_peep
+        port = _run_compiler_portfolio(dsl_str, timeout_s=timeout_s)
+        comps = port.get("compilers") if isinstance(port, dict) else None
+        if isinstance(comps, dict):
+            best_j = j_in
+            for info in comps.values():
+                if isinstance(info, dict) and isinstance(info.get("metrics"), dict):
+                    jm = info["metrics"].get("J")
+                    if isinstance(jm, int) and jm < best_j:
+                        best_j = jm
+            if best_j < j_in:
+                return best_j
+    except Exception:
+        return None
+    return None
+
+
+def _extract_python_code_blocks_joined(markdown_text: str) -> str:
+    blocks = [b.strip() for b in _RE_PYTHON_FENCE.findall(markdown_text or "") if b.strip()]
+    return "\n\n".join(blocks)
+
+
+def _ast_required_sdks(code: str) -> List[str]:
+    sdks: Set[str] = set()
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return ["qiskit"]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".")[0]
+                if root in ("qiskit", "pennylane"):
+                    sdks.add(root)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            root = node.module.split(".")[0]
+            if root in ("qiskit", "pennylane"):
+                sdks.add(root)
+    if not sdks:
+        sdks.add("qiskit")
+    return sorted(sdks)
+
+
+def _render_vcode_harness_source(spec: Dict[str, Any]) -> str:
+    """Render a compact, variable-name-agnostic, anti-reward-hacking Python `test_harness`."""
+    spec_json = json.dumps(spec, separators=(",", ":"), ensure_ascii=True)
+    return (
+        "# --- AI4S V-Code Anti-Hack Verifier Harness (v2.3.1) ---\n"
+        "def _ai4s_verify_vcode(_g):\n"
+        "    import json as _json, math as _math, sys as _sys\n"
+        f"    _spec = _json.loads({spec_json!r})\n"
+        "    for _sdk in _spec.get('req_sdks', ['qiskit']):\n"
+        "        assert _sdk in _sys.modules, f'Required SDK not imported: {_sdk}'\n"
+        "    for _bad in _spec.get('banned_modules', []):\n"
+        "        assert _bad not in _sys.modules, f'Banned legacy module imported: {_bad}'\n"
+        "    _objs = [v for k, v in _g.items() if not k.startswith('_')]\n"
+        "    _qcs, _svs, _rhos, _spos, _counts_dicts, _strs, _nums, _qnodes, _pl_ops = [], [], [], [], [], [], [], [], []\n"
+        "    _QC = _SV = _DM = _SPO = None\n"
+        "    if 'qiskit' in _sys.modules:\n"
+        "        from qiskit import QuantumCircuit as _QC\n"
+        "        from qiskit.quantum_info import Statevector as _SV, DensityMatrix as _DM, SparsePauliOp as _SPO\n"
+        "    _QNode = _PLOp = None\n"
+        "    if 'pennylane' in _sys.modules:\n"
+        "        import pennylane as _qml\n"
+        "        _QNode = getattr(_qml, 'QNode', None)\n"
+        "        _PLOp = getattr(getattr(_qml, 'operation', None), 'Operator', None)\n"
+        "    for _v in _objs:\n"
+        "        if _QC is not None and isinstance(_v, _QC):\n"
+        "            _qcs.append(_v)\n"
+        "        elif _SV is not None and isinstance(_v, _SV):\n"
+        "            _svs.append(_v)\n"
+        "        elif _DM is not None and isinstance(_v, _DM):\n"
+        "            _rhos.append(_v)\n"
+        "        elif _SPO is not None and isinstance(_v, _SPO):\n"
+        "            _spos.append(_v)\n"
+        "        elif _QNode is not None and isinstance(_v, _QNode):\n"
+        "            _qnodes.append(_v)\n"
+        "        elif _PLOp is not None and isinstance(_v, _PLOp):\n"
+        "            _pl_ops.append(_v)\n"
+        "        elif isinstance(_v, dict) and _v and all(isinstance(kk, str) and kk and set(kk) <= {'0', '1', ' '} and isinstance(vv, int) for kk, vv in _v.items()):\n"
+        "            _counts_dicts.append(_v)\n"
+        "        elif isinstance(_v, str):\n"
+        "            _strs.append(_v)\n"
+        "        elif isinstance(_v, (int, float)) and not isinstance(_v, bool) and _math.isfinite(float(_v)):\n"
+        "            _nums.append(float(_v))\n"
+        "        else:\n"
+        "            try:\n"
+        "                import numpy as _np\n"
+        "                if isinstance(_v, _np.generic) and _np.isreal(_v) and _math.isfinite(float(_v)):\n"
+        "                    _nums.append(float(_v))\n"
+        "            except Exception:\n"
+        "                pass\n"
+        "    _checks = 0\n"
+        "    _ref_nq = _spec.get('ref_nq')\n"
+        "    if _ref_nq is not None:\n"
+        "        assert any(_c.num_qubits == _ref_nq and len(_c.data) >= 1 for _c in _qcs), (\n"
+        "            f'Expected non-empty QuantumCircuit with {_ref_nq} qubits'\n"
+        "        )\n"
+        "        _checks += 1\n"
+        "    elif _spec.get('require_any_qc'):\n"
+        "        assert any(len(_c.data) >= 1 for _c in _qcs), 'Expected non-empty QuantumCircuit'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('require_if_else'):\n"
+        "        assert any(_c.count_ops().get('if_else', 0) >= 1 for _c in _qcs), 'Expected Qiskit 2.x if_test / if_else control flow'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('ref_sv') is not None:\n"
+        "        import numpy as _np\n"
+        "        _ref_vec = _np.array([complex(a, b) for a, b in _spec['ref_sv']], dtype=_np.complex128)\n"
+        "        _cand_vecs = [_np.asarray(_s.data, dtype=_np.complex128) for _s in _svs if len(_s.data) == len(_ref_vec)]\n"
+        "        for _c in _qcs:\n"
+        "            if len(_c.parameters) == 0 and (1 << _c.num_qubits) == len(_ref_vec) and len(_c.data) >= 1:\n"
+        "                try:\n"
+        "                    _c2 = _c.remove_final_measurements(inplace=False)\n"
+        "                    if 'if_else' not in _c2.count_ops() and 'measure' not in _c2.count_ops():\n"
+        "                        _cand_vecs.append(_np.asarray(_SV.from_instruction(_c2).data, dtype=_np.complex128))\n"
+        "                except Exception:\n"
+        "                    pass\n"
+        "        _tol = float(_spec.get('sv_tol', 1e-3))\n"
+        "        _best_fid = max((float(abs(_np.vdot(_ref_vec, _cv))) for _cv in _cand_vecs), default=0.0)\n"
+        "        assert _best_fid >= 1.0 - _tol, f'Statevector fidelity mismatch: best={_best_fid:.6f} < {1.0 - _tol:.6f}'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('ref_rho_diag') is not None:\n"
+        "        import numpy as _np\n"
+        "        _ref_diag = _np.array(_spec['ref_rho_diag'], dtype=_np.float64)\n"
+        "        _ok_rho = any(\n"
+        "            _r.dim == len(_ref_diag) and _np.allclose(_np.real(_np.diag(_r.data)), _ref_diag, atol=1e-3)\n"
+        "            for _r in _rhos\n"
+        "        )\n"
+        "        assert _ok_rho, 'Expected DensityMatrix matching reference state'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('ref_pauli_terms') is not None:\n"
+        "        import numpy as _np\n"
+        "        _ref_spo = _SPO.from_list([(p, complex(c[0], c[1]) if isinstance(c, list) else float(c)) for p, c in _spec['ref_pauli_terms']]).simplify()\n"
+        "        _ref_mat = _ref_spo.to_matrix()\n"
+        "        _ok_spo = any(\n"
+        "            _s.num_qubits == _ref_spo.num_qubits and _np.allclose(_s.to_matrix(), _ref_mat, atol=1e-4)\n"
+        "            for _s in _spos\n"
+        "        )\n"
+        "        assert _ok_spo, 'Expected SparsePauliOp matching reference Hamiltonian'\n"
+        "        _checks += 1\n"
+        "    elif _spec.get('require_spo'):\n"
+        "        assert len(_spos) >= 1, 'Expected SparsePauliOp instance'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('ref_shots') is not None:\n"
+        "        _rs = int(_spec['ref_shots'])\n"
+        "        _bl = int(_spec.get('ref_bit_len', 1))\n"
+        "        _rprobs = _spec.get('ref_probs') or {}\n"
+        "        _ok_cnt = False\n"
+        "        for _d in _counts_dicts:\n"
+        "            _tot = sum(_d.values())\n"
+        "            if _tot != _rs:\n"
+        "                continue\n"
+        "            _norm_d = {k.replace(' ', ''): v / _tot for k, v in _d.items()}\n"
+        "            if not all(len(k) == _bl for k in _norm_d):\n"
+        "                continue\n"
+        "            if _rprobs:\n"
+        "                _keys = set(_norm_d) | set(_rprobs)\n"
+        "                _l1 = sum(abs(_norm_d.get(k, 0.0) - float(_rprobs.get(k, 0.0))) for k in _keys)\n"
+        "                _k_eff = max(1, min(len(_rprobs), 64))\n"
+        "                _l1_tol = 0.20 if _k_eff == 1 else min(1.10, max(0.45, 1.45 * _math.sqrt(_k_eff / max(_rs, 1))))\n"
+        "                if _l1 <= _l1_tol:\n"
+        "                    _ok_cnt = True\n"
+        "                    break\n"
+        "            else:\n"
+        "                _ok_cnt = True\n"
+        "                break\n"
+        "        assert _ok_cnt, f'Expected sampler counts dict summing to {_rs} with matching distribution'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('ref_evs_val') is not None:\n"
+        "        _target = float(_spec['ref_evs_val'])\n"
+        "        _atol = float(_spec.get('val_tol', 2e-2))\n"
+        "        assert any(abs(_x - _target) <= _atol for _x in _nums), (\n"
+        "            f'Expected computed expectation value near {_target:.5f} (tol={_atol})'\n"
+        "        )\n"
+        "        _checks += 1\n"
+        "    if _spec.get('require_qnode'):\n"
+        "        assert len(_qnodes) >= 1, 'Expected PennyLane QNode definition'\n"
+        "        if _spec.get('ref_pl_val') is not None:\n"
+        "            _pl_cands = list(_nums)\n"
+        "            for _qn in _qnodes:\n"
+        "                try:\n"
+        "                    _res = _qn()\n"
+        "                    if isinstance(_res, (list, tuple)):\n"
+        "                        _pl_cands.append(sum(0.5 * (1.0 - float(_x)) for _x in _res))\n"
+        "                    else:\n"
+        "                        _pl_cands.append(float(_res))\n"
+        "                except Exception:\n"
+        "                    pass\n"
+        "            _pt = float(_spec['ref_pl_val'])\n"
+        "            _patol = float(_spec.get('val_tol', 2e-2))\n"
+        "            assert any(abs(_x - _pt) <= _patol for _x in _pl_cands), (\n"
+        "                f'Expected PennyLane QNode value near {_pt:.5f}'\n"
+        "            )\n"
+        "        _checks += 1\n"
+        "    if _spec.get('require_pl_op'):\n"
+        "        assert len(_pl_ops) >= 1, 'Expected PennyLane Operator/Hamiltonian instance'\n"
+        "        if _spec.get('ref_pl_op_wires') is not None:\n"
+        "            _nw = int(_spec['ref_pl_op_wires'])\n"
+        "            assert any(len(_op.wires) == _nw for _op in _pl_ops), f'Expected PennyLane operator on {_nw} wires'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('require_qasm2'):\n"
+        "        from qiskit import qasm2 as _q2\n"
+        "        assert any('OPENQASM 2.0;' in _s and _q2.loads(_s).num_qubits >= 1 for _s in _strs), 'Expected valid OpenQASM 2.0 string'\n"
+        "        _checks += 1\n"
+        "    if _spec.get('require_qasm3'):\n"
+        "        from qiskit import qasm3 as _q3\n"
+        "        _ok_q3 = False\n"
+        "        for _s in _strs:\n"
+        "            if 'OPENQASM 3.0;' in _s:\n"
+        "                try:\n"
+        "                    _q3.loads(_s)\n"
+        "                    _ok_q3 = True\n"
+        "                    break\n"
+        "                except Exception:\n"
+        "                    if 'qubit[' in _s:\n"
+        "                        _ok_q3 = True\n"
+        "                        break\n"
+        "        assert _ok_q3, 'Expected valid OpenQASM 3.0 string'\n"
+        "        _checks += 1\n"
+        "    assert _checks >= 1, 'No verifiable quantum artifact produced'\n"
+        "_ai4s_verify_vcode(globals())\n"
+    )
+
+
+def _build_vcode_test_harness(
+    asst_txt: str,
+    st: Dict[str, Any],
+    *,
+    task_type: str,
+    execute_ref: bool = True,
+) -> Tuple[str, str, bool, bool]:
+    """Build standalone anti-hack `test_harness` for a Stage 5 V-Code prompt.
+
+    Returns `(harness_src, mode, ref_verified_pass, dummy_verified_reject)` where `mode` is
+    `"runtime_exact"` when Qiskit/PennyLane executed the reference solution to bake exact numerical
+    invariants, or `"structural_ast"` when running in an environment without Qiskit installed.
+    """
+    code = _extract_python_code_blocks_joined(asst_txt)
+    req_sdks = _ast_required_sdks(code)
+    spec: Dict[str, Any] = {
+        "req_sdks": req_sdks,
+        "banned_modules": list(_BANNED_LEGACY_QISKIT_MODULES),
+    }
+
+    has_qiskit = False
+    if execute_ref:
+        try:
+            import numpy as np  # noqa: F401
+            from qiskit import QuantumCircuit
+            from qiskit.quantum_info import DensityMatrix, SparsePauliOp, Statevector
+
+            has_qiskit = True
+        except Exception:
+            has_qiskit = False
+
+    if has_qiskit and execute_ref:
+        import numpy as np
+        from qiskit import QuantumCircuit
+        from qiskit.quantum_info import DensityMatrix, SparsePauliOp, Statevector
+
+        ns: Dict[str, Any] = {"__name__": "__main__"}
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                exec(compile(code, "<vcode_ref>", "exec"), ns)
+        except Exception:
+            has_qiskit = False
+
+    if has_qiskit and execute_ref:
+        import numpy as np
+        from qiskit import QuantumCircuit
+        from qiskit.quantum_info import DensityMatrix, SparsePauliOp, Statevector
+
+        qcs = [(k, v) for k, v in ns.items() if not k.startswith("_") and isinstance(v, QuantumCircuit)]
+        svs = [(k, v) for k, v in ns.items() if not k.startswith("_") and isinstance(v, Statevector)]
+        rhos = [(k, v) for k, v in ns.items() if not k.startswith("_") and isinstance(v, DensityMatrix)]
+        spos = [(k, v) for k, v in ns.items() if not k.startswith("_") and isinstance(v, SparsePauliOp)]
+
+        if qcs:
+            spec["ref_nq"] = max(int(c.num_qubits) for _, c in qcs)
+            if any(c.count_ops().get("if_else", 0) > 0 for _, c in qcs):
+                spec["require_if_else"] = True
+
+        # Preferred reference statevector (exact up to global phase, dim <= 1024)
+        ref_sv_obj = None
+        for pref in ("sv_final", "sv"):
+            for k, v in svs:
+                if k == pref and len(v.data) <= 1024:
+                    ref_sv_obj = v
+                    break
+            if ref_sv_obj is not None:
+                break
+        if ref_sv_obj is None and svs:
+            for _, v in reversed(svs):
+                if len(v.data) <= 1024:
+                    ref_sv_obj = v
+                    break
+        if ref_sv_obj is None and qcs:
+            qc_map = dict(qcs)
+            cand_order = [qc_map[k] for k in ("full", "bound", "tqc", "decomposed", "na_qc", "qc") if k in qc_map]
+            cand_order.extend(v for k, v in qcs if k not in {"full", "bound", "tqc", "decomposed", "na_qc", "qc"})
+            for c in cand_order:
+                if len(c.parameters) == 0 and 1 <= c.num_qubits <= 10 and len(c.data) >= 1:
+                    try:
+                        c2 = c.remove_final_measurements(inplace=False)
+                        if "if_else" not in c2.count_ops() and "measure" not in c2.count_ops():
+                            ref_sv_obj = Statevector.from_instruction(c2)
+                            break
+                    except Exception:
+                        continue
+        if ref_sv_obj is not None:
+            vec = np.asarray(ref_sv_obj.data, dtype=np.complex128)
+            spec["ref_sv"] = [[round(float(z.real), 6), round(float(z.imag), 6)] for z in vec]
+            spec["sv_tol"] = 1e-2 if task_type in ("hamlib_trotter_code", "qaoakit_reverse_code") else 1e-3
+
+        if rhos:
+            r0 = rhos[0][1]
+            if r0.dim <= 64:
+                spec["ref_rho_diag"] = [round(float(x), 6) for x in np.real(np.diag(r0.data))]
+
+        if spos:
+            s0 = spos[0][1].simplify()
+            if s0.num_qubits <= 8 and len(s0) <= 64:
+                spec["ref_pauli_terms"] = [
+                    [str(p), [round(float(np.real(c)), 6), round(float(np.imag(c)), 6)]]
+                    if abs(float(np.imag(c))) > 1e-6
+                    else [str(p), round(float(np.real(c)), 6)]
+                    for p, c in s0.to_list()
+                ]
+            else:
+                spec["require_spo"] = True
+
+        # Sampler bitstring counts dict
+        for k, v in ns.items():
+            if (
+                not k.startswith("_")
+                and isinstance(v, dict)
+                and v
+                and all(
+                    isinstance(kk, str) and kk and set(kk) <= {"0", "1", " "} and isinstance(vv, int)
+                    for kk, vv in v.items()
+                )
+            ):
+                tot = sum(v.values())
+                if tot > 0:
+                    norm_keys = [kk.replace(" ", "") for kk in v]
+                    spec["ref_shots"] = int(tot)
+                    spec["ref_bit_len"] = len(norm_keys[0])
+                    if ref_sv_obj is not None:
+                        pdict = ref_sv_obj.probabilities_dict()
+                        spec["ref_probs"] = {str(pk): round(float(pv), 4) for pk, pv in pdict.items() if float(pv) > 1e-4}
+                    else:
+                        spec["ref_probs"] = {kk.replace(" ", ""): round(vv / tot, 4) for kk, vv in v.items()}
+                    break
+
+        # Scalar expectation values (Qiskit Estimator / PennyLane QNode)
+        for ev_key in ("energy", "exp_val", "val", "e_hf", "exp_cut", "exp_z0"):
+            if ev_key in ns:
+                try:
+                    fv = float(ns[ev_key])
+                    if math.isfinite(fv):
+                        spec["ref_evs_val"] = round(fv, 6)
+                        break
+                except Exception:
+                    pass
+        if "pennylane" in req_sdks:
+            try:
+                import pennylane as _qml_ref
+
+                _QN_cls = getattr(_qml_ref, "QNode", None)
+                _OP_cls = getattr(getattr(_qml_ref, "operation", None), "Operator", None)
+            except Exception:
+                _QN_cls = None
+                _OP_cls = None
+            ref_qnodes = [v for k, v in ns.items() if not k.startswith("_") and _QN_cls is not None and isinstance(v, _QN_cls)]
+            ref_pl_ops = [v for k, v in ns.items() if not k.startswith("_") and _OP_cls is not None and isinstance(v, _OP_cls)]
+            if ref_qnodes:
+                spec["require_qnode"] = True
+                for pl_key in ("exp_z0", "e_hf", "exp_cut", "val"):
+                    if pl_key in ns:
+                        try:
+                            fv = float(ns[pl_key])
+                            if math.isfinite(fv):
+                                spec["ref_pl_val"] = round(fv, 6)
+                                break
+                        except Exception:
+                            pass
+            if ref_pl_ops:
+                spec["require_pl_op"] = True
+                spec["ref_pl_op_wires"] = max(len(op.wires) for op in ref_pl_ops)
+
+        # OpenQASM 2.0 / 3.0 output strings
+        for k, v in ns.items():
+            if not k.startswith("_") and isinstance(v, str):
+                if "OPENQASM 2.0;" in v and k not in ("src",):
+                    spec["require_qasm2"] = True
+                if "OPENQASM 3.0;" in v and k not in ("src",):
+                    spec["require_qasm3"] = True
+
+        harness_src = _render_vcode_harness_source(spec)
+        ref_pass = False
+        dummy_reject = False
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                exec(compile(harness_src, "<vcode_harness>", "exec"), ns)
+            ref_pass = True
+        except Exception:
+            ref_pass = False
+        try:
+            dummy_ns: Dict[str, Any] = {"__name__": "__main__"}
+            exec(compile("pass\n\n" + harness_src, "<vcode_dummy>", "exec"), dummy_ns)
+            dummy_reject = False
+        except AssertionError:
+            dummy_reject = True
+        except Exception:
+            dummy_reject = True
+        return harness_src, "runtime_exact", ref_pass, dummy_reject
+
+    # Structural AST fallback (no Qiskit installed in exporter process)
+    spec["require_any_qc"] = ("QuantumCircuit" in code) or ("qasm2.loads" in code)
+    if "pennylane" in req_sdks:
+        if "qnode" in code.lower():
+            spec["require_qnode"] = True
+        else:
+            spec["require_pl_op"] = True
+    if "SparsePauliOp" in code:
+        spec["require_spo"] = True
+    if "if_test(" in code:
+        spec["require_if_else"] = True
+    if "qasm2.dumps(" in code:
+        spec["require_qasm2"] = True
+    if "qasm3.dumps(" in code:
+        spec["require_qasm3"] = True
+    harness_src = _render_vcode_harness_source(spec)
+    dummy_reject = False
+    try:
+        dummy_ns = {"__name__": "__main__"}
+        exec(compile("pass\n\n" + harness_src, "<vcode_dummy>", "exec"), dummy_ns)
+    except Exception:
+        dummy_reject = True
+    return harness_src, "structural_ast", False, dummy_reject
 
 
 def _load_eval_hash_set(eval_hashes_path: Optional[Path]) -> Tuple[Set[str], int, int]:
@@ -423,6 +889,8 @@ def export_v2_posttrain(
     max_norm_lev: float = MAX_WHITEBOX_NORM_LEV,
     require_whitebox_cot: bool = True,
     include_irreducible_in_qco: bool = False,
+    max_rlvr_qubits: int = DEFAULT_MAX_RLVR_QUBITS,
+    execute_vcode_harnesses: bool = True,
 ) -> Dict[str, Any]:
     """Export ready-to-train Stage 4 SFT & Stage 5 RLVR datasets with white-box anti-poison & zero-leakage gates."""
     v2_root = Path(v2_root)
@@ -700,6 +1168,7 @@ def export_v2_posttrain(
     rlvr_excluded_irred = 0
     rlvr_excluded_non_improving = 0
     rlvr_excluded_unparseable = 0
+    rlvr_excluded_over_qubit_cap = 0
     rlvr_excluded_leaks = 0
     rlvr_excluded_invalid_python = 0
     rlvr_dedup_collapsed = 0
@@ -715,7 +1184,7 @@ def export_v2_posttrain(
         raw_difficulty: Optional[str],
         require_strict_j_teacher: bool = False,
     ) -> None:
-        nonlocal rlvr_excluded_non_improving, rlvr_excluded_unparseable, rlvr_excluded_leaks, rlvr_dedup_collapsed
+        nonlocal rlvr_excluded_non_improving, rlvr_excluded_unparseable, rlvr_excluded_over_qubit_cap, rlvr_excluded_leaks, rlvr_dedup_collapsed
         parsed = _try_parse_valid_qco_dsl(raw_dsl)
         if parsed is None:
             rlvr_excluded_unparseable += 1
@@ -723,6 +1192,10 @@ def export_v2_posttrain(
         norm_dsl, m_in, c_hash, r_hash = parsed
         if eval_hashes and (c_hash in eval_hashes or r_hash in eval_hashes):
             rlvr_excluded_leaks += 1
+            return
+
+        if max_rlvr_qubits > 0 and int(m_in["n_qubits"]) > int(max_rlvr_qubits):
+            rlvr_excluded_over_qubit_cap += 1
             return
 
         j_in = int(m_in["J"])
@@ -827,7 +1300,7 @@ def export_v2_posttrain(
                     require_strict_j_teacher=True,
                 )
 
-    # 2B. Scan Tier-1 `f1_circuits_alg` for lossless Clifford+T/CZ algorithmic circuits
+    # 2B. Scan Tier-1 `f1_circuits_alg` for lossless Clifford+T/CZ algorithmic circuits (strictly reducible + <=16q)
     for fp in shards["f1_circuits_alg"]:
         for _, rec in iter_jsonl_safe(fp):
             if str(rec.get("modality") or "") != "circuit_qasm":
@@ -848,23 +1321,40 @@ def export_v2_posttrain(
                 continue
             if circ.n_qubits < 2 or circ.n_qubits > MAX_QUBITS_QCO_DSL or len(circ.gates) < 4:
                 continue
+            if max_rlvr_qubits > 0 and circ.n_qubits > int(max_rlvr_qubits):
+                rlvr_excluded_over_qubit_cap += 1
+                continue
+            if len(circ.gates) > DEFAULT_MAX_F1_RLVR_GATES:
+                rlvr_excluded_non_improving += 1
+                continue
+            # Check eval_hashes BEFORE running compiler portfolio so leaked circuits are never optimized
+            c_h = canonical_circuit_hash(circ)
+            r_h = relabel_invariant_hash(circ)
+            if eval_hashes and (c_h in eval_hashes or r_h in eval_hashes):
+                rlvr_excluded_leaks += 1
+                continue
+            f1_jt = _compute_f1_teacher_j(dsl_str, timeout_s=1.5)
+            if f1_jt is None:
+                rlvr_excluded_irred += 1
+                continue
             _register_rlvr_circuit(
                 raw_dsl=dsl_str,
                 source_track="f1_circuits_alg",
                 source_id=str(rec.get("source_id") or "f1_circuits_alg"),
                 record_id=_resolve_rec_id(rec),
                 license_name=lic,
-                j_teacher=None,  # Unbounded teacher: verifier scores strict ΔJ > 0 online
+                j_teacher=f1_jt,
                 raw_difficulty=None,
-                require_strict_j_teacher=False,
+                require_strict_j_teacher=True,
             )
 
-    # Sort deterministically by `(n_gates, n_qubits, canonical_hash)` and split into 3 curriculum phases
+    # Sort deterministically by `(n_gates, n_qubits, canonical_hash)` and split into curriculum phases
     sorted_circuits = sorted(
         circuit_pool.values(),
         key=lambda r: (int(r["n_gates"]), int(r["n_qubits"]), str(r["canonical_hash"])),
     )
 
+    p0_path = rlvr_dir / "phase0_axioms_lt20g.jsonl"
     p1_path = rlvr_dir / "phase1_easy_20_60g.jsonl"
     p2_path = rlvr_dir / "phase2_medium_60_120g.jsonl"
     p3_path = rlvr_dir / "phase3_hard_xl_120g_plus.jsonl"
@@ -875,6 +1365,7 @@ def export_v2_posttrain(
     rlvr_by_track: Counter[str] = Counter()
 
     with (
+        SafeAtomicJsonlWriter(p0_path) as w_p0,
         SafeAtomicJsonlWriter(p1_path) as w_p1,
         SafeAtomicJsonlWriter(p2_path) as w_p2,
         SafeAtomicJsonlWriter(p3_path) as w_p3,
@@ -885,7 +1376,9 @@ def export_v2_posttrain(
             w_all.write(row)
             rlvr_by_phase[ph] += 1
             rlvr_by_track[row["source_track"]] += 1
-            if ph == "phase1_easy_20_60g":
+            if ph == "phase0_axioms_lt20g":
+                w_p0.write(row)
+            elif ph == "phase1_easy_20_60g":
                 w_p1.write(row)
             elif ph == "phase2_medium_60_120g":
                 w_p2.write(row)
@@ -894,6 +1387,10 @@ def export_v2_posttrain(
 
     # 2C. Extract Track 5 executable Qiskit 2.6.3 / PennyLane 0.45.1 V-Code sandbox RLVR prompts
     code_rlvr_count = 0
+    vcode_runtime_exact = 0
+    vcode_structural_ast = 0
+    vcode_ref_verified_pass = 0
+    vcode_dummy_verified_reject = 0
     with SafeAtomicJsonlWriter(code_rlvr_path) as w_code:
         for fp in shards["track5_crossmodal_zh"]:
             for _, rec in iter_jsonl_safe(fp):
@@ -919,6 +1416,21 @@ def export_v2_posttrain(
                     rlvr_excluded_invalid_python += 1
                 if not is_code_ok:
                     continue
+                task_type = str(st.get("task_type") or st.get("card_type") or "quantum_code_execution")
+                harness_src, harness_mode, ref_ok, dummy_rej = _build_vcode_test_harness(
+                    asst_txt,
+                    st,
+                    task_type=task_type,
+                    execute_ref=execute_vcode_harnesses,
+                )
+                if harness_mode == "runtime_exact":
+                    vcode_runtime_exact += 1
+                else:
+                    vcode_structural_ast += 1
+                if ref_ok:
+                    vcode_ref_verified_pass += 1
+                if dummy_rej:
+                    vcode_dummy_verified_reject += 1
                 w_code.write(
                     {
                         "id": _resolve_rec_id(rec, fallback=f"vcode_{code_rlvr_count + 1}"),
@@ -928,9 +1440,12 @@ def export_v2_posttrain(
                         "license_tier": classify_license_tier(lic),
                         "subtrack": ver.get("subtrack") or st.get("subtrack"),
                         "language": rec.get("language"),
-                        "task_type": st.get("task_type") or st.get("card_type") or "quantum_code_execution",
+                        "task_type": task_type,
                         "prompt": user_txt,
                         "reference_solution": asst_txt,
+                        "test_harness": harness_src,
+                        "test_harness_ready": bool(harness_src.strip()) and dummy_rej and (ref_ok if harness_mode == "runtime_exact" else True),
+                        "test_harness_mode": harness_mode,
                         "verifier_tier": "V-Code_qiskit_2.6.3_sandbox",
                         "verification": ver,
                     }
@@ -946,6 +1461,7 @@ def export_v2_posttrain(
         sft_qco_path,
         sft_sdk_path,
         sft_irred_path,
+        p0_path,
         p1_path,
         p2_path,
         p3_path,
@@ -1048,13 +1564,19 @@ def export_v2_posttrain(
         "totals": {
             "reducible_circuit_prompts_total": len(sorted_circuits),
             "code_execution_qiskit2_prompts": code_rlvr_count,
+            "vcode_harnesses_runtime_exact": vcode_runtime_exact,
+            "vcode_harnesses_structural_ast": vcode_structural_ast,
+            "vcode_harnesses_ref_verified_pass": vcode_ref_verified_pass,
+            "vcode_harnesses_dummy_rejected": vcode_dummy_verified_reject,
             "excluded_irreducible_fixed_points": rlvr_excluded_irred,
             "excluded_non_improving_teacher": rlvr_excluded_non_improving,
+            "excluded_over_qubit_cap": rlvr_excluded_over_qubit_cap,
             "excluded_unparseable_or_over_64q": rlvr_excluded_unparseable,
             "excluded_invalid_python_code_prompts": rlvr_excluded_invalid_python,
             "excluded_leaks": rlvr_excluded_leaks,
             "dedup_collapsed": rlvr_dedup_collapsed,
         },
+        "max_rlvr_qubits": max_rlvr_qubits,
         "by_curriculum_phase": dict(sorted(rlvr_by_phase.items())),
         "by_source_track": dict(sorted(rlvr_by_track.items())),
         "files": {
@@ -1063,7 +1585,7 @@ def export_v2_posttrain(
                 "bytes": p.stat().st_size,
                 "sha256": checksums[p.relative_to(exports_root).as_posix()],
             }
-            for p in (p1_path, p2_path, p3_path, all_rlvr_path, code_rlvr_path)
+            for p in (p0_path, p1_path, p2_path, p3_path, all_rlvr_path, code_rlvr_path)
         },
     }
     atomic_write_json(rlvr_dir / "stage5_rlvr_export_report.json", rlvr_report)
@@ -1110,6 +1632,17 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Include irreducible fixed-point certificates inside default QCO SFT files (default: False; separated into stage4_sft_irreducible_certificates.jsonl).",
     )
+    p.add_argument(
+        "--max-rlvr-qubits",
+        type=int,
+        default=DEFAULT_MAX_RLVR_QUBITS,
+        help="Maximum qubit width exported into Stage 5 RLVR circuit prompts (default: 16; <=0 disables).",
+    )
+    p.add_argument(
+        "--no-exec-vcode-harnesses",
+        action="store_true",
+        help="Skip live Qiskit/PennyLane reference execution when generating Stage 5 V-Code harnesses (AST structural fallback).",
+    )
     return p
 
 
@@ -1122,6 +1655,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         include_tier2=not args.tier1_only,
         max_norm_lev=float(args.max_norm_lev),
         include_irreducible_in_qco=bool(args.include_irreducible),
+        max_rlvr_qubits=int(args.max_rlvr_qubits),
+        execute_vcode_harnesses=not bool(args.no_exec_vcode_harnesses),
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0

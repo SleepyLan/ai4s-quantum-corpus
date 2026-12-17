@@ -1,6 +1,6 @@
 # `pipeline/` — 核心清洗、形式化验证合成、回放与导出流水线
 
-本目录是量子计算垂类语料库的核心 Python 包，由 **基础采集清洗与分析内核**（8 个模块 + `analytics/` 子包）与 **深度精修、形式化/沙箱合成、通用回放与后训练导出层**（8 个模块）组成。除可选的重型形式化验证栈（Qiskit、PennyLane、PyZX、MQT QCEC）与 GPU 消融推理外，核心管线与全部 116 项单元测试均可在纯 Python 3.10+ 标准库 + NumPy 环境下直接运行。
+本目录是量子计算垂类语料库的核心 Python 包，由 **基础采集清洗与分析内核**（8 个模块 + `analytics/` 子包）与 **深度精修、形式化/沙箱合成、通用回放与后训练导出层**（8 个模块）组成。除可选的重型形式化验证栈（Qiskit、PennyLane、PyZX、MQT QCEC）与 GPU 消融推理外，核心管线与全部 118 项单元测试均可在纯 Python 3.10+ 标准库 + NumPy 环境下直接运行。
 
 ---
 
@@ -32,14 +32,14 @@ flowchart LR
 
 | 模块 | 版本 | 依赖的内部模块 | 核心职责 |
 | :--- | :--- | :--- | :--- |
-| [`v2_refiner.py`](v2_refiner.py) | `2.2.0` | `cleaners`, `common`, `dedup_decontam`, `source_adapters`, `validate` | 只读扫描初洗快照，执行 15 类深度清洗与隔离（运行耗时日志、旧版 0.x 发行注记、arXiv LaTeX 排版噪音、短配置桩、OpenQASM `#→//` 规范化、超长 `>32K` 分桶、五层评测防泄露防火墙），强制零记录丢失守恒（`conservation_delta = 0`） |
+| [`v2_refiner.py`](v2_refiner.py) | `2.3.1` | `cleaners`, `common`, `dedup_decontam`, `source_adapters`, `validate` | 只读扫描初洗快照，执行 15 类深度清洗与隔离（运行耗时日志、旧版 0.x 发行注记、arXiv LaTeX 排版噪音、短配置桩、OpenQASM `#→//` 规范化、超长 `>32K` 分桶、五层评测防泄露防火墙并支持 `u2/u3/u/cnot/cswap/cr*` 门展开零泄露校验），强制零记录丢失守恒（`conservation_delta = 0`） |
 | [`aug_verifier.py`](aug_verifier.py) | — | `cleaners`, `common`, `dedup_decontam`, `validate` | **四层形式化电路等价验证器**（`V-L1` Clifford 稳定子表、`V-L2` 精确酉矩阵、`V-L3` MQT QCEC / PyZX + 态矢探测、`V-L4` 局部窗口保真证明）、透明 `.jsonl.zst` 原子读写、紧凑量子线路 DSL 互操作与五层防泄露防火墙 |
 | [`aug_tracks_1_4.py`](aug_tracks_1_4.py) | `2.3.0` | `aug_verifier`, `common`, `dedup_decontam` | 多进程 CPU 生成 4 类经形式化验真的电路合成集：多方言电路等价互译（`track1`）、实例化白盒量子门代数公理与纠错对比（`track2`）、门级白盒 CoT 优化轨迹与 `<state>` 快照（`track3`）、大电路因果凸窗口切片/父空间白盒回拼与扰动恢复（`track4`），内置 `norm_lev ≤ 0.55` 与黑盒拦截校验 |
 | [`aug_track5_knowledge.py`](aug_track5_knowledge.py) | `2.2.0` | `aug_verifier`, `cleaners`, `common`, `dedup_decontam`, `validate` | 100% 确定性/沙箱验真生成跨模态知识、SDK 迁移与中性原子编译合成集（`track5`，含 7 类子任务：跨模态文档对齐、Qiskit `2.6.3` 迁移、中性原子硬件代码、5 主题簇内中英术语桥、原生 CZ 分解与里德堡调度、裸电路结构等价推理、学术问答与论文推导）；强制全量 Python AST 零错误与实时沙箱执行 |
 | [`aug_track6_llm_prose.py`](aug_track6_llm_prose.py) | `2.0.0` | `aug_track5_knowledge`, `aug_verifier`, `cleaners`, `common`, `dedup_decontam`, `validate` | **独立隔离消融生成器**（`track6`）：单卡 GPU 本地调用 `Qwen3-8B`（关闭思维链）执行受忠实度门禁约束的英文/中文教材式改写与跨文档推理合成，支持 `--resume` 断点续跑，默认关闭不进入主训 |
 | [`build_replay_pool.py`](build_replay_pool.py) | `2.1.0` | `aug_verifier`, `common` | 构建**通用防遗忘回放池**（仅保留高迁移 Python 代码、符号数学、英文 STEM 与英文指令，不混入通用中文网页）：流式拉取并清洗 `codeparrot-clean`、`finemath-4plus`、`pes2o` + `fineweb-edu` 与 8 源分层 `tulu-3` SFT，支持 `--tokenize-existing` 精确 Qwen3 分词重算 |
-| [`v2_packager.py`](v2_packager.py) | `2.3.0` | `common` | 扫描领域基础分片、验证合成集、消融分片与隔离区（仅计校验和，严禁入训），加载精确 Qwen3 分词统计，强制校验跨阶段累计重复上限 `≤ 4.0×`，生成 6 份阶段清单（[`manifests/stage_manifests/`](../manifests/stage_manifests/README.md)）、[`v2_package_summary.json`](../manifests/v2_package_summary.json) 与 [`checksums.sha256`](../manifests/checksums.sha256) |
-| [`v2_export_posttrain.py`](v2_export_posttrain.py) | `2.3.0` | `aug_tracks_1_4`, `aug_verifier`, `common`, `v2_packager`, `v2_refiner` | 派生后训练即训数据集（内置白盒防毒与提示词统一门禁）：导出统一纯净 CoT-SFT（白盒电路 + 量子 SDK）、纯电路白盒 CoT、纯量子 SDK、独立最简不动点证书，以及可验证强化学习三档可约简电路（含独立窗口）与沙箱代码题，同步输出报告与 SHA256 |
+| [`v2_packager.py`](v2_packager.py) | `2.3.1` | `common` | 扫描领域基础分片、验证合成集、消融分片与隔离区（仅计校验和，严禁入训），加载精确 Qwen3 分词统计，强制校验跨阶段累计重复上限 `≤ 4.0×`，精确同步 Stage 5 导出分档计数（含 `phase0_axioms_lt20g`），生成 6 份阶段清单（[`manifests/stage_manifests/`](../manifests/stage_manifests/README.md)）、[`v2_package_summary.json`](../manifests/v2_package_summary.json) 与 [`checksums.sha256`](../manifests/checksums.sha256) |
+| [`v2_export_posttrain.py`](v2_export_posttrain.py) | `2.3.1` | `aug_tracks_1_4`, `aug_verifier`, `common`, `v2_packager`, `v2_refiner` | 派生后训练即训数据集（内置白盒防毒与防奖励作弊门禁）：导出统一纯净 CoT-SFT（白盒电路 + 量子 SDK）、纯电路白盒 CoT、纯量子 SDK、独立最简不动点证书，以及 `≤16q` 严格可约简四档 RLVR 电路（`phase0 <20g` 独立拆分 + `f1_circuits_alg` 实测可约简门禁）与 100% 带实盘数值防作弊 `test_harness` 的 V-Code 沙箱题 |
 
 ---
 

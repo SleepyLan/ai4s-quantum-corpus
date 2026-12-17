@@ -1,6 +1,6 @@
 # `manifests/stage_manifests/` — 六份分阶段训练与消融清单说明
 
-本目录包含由 [`pipeline/v2_packager.py`](../../pipeline/v2_packager.py)（`2.3.0`）基于精确 Qwen3 分词统计（[`../v2_exact_qwen3_stats.json`](../v2_exact_qwen3_stats.json)）生成的 **6 份训练与消融清单**。清单整合宽松开源许可与学术研究许可语料，默认关闭 LLM 文本改写消融集（`include_track6: false`），并内嵌防泄露声明与独立评测隔离审计列表。
+本目录包含由 [`pipeline/v2_packager.py`](../../pipeline/v2_packager.py)（`2.3.1`）基于精确 Qwen3 分词统计（[`../v2_exact_qwen3_stats.json`](../v2_exact_qwen3_stats.json)）生成的 **6 份训练与消融清单**。清单整合宽松开源许可与学术研究许可语料，默认关闭 LLM 文本改写消融集（`include_track6: false`），并内嵌防泄露声明与独立评测隔离审计列表。
 
 ---
 
@@ -8,11 +8,11 @@
 
 | 清单文件 | 训练阶段定位 | 上下文 / 调度 | 参考规模与领域/回放配比 | 参与分片与池内精确 Qwen3 Tokens | 关键护栏指标 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| [`stage1_cpt_domain.json`](stage1_cpt_domain.json) | **继续预训练（一）：领域广谱打底** | `8,192` / `warmup_constant_wsd` | **228.57M**（70% 领域 `160.0M` + 30% 回放） | 16 分片 / `83,421` 条 / `177,113,512` tok | 单阶段最高 **`2.168×`**；领域内 62.98% 真实 + 37.02% 合成 |
-| [`stage2_cpt_na_opt.json`](stage2_cpt_na_opt.json) | **继续预训练（二）：中性原子与优化专精** | `16,384` / `constant_stable_wsd` | **120.00M**（75% 领域 `90.0M` + 25% 回放） | 16 分片 / `104,673` 条 / `158,232,290` tok | 单阶段最高 **`1.608×`**；领域内 38.52% 真实 + 61.48% 合成 |
-| [`stage3_cpt_anneal.json`](stage3_cpt_anneal.json) | **继续预训练（三）：长上下文退火** | `32,768` / `cosine_decay_to_zero_wsd` | **60.00M**（75% 领域 `45.0M` + 25% 回放） | 14 分片 / `98,088` 条 / `193,620,583` tok | 单阶段最高 **`0.645×`**；**跨三阶段累计最高 `3.215× ≤ 4.0×`** |
+| [`stage1_cpt_domain.json`](stage1_cpt_domain.json) | **继续预训练（一）：领域广谱打底** | `8,192` / `warmup_constant_wsd` | **228.57M**（70% 领域 `160.0M` + 30% 回放） | 16 分片 / `83,414` 条 / `177,110,743` tok | 单阶段最高 **`2.168×`**；领域内 62.98% 真实 + 37.02% 合成 |
+| [`stage2_cpt_na_opt.json`](stage2_cpt_na_opt.json) | **继续预训练（二）：中性原子与优化专精** | `16,384` / `constant_stable_wsd` | **120.00M**（75% 领域 `90.0M` + 25% 回放） | 16 分片 / `104,666` 条 / `158,229,521` tok | 单阶段最高 **`1.608×`**；领域内 38.52% 真实 + 61.48% 合成 |
+| [`stage3_cpt_anneal.json`](stage3_cpt_anneal.json) | **继续预训练（三）：长上下文退火** | `32,768` / `cosine_decay_to_zero_wsd` | **60.00M**（75% 领域 `45.0M` + 25% 回放） | 14 分片 / `98,081` 条 / `193,617,814` tok | 单阶段最高 **`0.645×`**；**跨三阶段累计最高 `3.215× ≤ 4.0×`** |
 | [`stage4_sft_cot.json`](stage4_sft_cot.json) | **后训练（一）：白盒思维链监督微调（CoT-SFT）** | `train_sft` 对话微调 | **85% 领域 + 15% 通用英文指令回放** | 5 源分片 / 推荐统一纯净集 **`29,029` 条**（源池 `83.88M` tok） | 门级白盒步骤 + `<state>` 快照、`norm_lev ≤ 0.55`、0 黑盒/0 原样复制 |
-| [`stage5_rlvr_prompts.json`](stage5_rlvr_prompts.json) | **后训练（二）：可验证强化学习（RLVR）** | 三档难度课程 / `maxrl_hybrid` | 100% 严格可约简电路 + 沙箱代码题 | 5 源分片 / `62,738` 源池条（`68.76M` tok） | 剔除全部 `794` 条不可约不动点、`non_improving_reward = 0.0` |
+| [`stage5_rlvr_prompts.json`](stage5_rlvr_prompts.json) | **后训练（二）：可验证强化学习（RLVR）** | 四档门数课程（`≤16q`）/ `maxrl_hybrid` | 100% 严格可约简电路 + 防作弊 V-Code | 5 源分片 / `62,731` 源池条（`68.75M` tok） | 与导出报告精确同步、`non_improving_reward = 0.0`、`2,381` 实盘防作弊单测 |
 | [`ablation_track6_llm_prose.json`](ablation_track6_llm_prose.json) | **独立消融开关：LLM 文本改写集** | `default_enabled: false` | 仅作 A/B 对照注入（默认 0%） | 1 分片 / `843` 条 / `471,291` tok | 建议上限：打底 `≤0.4418%`、退火 `≤0.5%`、累计 `≤2.0×` |
 
 ---
@@ -45,10 +45,11 @@
 
 ### 3.2 可验证强化学习（`stage5_rlvr_prompts.json`）
 - **源池权重**：真实算法电路（`f1_circuits_alg`）`5%`、代数公理（`track2_algebra`）`15%`、白盒优化轨迹（`track3_causal_cot`）`25%`、局部窗口扰动（`track4_windowed_perturb`）`45%`、沙箱代码题（`track5_crossmodal_zh`）`10%`。
-- **三档渐进门数难度课程**（去重清洗后的实际导出条数见 [`../exports_reports/README.md`](../exports_reports/README.md)）：
-  - `phase1_easy_20_60g`：`1–60` 门（`18,785` 条），`max_response_tokens = 1024`
-  - `phase2_medium_60_120g`：`61–120` 门（`6,839` 条），`max_response_tokens = 2048`
-  - `phase3_hard_xl_120g_plus`：`121+` 门（`5,518` 条），`max_response_tokens = 4096`
+- **四档渐进门数难度课程**（与 [`../exports_reports/stage5_rlvr_export_report.json`](../exports_reports/stage5_rlvr_export_report.json) 精确同步，全部严格 `n_qubits ≤ 16` 且 `j_teacher < j_in`）：
+  - `phase0_axioms_lt20g`：`1–19` 门独立热身公理（`7,451` 条），`max_response_tokens = 512`
+  - `phase1_easy_20_60g`：严格 `20–60` 门（`11,124` 条），`max_response_tokens = 1024`
+  - `phase2_medium_60_120g`：`61–120` 门（`6,778` 条），`max_response_tokens = 2048`
+  - `phase3_hard_xl_120g_plus`：`121+` 门（`5,225` 条），`max_response_tokens = 4096`
 - **奖励与验证器规范**：推荐 `maxrl_hybrid`，严禁对零改进复制输出给分（`non_improving_reward = 0.0`），并剔除全部 `794` 条不可约不动点证书；奖励项涵盖语法合法性 `R_syntax`、形式化等价与沙箱验真 `R_equiv_oracle`（四层形式化验证器 / Qiskit `2.6.3` 沙箱）、代价降幅 `R_cost_reduction_delta_J`、长度预算惩罚 `P_length_budget` 与重复循环惩罚 `P_wait_loop_penalty`。
 
 ### 3.3 独立消融开关（`ablation_track6_llm_prose.json`）

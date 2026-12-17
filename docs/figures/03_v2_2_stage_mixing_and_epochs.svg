@@ -80,8 +80,8 @@
 <rect x="731" y="111.7" width="261.9" height="14.4" rx="3" fill="#1F4E79"/>
 <text x="998.9" y="122.9" class="val">3.21x</text>
 <text x="723" y="144.7" text-anchor="end" class="tick">SDK Docs, Tutorials &amp; Lean 4</text>
-<rect x="731" y="133.5" width="254.2" height="14.4" rx="3" fill="#1F4E79"/>
-<text x="991.2" y="144.7" class="val">3.12x</text>
+<rect x="731" y="133.5" width="254.3" height="14.4" rx="3" fill="#1F4E79"/>
+<text x="991.3" y="144.7" class="val">3.12x</text>
 <text x="723" y="166.5" text-anchor="end" class="tick">arXiv quant-ph Papers (CC-BY)</text>
 <rect x="731" y="155.3" width="248.3" height="14.4" rx="3" fill="#1F4E79"/>
 <text x="985.3" y="166.5" class="val">3.05x</text>

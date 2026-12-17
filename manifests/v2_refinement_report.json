@@ -1,7 +1,7 @@
 {
   "report_type": "ai4s_v2_refinement_report",
   "schema_version": "1.0.0",
-  "v2_refiner_version": "2.2.0",
+  "v2_refiner_version": "2.3.1",
   "generated_at": "2026-12-16T05:09:04Z",
   "dry_run": false,
   "inputs": {
@@ -14,14 +14,14 @@
   },
   "global_summary": {
     "v1_in": 155823,
-    "v2_base_kept": 68389,
+    "v2_base_kept": 68382,
     "v2_long_context": 331,
     "v2_eval_stress": 7387,
-    "v2_quarantined": 79716,
+    "v2_quarantined": 79723,
     "conservation_delta": 0,
     "conservation_passed": true,
     "v1_total_est_tokens": 219312455,
-    "v2_kept_est_tokens": 149978620
+    "v2_kept_est_tokens": 149976510
   },
   "eval_firewall_summary": {
     "eval_sources": [
@@ -81,8 +81,8 @@
       "est_tokens": 8007850
     },
     "tier1_permissive:f1_circuits_alg": {
-      "records": 2047,
-      "est_tokens": 3777755
+      "records": 2040,
+      "est_tokens": 3775645
     },
     "tier1_permissive:f1_circuits_routing_qml": {
       "records": 648,
@@ -179,8 +179,8 @@
       "est_tokens": 26558
     },
     "v2_decontam": {
-      "records": 69,
-      "est_tokens": 59762
+      "records": 76,
+      "est_tokens": 61872
     },
     "zac_runtime_logs": {
       "records": 110,
@@ -1536,5 +1536,22 @@
       "byte_size": 1704201,
       "sha256": "ef5c4d32e24d717d048a8b8564721accc5bbc2c978aac10c3995d9cf850c954f"
     }
+  },
+  "v2_3_1_decontam_patch": {
+    "applied_at": "2026-12-17T01:47:47Z",
+    "records_moved_to_v2_decontam": 7,
+    "est_tokens_moved": 2110,
+    "per_shard_removed": {
+      "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst": 7
+    },
+    "moved_ids": [
+      "dasatom:99abae375bd7a35f9af05729",
+      "dasatom:87d30db36f46f860eb5eb294",
+      "dasatom:47a761ec03b6e1081191a67e",
+      "dasatom:372b2bcccfd0bdf4e255fe90",
+      "dasatom:91ac28dbd751bc8367b3d0bc",
+      "dasatom:4afd14ab3b57b463981ef16f",
+      "dasatom:52458db4e814f2b6ccf71d25"
+    ]
   }
 }

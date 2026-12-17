@@ -55,7 +55,7 @@ from .dedup_decontam import (
 from .source_adapters import parse_feynman_qc_to_qasm2
 from .validate import validate_record_schema
 
-V2_REFINER_VERSION = "2.2.0"
+V2_REFINER_VERSION = "2.3.1"
 
 V2_SEMANTIC_BUCKETS: Tuple[str, ...] = (
     "f1_circuits_alg",
@@ -2548,6 +2548,39 @@ def _qco_append_z8(gates: List[Tuple[str, Tuple[int, ...]]], q: int, k8: int) ->
         gates.append(("tdg", (q,)))
 
 
+def _qco_append_y8(gates: List[Tuple[str, Tuple[int, ...]]], q: int, k8: int) -> None:
+    m = k8 % 8
+    if m == 0:
+        return
+    if m == 4:
+        gates.append(("y", (q,)))
+        return
+    gates.extend([("sdg", (q,)), ("h", (q,))])
+    _qco_append_z8(gates, q, m)
+    gates.extend([("h", (q,)), ("s", (q,))])
+
+
+def _qco_hashes_via_aug_verifier(qasm_text: str) -> Optional[Tuple[str, str]]:
+    """Fallback exact QCO DSL hashing for custom gates / QASM 3.0 via `aug_verifier.qasm_to_dsl`."""
+    if not qasm_text or len(qasm_text) > 65536:
+        return None
+    try:
+        from .aug_verifier import (
+            canonical_circuit_hash,
+            parse_dsl,
+            qasm_to_dsl,
+            relabel_invariant_hash,
+        )
+
+        dsl = qasm_to_dsl(qasm_text, quantize_kpi4=False)
+        circ = parse_dsl(dsl)
+        if circ.n_qubits < 1 or circ.n_qubits > _QCO_MAX_QUBITS or len(circ.gates) > _QCO_MAX_GATES:
+            return None
+        return canonical_circuit_hash(circ), relabel_invariant_hash(circ)
+    except Exception:
+        return None
+
+
 def _qco_append_ccz(gates: List[Tuple[str, Tuple[int, ...]]], a: int, b: int, c: int) -> None:
     gates.extend(
         [
@@ -2715,6 +2748,10 @@ def compute_qco_circuit_hashes(qasm_text: str) -> Optional[Tuple[str, str]]:
                         return None
                     params.append(val)
 
+        if gname == "cnot":
+            gname = "cx"
+        if gname == "u0":
+            continue
         if gname in _QCO_ALLOWED_GATES:
             if (gname in ("cx", "cz") and len(qs) != 2) or (gname not in ("cx", "cz") and len(qs) != 1):
                 return None
@@ -2739,6 +2776,12 @@ def compute_qco_circuit_hashes(qasm_text: str) -> Optional[Tuple[str, str]]:
             gates.append(("h", (qs[2],)))
         elif gname == "ccz" and len(qs) == 3:
             _qco_append_ccz(gates, qs[0], qs[1], qs[2])
+        elif gname == "cswap" and len(qs) == 3:
+            gates.append(("cx", (qs[2], qs[1])))
+            gates.append(("h", (qs[2],)))
+            _qco_append_ccz(gates, qs[0], qs[1], qs[2])
+            gates.append(("h", (qs[2],)))
+            gates.append(("cx", (qs[2], qs[1])))
         elif gname in ("rz", "p", "u1") and len(qs) == 1 and len(params) == 1:
             k8 = _qco_angle_to_k8(params[0])
             if k8 is None:
@@ -2758,12 +2801,24 @@ def compute_qco_circuit_hashes(qasm_text: str) -> Optional[Tuple[str, str]]:
             k8 = _qco_angle_to_k8(params[0])
             if k8 is None:
                 return None
-            if k8 == 4:
-                gates.append(("y", (qs[0],)))
-            elif k8 != 0:
-                gates.extend([("sdg", (qs[0],)), ("h", (qs[0],))])
-                _qco_append_z8(gates, qs[0], k8)
-                gates.extend([("h", (qs[0],)), ("s", (qs[0],))])
+            _qco_append_y8(gates, qs[0], k8)
+        elif gname in ("u", "u3") and len(qs) == 1 and len(params) == 3:
+            k_th = _qco_angle_to_k8(params[0])
+            k_ph = _qco_angle_to_k8(params[1])
+            k_lam = _qco_angle_to_k8(params[2])
+            if k_th is None or k_ph is None or k_lam is None:
+                return None
+            _qco_append_z8(gates, qs[0], k_lam)
+            _qco_append_y8(gates, qs[0], k_th)
+            _qco_append_z8(gates, qs[0], k_ph)
+        elif gname == "u2" and len(qs) == 1 and len(params) == 2:
+            k_ph = _qco_angle_to_k8(params[0])
+            k_lam = _qco_angle_to_k8(params[1])
+            if k_ph is None or k_lam is None:
+                return None
+            _qco_append_z8(gates, qs[0], k_lam)
+            _qco_append_y8(gates, qs[0], 2)
+            _qco_append_z8(gates, qs[0], k_ph)
         elif gname in ("cp", "cu1") and len(qs) == 2 and len(params) == 1:
             k8 = _qco_angle_to_k8(params[0])
             if k8 is None or (k8 % 2) != 0:
@@ -2775,6 +2830,24 @@ def compute_qco_circuit_hashes(qasm_text: str) -> Optional[Tuple[str, str]]:
                 gates.extend([("t", (c,)), ("t", (t,)), ("cx", (c, t)), ("tdg", (t,)), ("cx", (c, t))])
             elif k8 == 6:
                 gates.extend([("tdg", (c,)), ("tdg", (t,)), ("cx", (c, t)), ("t", (t,)), ("cx", (c, t))])
+        elif gname in ("crz", "crx", "cry") and len(qs) == 2 and len(params) == 1:
+            half_k8 = _qco_angle_to_k8(0.5 * params[0])
+            if half_k8 is None:
+                return None
+            c, t = qs
+            if half_k8:
+                if gname == "crx":
+                    gates.append(("h", (t,)))
+                elif gname == "cry":
+                    gates.extend([("sdg", (t,)), ("h", (t,))])
+                _qco_append_z8(gates, t, half_k8)
+                gates.append(("cx", (c, t)))
+                _qco_append_z8(gates, t, (-half_k8) % 8)
+                gates.append(("cx", (c, t)))
+                if gname == "crx":
+                    gates.append(("h", (t,)))
+                elif gname == "cry":
+                    gates.extend([("h", (t,)), ("s", (t,))])
         elif gname == "rzz" and len(qs) == 2 and len(params) == 1:
             k8 = _qco_angle_to_k8(params[0])
             if k8 is None:
@@ -2784,7 +2857,7 @@ def compute_qco_circuit_hashes(qasm_text: str) -> Optional[Tuple[str, str]]:
                 _qco_append_z8(gates, qs[1], k8)
                 gates.append(("cx", (qs[0], qs[1])))
         else:
-            return None
+            return _qco_hashes_via_aug_verifier(qasm_text)
 
         if len(gates) > _QCO_MAX_GATES:
             return None
