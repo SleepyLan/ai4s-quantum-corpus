@@ -1,8 +1,8 @@
 # AI4S 量子计算与中性原子编译语料库 — 技术报告
 
-> **发布标签**：`v2.2`（`2026-12-16`）  
-> **精确词元口径**：全量使用 `Qwen3-1.7B/tokenizer.json` 实测校准（独立抽检 `25/25` 误差 `0`）  
-> **核心质量保证**：清洗守恒误差 `Δ=0`｜Python AST 语法错误 `0`（全检 `48,122` 个代码块）｜Qiskit `2.6.3` / PennyLane `0.45.1` 实时沙箱 `9,580/9,580` 全通过｜五层评测防火墙 `0` 泄露｜跨阶段最高重复轮次 **`3.419× ≤ 4.0×`**
+> **发布标签**：`v2.3`（`2026-12-17`）  
+> **精确词元口径**：全量使用 `Qwen3-1.7B/tokenizer.json` 实测校准（守恒误差 `Δ=0`）  
+> **核心质量保证**：清洗守恒误差 `Δ=0`｜Python AST 语法错误 `0`（全检 `48,122` 个代码块）｜Qiskit `2.6.3` / PennyLane `0.45.1` 实时沙箱 `9,580/9,580` 全通过｜白盒 SFT 黑盒跳转/纯摘要/原样复制/格式错位/评测泄露 **`0`**（`norm_lev ≤ 0.55`）｜五层评测防火墙 `0` 泄露｜跨阶段最高重复轮次 **`3.215× ≤ 4.0×`**
 
 ---
 
@@ -17,14 +17,14 @@
 | **1. 基础真实语料（开源宽松许可）** | 9 | 21,206 | **71,569,283** | 34.1 MB | 继续预训练全阶段主干 |
 | **2. 基础真实语料（学术研究许可）** | 4 | 10,524 | **62,346,274** | 26.5 MB | 继续预训练 + 增强种子源 |
 | **3. 超长电路隔离桶（>32K）** | 1 | 331 | **69,411,032** | 11.2 MB | 仅在 32K 退火阶段限额（≤4.2% 领域比）引入，防短窗截断 |
-| **4. 形式化与沙箱验证合成集** | 5 | 75,691 | **73,720,458** | 35.0 MB | CPT / CoT-SFT / RLVR 推演、互译与编译知识增强 |
-| **小计｜领域可训练池** | **19** | **107,752** | **277,047,047** | **106.8 MB** | 量子计算与中性原子编译核心底座 |
+| **4. 形式化与沙箱验证合成集** | 5 | 75,691 | **83,875,195** | 37.5 MB | CPT / 白盒 CoT-SFT / RLVR 推演、互译与编译知识增强 |
+| **小计｜领域可训练池** | **19** | **107,752** | **287,201,784** | **109.3 MB** | 量子计算与中性原子编译核心底座 |
 | **5. 通用防遗忘回放集（代码/数学/STEM/指令）** | 4 | 198,091 | **192,166,223** | 251.0 MB | CPT 回放 `187.92M` + SFT 回放 `4.25M` |
-| **合计｜全量可训练总盘** | **23** | **305,843** | **469,213,270** | **357.8 MB** | 支撑多尺度模型完整训练闭环 |
+| **合计｜全量可训练总盘** | **23** | **305,843** | **479,368,007** | **360.3 MB** | 支撑多尺度模型完整训练闭环 |
 | **6. LLM 文本改写消融集（默认关闭）** | 1 | 843 | 471,291 | 4.9 MB | 独立隔离于 `synthetic_ablation/`，仅作 A/B 消融对照 |
 | **7. 独立评测隔离池（含超长压测）** | 6 | 44,046 | 29,630,055 | 10.9 MB | **严禁入训**，用于评测与防泄露防火墙索引 |
 | **8. 清洗隔离归档（`quarantine_v2/`）** | 15 | 79,716 | 108,812,581 (est) | 41.0 MB | **严禁入训**，留存可追溯审计（守恒误差 `Δ=0`） |
-| **9. 后训练即训导出（`exports/`）** | 7 | 65,977* | 派生自合成集 | 29.8 MB (`.tar.zst`) | 直接对接下游 CoT-SFT 与 RLVR 训练脚本 |
+| **9. 后训练即训导出（`exports/`）** | 10 | 统一 SFT `29,029` / RLVR `33,523` | 派生自合成集 | 52.0 MB (`.tar.zst`) | 直接对接下游 CoT-SFT 与 RLVR 训练脚本 |
 
 > 完整分片统计见 [`manifests/tables/v2_2_shards_summary.csv`](../manifests/tables/v2_2_shards_summary.csv) 与 [`manifests/v2_package_summary.json`](../manifests/v2_package_summary.json)。
 
@@ -106,9 +106,9 @@
 | 合成数据集（底层分片名） | 生成与校验代码入口 | 记录数 | 精确 Qwen3 Tokens | 长度 (`p50 / p95 / max`) | 校验方式 | 补齐的能力与知识 |
 | :--- | :--- | ---: | ---: | :--- | :--- | :--- |
 | **多方言电路等价互译集**<br>(`track1_rosetta_qasm3_cz`) | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | 15,000 | **20.90M** | `701 / 2,691 / 17,896` | 稳定子表 / 精确酉矩阵 / 局部等价证明 | QASM 2.0 ↔ QASM 3.0（100% 覆盖）↔ 中性原子原生 `{CZ, Rx, Ry, Rz}`（74.6%）↔ QCO DSL 四向互译 |
-| **量子门代数公理与纠错对比集**<br>(`track2_algebra_axioms_contrastive`) | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | 22,500 | **8.92M** | `253 / 403 / 489` | 稳定子表 / 精确酉矩阵 | Clifford+T / CZ 门对易、消去与合并公理 + 对比式错误电路诊断与修复 |
-| **紧凑 CoT 电路优化轨迹集**<br>(`track3_causal_rewrites_compact_cot`) | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | 12,000 | **12.43M** | `616 / 919 / 1,179` | 稳定子表 / 精确酉矩阵 / QCEC+ZX | 200–1200 tok 紧凑思维链、严格降代价因果重写 + **835 条不可约最简电路证书** |
-| **大电路窗口切片与扰动恢复集**<br>(`track4_windowed_slicing_perturb`) | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | 12,000 | **18.91M** | `802 / 1,330 / 9,246` | 精确酉矩阵 / 局部窗口等价证明 | 大电路因果凸窗口局部优化 + 局部结构扰动恢复（60–240+ 门阶梯难度） |
+| **量子门代数公理与纠错对比集**<br>(`track2_algebra_axioms_contrastive`) | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | 22,500 | **9.75M** | 精确 Qwen3 实测 | 稳定子表 / 精确酉矩阵 | 实例化具体比特标的 Clifford+T / CZ 门对易、消去与合并白盒推导（严格 `dJ < 0`、`norm_lev ≤ 0.55`）+ 对比式错误电路诊断与修复 |
+| **白盒 CoT 电路优化轨迹集**<br>(`track3_causal_rewrites_compact_cot`) | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | 12,000 | **16.13M** | 精确 Qwen3 实测 | 稳定子表 / 精确酉矩阵 / QCEC+ZX | 100% 门级白盒分步重写与验证中间 `<state>` 电路快照（`<think> ≤ 1,200` tok，0 黑盒 ZX 跳转，`norm_lev ≤ 0.55`）；另含 **794 条**独立拆分的不可约最简电路证书 |
+| **大电路窗口切片与扰动恢复集**<br>(`track4_windowed_slicing_perturb`) | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | 12,000 | **24.54M** | 精确 Qwen3 实测 | 精确酉矩阵 / 局部窗口等价证明 | 因果凸窗口（`window_standalone` + `window_patch`）与结构扰动恢复全部采用门级白盒步骤与父空间 `<state>` 快照（60–240+ 门阶梯难度，0 纯元数据模板） |
 | **跨模态知识、SDK 迁移与中性原子编译集**<br>(`track5_crossmodal_migration_zh`) | [`pipeline/aug_track5_knowledge.py`](../pipeline/aug_track5_knowledge.py) + [`aug_verifier.py`](../pipeline/aug_verifier.py) | **14,191** | **12.55M** | `499 / 1,951 / 2,816` | Qiskit `2.6.3`/PennyLane `0.45.1` 沙箱 `9,580/9,580` + 酉等价 + **0 AST 错** | 跨模态文档对齐 (2,137)、Qiskit 2.6.3 迁移 (2,349)、中性原子硬件代码 (2,499)、5 主题簇内中英术语桥 (1,977)、原生 CZ 分解与里德堡并行调度 (1,605)、裸电路结构等价推理 (1,549)、QCSE 问答与无图 arXiv 推导 (2,075) |
 | **LLM 文本改写消融集（默认关闭）**<br>(`track6_llm_prose_ablation`) | [`pipeline/aug_track6_llm_prose.py`](../pipeline/aug_track6_llm_prose.py)（基于 [Qwen/Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B)） | 843 | 0.47M | `599 / 852 / 978` | 源文档 grounding 抽检 | 隔离存放于 `synthetic_ablation/`，不进入默认训练，仅作 A/B 消融对照 |
 
@@ -147,11 +147,11 @@
 
 | 训练阶段 | 清单文件 | 上下文与调度 | 规模与领域/回放比 | 关键护栏指标 |
 | :--- | :--- | :--- | :--- | :--- |
-| **一、继续预训练：基础打底（CPT - Base）** | [`stage1_cpt_domain.json`](../manifests/stage_manifests/stage1_cpt_domain.json) | `8K` / WSD 热身恒定 | `228.6M`（**70% 领域 `160M`** + 30% 通用回放：14% 代码 / 9% 数学 / 7% STEM） | 单阶段最高 `2.18×`；真实领域 63.35% / 合成 36.65% |
-| **二、继续预训练：中性原子与优化专精（CPT - Specialization）** | [`stage2_cpt_na_opt.json`](../manifests/stage_manifests/stage2_cpt_na_opt.json) | `16K` / WSD 恒定 | `120.0M`（**75% 领域 `90M`** + 25% 通用回放：12% / 8% / 5%） | 中性原子核心峰值（`u=2.6`）；≥20% 基础阶段雪球回放；最高 `1.75×` |
-| **三、继续预训练：长上下文退火（CPT - Annealing）** | [`stage3_cpt_anneal.json`](../manifests/stage_manifests/stage3_cpt_anneal.json) | `32K` / WSD 余弦退火至 0 | `60.0M`（**75% 领域 `45M`** + 25% 通用回放：10% / 10% / 5%） | `>32K` 长电路限压 3.2% 总比；≥17% 雪球回放；**跨三阶段最高累计 `3.419× ≤ 4.0×`** |
-| **四、紧凑思维链监督微调（CoT-SFT）** | [`stage4_sft_cot.json`](../manifests/stage_manifests/stage4_sft_cot.json) | BF16 Completion-Only | **85% 领域**（`35,283` 全量对话 / `21,536` 电路 CoT，含 `3.88%` 最简不动点证书）+ **15% 英文指令回放**（`8,000` 条） | `0` 畸形，`0` AST 报错，`0` 泄露 |
-| **五、可验证强化学习（RLVR）** | [`stage5_rlvr_prompts.json`](../manifests/stage_manifests/stage5_rlvr_prompts.json) | MaxRL / 三级难度课程 | **28,313** 严格可约简电路（简单 `12,849` / 中等 `9,615` / 困难 `5,849`）+ **2,381** Qiskit `2.6.3` 沙箱编程题 | 零复制奖励（`r_copy=0.0`），`0` 不动点，`0` 解析错，`0` 泄露 |
+| **一、继续预训练：基础打底（CPT - Base）** | [`stage1_cpt_domain.json`](../manifests/stage_manifests/stage1_cpt_domain.json) | `8K` / WSD 热身恒定 | `228.6M`（**70% 领域 `160M`** + 30% 通用回放：14% 代码 / 9% 数学 / 7% STEM） | 单阶段最高 `2.168×`；真实领域 62.98% / 合成 37.02% |
+| **二、继续预训练：中性原子与优化专精（CPT - Specialization）** | [`stage2_cpt_na_opt.json`](../manifests/stage_manifests/stage2_cpt_na_opt.json) | `16K` / WSD 恒定 | `120.0M`（**75% 领域 `90M`** + 25% 通用回放：12% / 8% / 5%） | 中性原子核心峰值（`u=2.6`）；≥20% 基础阶段雪球回放；最高 `1.608×` |
+| **三、继续预训练：长上下文退火（CPT - Annealing）** | [`stage3_cpt_anneal.json`](../manifests/stage_manifests/stage3_cpt_anneal.json) | `32K` / WSD 余弦退火至 0 | `60.0M`（**75% 领域 `45M`** + 25% 通用回放：10% / 10% / 5%） | `>32K` 长电路限压 3.2% 总比；≥17% 雪球回放；**跨三阶段最高累计 `3.215× ≤ 4.0×`** |
+| **四、紧凑思维链监督微调（CoT-SFT）** | [`stage4_sft_cot.json`](../manifests/stage_manifests/stage4_sft_cot.json) | BF16 Completion-Only | **85% 领域**（推荐统一纯净集 `29,029` 条 = `21,876` 白盒电路 CoT 含 `12,412` `<state>` 快照 + `7,153` 量子 SDK/互译）+ **15% 英文指令回放**（`8,000` 条） | `0` 黑盒跳转，`0` 纯摘要，`0` 原样复制，`0` 格式错位，`0` 泄露，`mean norm_lev = 0.3536` |
+| **五、可验证强化学习（RLVR）** | [`stage5_rlvr_prompts.json`](../manifests/stage_manifests/stage5_rlvr_prompts.json) | MaxRL / 三级难度课程 | **31,142** 严格可约简电路（简单 `18,785` / 中等 `6,839` / 困难 `5,518`）+ **2,381** Qiskit `2.6.3` 沙箱编程题 | 零复制奖励（`r_copy=0.0`），`0` 不动点，`0` 解析错，`0` 泄露 |
 
 > 完整逐分片配比与轮次明细见 [`manifests/tables/v2_2_stage_mixing_weights.csv`](../manifests/tables/v2_2_stage_mixing_weights.csv) 与 [`manifests/tables/v2_2_posttrain_exports.csv`](../manifests/tables/v2_2_posttrain_exports.csv)。
 
@@ -161,6 +161,6 @@
 
 - **增强种子（Seed）**：用于二次加工合成高质量推理/互译样本的原始真实数据（如标准算法电路、学术论文、StackExchange 问答）。
 - **超长电路（>32K）退火局限额**：331 条单条超长电路（最长约 210 万 tokens）在 8K/16K 阶段先隔离，到 32K 退火阶段再按 ≤4.2% 领域占比引入，避免在短上下文中被切碎或稀释高密度知识。
-- **累计重复轮次 ≤ 4.0× 护栏（Muennighoff Ceiling）**：控制同一分片跨三个继续预训练阶段最多只被模型学习 4 遍（当前最高 `3.419×`），防止过拟合与性能平台期。
-- **不可约最简电路证书**：本身已达到最优、无法再减少量子门数的电路。在 CoT-SFT 中保留 3.88%（835 条）教模型学会「识别最优、不乱改」；在 RLVR 中剔除，避免零收益样本产生无效梯度。
+- **累计重复轮次 ≤ 4.0× 护栏（Muennighoff Ceiling）**：控制同一分片跨三个继续预训练阶段最多只被模型学习 4 遍（当前最高 `3.215×`），防止过拟合与性能平台期。
+- **不可约最简电路证书**：本身已达到最优、无法再减少量子门数的电路（`794` 条）。为防止微调阶段诱发模型「偷懒原样复制输入」，默认 CoT-SFT 与 RLVR 训练集均 **0% 混入**，而是单独导出至 `stage4_sft_irreducible_certificates.jsonl` 供显式消融使用。
 - **通用防遗忘回放集（General Replay）**：在垂类训练中按 15%–30% 掺入高质量通用 Python 代码、数学与英文 STEM/指令遵循数据，保护模型原有的通用编程、数学与指令遵循能力不发生灾难性遗忘。

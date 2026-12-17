@@ -620,30 +620,65 @@ class TestEndToEndTracks1To4Smoke(unittest.TestCase):
             self.assertIn("qaoakit_maxcut", t1_families)
             self.assertIn("grover_custom_oracle", t1_families)
 
-            # Track 2 checks: 2A axioms, 2B contrastive with witness, 2C retry with zero wait-loops
+            # Track 2 checks: 2A white-box axioms, 2B contrastive with witness, 2C retry with zero wait-loops
             t2_subs = {r["structured"].get("subkind") for r in track_records["track2"]}
             self.assertEqual(t2_subs, {"2A_axiom", "2B_contrastive", "2C_retry"})
+            t2_sft_axioms = 0
             for r in track_records["track2"]:
+                if r["structured"]["subkind"] == "2A_axiom" and r["split_role"] == "train_sft":
+                    t2_sft_axioms += 1
+                    msgs = r["structured"]["messages"]
+                    asst = msgs[-1]["content"]
+                    m_th = re.search(r"<think>\s*(.*?)\s*</think>", asst, re.DOTALL)
+                    self.assertIsNotNone(m_th)
+                    th = m_th.group(1)
+                    self.assertTrue(t14.has_concrete_gate_steps(th))
+                    self.assertFalse(t14.is_blackbox_zx_trace(th))
+                    self.assertLess(r["quality_signals"]["verification"]["delta_j"], 0)
+                    nl, _ = t14.fast_norm_lev_and_lcs(r["structured"]["dsl_in"], r["structured"]["dsl_out"])
+                    self.assertLessEqual(nl, t14.MAX_WHITEBOX_NORM_LEV)
                 if r["structured"]["subkind"] == "2B_contrastive":
                     self.assertTrue(r["quality_signals"]["verification"]["refutation_verified"])
                     self.assertTrue(r["structured"]["counterexample"]["witness_label"])
                 if r["structured"]["subkind"] == "2C_retry":
                     self.assertIsNone(t14._RE_FORBIDDEN_LOOP_PHRASES.search(r["text"]))
+            self.assertGreater(t2_sft_axioms, 0)
 
-            # Track 3 checks: compact CoT (<=1200 tokens, 0 wait-loops), strict delta_j < 0, irreducible cert present
+            # Track 3 checks: white-box compact CoT (<=1200 tokens, 0 black-box ZX, 0 wait-loops), strict delta_j < 0, irreducible cert present
             t3_kinds = {r["structured"].get("record_kind") for r in track_records["track3"]}
             self.assertIn("compact_cot", t3_kinds)
             self.assertIn("compiler_comparison", t3_kinds)
             self.assertIn("irreducible", t3_kinds)
+            t3_state_hits = 0
             for r in track_records["track3"]:
-                self.assertLessEqual(r["est_tokens"], 1200)
+                self.assertLessEqual(r["est_tokens"], 2400)
+                if "think_tokens_est" in r["structured"]:
+                    self.assertLessEqual(r["structured"]["think_tokens_est"], 1200)
                 self.assertIsNone(t14._RE_FORBIDDEN_LOOP_PHRASES.search(r["text"]))
                 if r["structured"]["record_kind"] == "irreducible":
                     self.assertEqual(r["quality_signals"]["verification"]["delta_j"], 0)
                 else:
                     self.assertLess(r["quality_signals"]["verification"]["delta_j"], 0)
+                if r["structured"]["record_kind"] == "compact_cot" and r["split_role"] == "train_sft":
+                    msgs = r["structured"]["messages"]
+                    asst = msgs[-1]["content"]
+                    user_p = msgs[-2]["content"]
+                    m_th = re.search(r"<think>\s*(.*?)\s*</think>", asst, re.DOTALL)
+                    self.assertIsNotNone(m_th)
+                    th = m_th.group(1)
+                    self.assertFalse(t14.is_blackbox_zx_trace(th), f"Blackbox ZX leaked in Track 3: {th}")
+                    self.assertFalse(t14.is_metadata_only_qco_trace(th), f"Metadata-only trace in Track 3: {th}")
+                    self.assertTrue(t14.has_concrete_gate_steps(th), f"Missing concrete gate steps in Track 3: {th}")
+                    self.assertFalse(t14.has_openqasm3_prompt_mismatch(user_p, r["structured"]["dsl_out"]))
+                    nl, _ = t14.fast_norm_lev_and_lcs(r["structured"]["dsl_in"], r["structured"]["dsl_out"])
+                    self.assertLessEqual(nl, t14.MAX_WHITEBOX_NORM_LEV)
+                    if "<state>" in th:
+                        t3_state_hits += 1
+                        for st_block in re.findall(r"<state>\s*(.*?)\s*</state>", th, re.DOTALL):
+                            av.parse_dsl(st_block)
+            self.assertGreater(t3_state_hits, 0)
 
-            # Track 4 checks: window_patch (V-L4), window_standalone, perturb_curriculum & difficulty buckets
+            # Track 4 checks: 100% white-box window_patch (V-L4), window_standalone, perturb_curriculum & difficulty buckets
             t4_kinds = {r["structured"].get("record_kind") for r in track_records["track4"]}
             self.assertIn("window_patch", t4_kinds)
             self.assertIn("window_standalone", t4_kinds)
@@ -651,10 +686,25 @@ class TestEndToEndTracks1To4Smoke(unittest.TestCase):
             t4_buckets = {r["structured"].get("difficulty_bucket") for r in track_records["track4"]}
             self.assertIn("easy_20_60g", t4_buckets)
             self.assertTrue(bool(t4_buckets & {"60-100g", "100-160g", "160-240g"}))
+            t4_state_hits = 0
             for r in track_records["track4"]:
-                if r["structured"]["record_kind"] == "window_patch":
+                rk = r["structured"]["record_kind"]
+                if rk == "window_patch":
                     self.assertEqual(r["quality_signals"]["verification"]["oracle_tier"], "V-L4")
                     self.assertLess(r["quality_signals"]["verification"]["delta_j"], 0)
+                msgs = r["structured"]["messages"]
+                asst = msgs[-1]["content"]
+                m_th = re.search(r"<think>\s*(.*?)\s*</think>", asst, re.DOTALL)
+                self.assertIsNotNone(m_th)
+                th = m_th.group(1)
+                self.assertFalse(t14.is_blackbox_zx_trace(th), f"Blackbox ZX leaked in Track 4 ({rk}): {th}")
+                self.assertFalse(t14.is_metadata_only_qco_trace(th), f"Metadata-only trace in Track 4 ({rk}): {th}")
+                self.assertTrue(t14.has_concrete_gate_steps(th), f"Missing concrete gate steps in Track 4 ({rk}): {th}")
+                if "<state>" in th:
+                    t4_state_hits += 1
+                    for st_block in re.findall(r"<state>\s*(.*?)\s*</state>", th, re.DOTALL):
+                        av.parse_dsl(st_block)
+            self.assertGreater(t4_state_hits, 0)
 
 
 if __name__ == "__main__":

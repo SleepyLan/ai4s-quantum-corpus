@@ -12,7 +12,7 @@
 </style>
 <rect x="0" y="0" width="1180" height="460" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
 <text x="24" y="32" class="title">AI4S Quantum Computing Corpus — Knowledge Synthesis, Post-Training Exports &amp; Replay</text>
-<text x="24" y="51" class="subtitle">Knowledge synthesis: 48,122 Python blocks / 0 AST errors &amp; 9,580/9,580 sandbox pass | SFT &amp; RLVR: 0 eval leaks | Replay: 192.17M tokens</text>
+<text x="24" y="51" class="subtitle">Knowledge synthesis: 48,122 Python blocks / 0 AST errors &amp; 9,580/9,580 sandbox pass | White-box SFT &amp; RLVR: 0 poisons, 0 leaks | Replay: 192.17M tok</text>
 <rect x="20" y="68" width="380" height="370" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
 <text x="34" y="92" class="panel-title">A. Knowledge &amp; Code Synthesis (14,191 Recs)</text>
 <line x1="155.0" y1="108" x2="155.0" y2="402" stroke="#e2e8f0" stroke-width="1"/>
@@ -52,35 +52,35 @@
 <line x1="468" y1="390.0" x2="794" y2="390.0" stroke="#e2e8f0" stroke-width="1"/>
 <text x="460" y="394.0" text-anchor="end" class="tick">0</text>
 <line x1="468" y1="320.5" x2="794" y2="320.5" stroke="#e2e8f0" stroke-width="1"/>
-<text x="460" y="324.5" text-anchor="end" class="tick">10</text>
+<text x="460" y="324.5" text-anchor="end" class="tick">9</text>
 <line x1="468" y1="251.0" x2="794" y2="251.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="460" y="255.0" text-anchor="end" class="tick">21</text>
+<text x="460" y="255.0" text-anchor="end" class="tick">17</text>
 <line x1="468" y1="181.5" x2="794" y2="181.5" stroke="#e2e8f0" stroke-width="1"/>
-<text x="460" y="185.5" text-anchor="end" class="tick">31</text>
+<text x="460" y="185.5" text-anchor="end" class="tick">26</text>
 <line x1="468" y1="112.0" x2="794" y2="112.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="460" y="116.0" text-anchor="end" class="tick">42</text>
+<text x="460" y="116.0" text-anchor="end" class="tick">34</text>
 <rect x="479.4" y="154.4" width="31.5" height="235.6" rx="4" fill="#1F4E79"/>
-<text x="495.2" y="148.4" text-anchor="middle" class="val">35,283</text>
-<text x="495.2" y="406.0" text-anchor="middle" class="tick">SFT All</text>
-<text x="495.2" y="419.0" text-anchor="middle" class="tick">Dialog</text>
-<rect x="533.7" y="246.2" width="31.5" height="143.8" rx="4" fill="#2E9E7A"/>
-<text x="549.5" y="240.2" text-anchor="middle" class="val">21,536</text>
+<text x="495.2" y="148.4" text-anchor="middle" class="val">29,029</text>
+<text x="495.2" y="406.0" text-anchor="middle" class="tick">SFT</text>
+<text x="495.2" y="419.0" text-anchor="middle" class="tick">Unified</text>
+<rect x="533.7" y="212.5" width="31.5" height="177.5" rx="4" fill="#2E9E7A"/>
+<text x="549.5" y="206.5" text-anchor="middle" class="val">21,876</text>
 <text x="549.5" y="406.0" text-anchor="middle" class="tick">SFT QCO</text>
 <text x="549.5" y="419.0" text-anchor="middle" class="tick">CoT</text>
-<rect x="588.1" y="304.2" width="31.5" height="85.8" rx="4" fill="#4CAF50"/>
-<text x="603.8" y="298.2" text-anchor="middle" class="val">12,849</text>
+<rect x="588.1" y="237.5" width="31.5" height="152.5" rx="4" fill="#4CAF50"/>
+<text x="603.8" y="231.5" text-anchor="middle" class="val">18,785</text>
 <text x="603.8" y="406.0" text-anchor="middle" class="tick">RLVR</text>
 <text x="603.8" y="419.0" text-anchor="middle" class="tick">Easy</text>
-<rect x="642.4" y="325.8" width="31.5" height="64.2" rx="4" fill="#FB8C00"/>
-<text x="658.2" y="319.8" text-anchor="middle" class="val">9,615</text>
+<rect x="642.4" y="334.5" width="31.5" height="55.5" rx="4" fill="#FB8C00"/>
+<text x="658.2" y="328.5" text-anchor="middle" class="val">6,839</text>
 <text x="658.2" y="406.0" text-anchor="middle" class="tick">RLVR</text>
 <text x="658.2" y="419.0" text-anchor="middle" class="tick">Med</text>
-<rect x="696.7" y="350.9" width="31.5" height="39.1" rx="4" fill="#E53935"/>
-<text x="712.5" y="344.9" text-anchor="middle" class="val">5,849</text>
+<rect x="696.7" y="345.2" width="31.5" height="44.8" rx="4" fill="#E53935"/>
+<text x="712.5" y="339.2" text-anchor="middle" class="val">5,518</text>
 <text x="712.5" y="406.0" text-anchor="middle" class="tick">RLVR</text>
 <text x="712.5" y="419.0" text-anchor="middle" class="tick">Hard</text>
-<rect x="751.1" y="374.1" width="31.5" height="15.9" rx="4" fill="#5C6BC0"/>
-<text x="766.8" y="368.1" text-anchor="middle" class="val">2,381</text>
+<rect x="751.1" y="370.7" width="31.5" height="19.3" rx="4" fill="#5C6BC0"/>
+<text x="766.8" y="364.7" text-anchor="middle" class="val">2,381</text>
 <text x="766.8" y="406.0" text-anchor="middle" class="tick">RLVR</text>
 <text x="766.8" y="419.0" text-anchor="middle" class="tick">Code</text>
 <text x="430" y="251.0" text-anchor="middle" class="axis-label" transform="rotate(-90 430 251.0)">Records (Thousands)</text>

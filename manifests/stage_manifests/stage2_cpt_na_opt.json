@@ -3,8 +3,8 @@
   "stage_name": "stage2_cpt_na_opt",
   "description": "CPT Stage 2 (TAPT Mid-training): Neutral-Atom F3-A peak + causal rewrites/windowing + axioms + CZ/QASM3 + >=20% Stage-1 snowball replay + 25% Scheme-B Code/Math/STEM-EN replay (Abbes 2025 / Meta LLM Compiler 2024 / NVIDIA Priming 2026).",
   "schema_version": "1.0.0",
-  "v2_packager_version": "2.2.0",
-  "generated_at": "2026-12-16T06:05:00Z",
+  "v2_packager_version": "2.3.0",
+  "generated_at": "2026-12-17T00:34:19Z",
   "license_policy": "pure_research_unified_tier1_and_tier2",
   "token_basis": "exact_qwen3_tokenizer",
   "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
@@ -71,10 +71,10 @@
     "replay_pool_report": "replay/replay_pool_report.json"
   },
   "domain_composition_audit": {
-    "real_domain_pct": 41.91,
-    "verified_synthetic_domain_pct": 58.09,
+    "real_domain_pct": 38.52,
+    "verified_synthetic_domain_pct": 61.48,
     "llm_synthetic_domain_pct": 0.0,
-    "overall_real_incl_replay_pct": 56.43
+    "overall_real_incl_replay_pct": 53.89
   },
   "saturation_plasticity_telemetry": {
     "source": "Notion: 大模型预训练/中训练「饱和度与可塑性」监控指标手册 (arXiv:2503.19206, 2603.27164, 2605.11978)",
@@ -107,190 +107,190 @@
   "summary": {
     "shard_count": 16,
     "total_records": 104673,
-    "total_est_tokens": 107412117,
-    "total_exact_qwen3_est_tokens": 162782854,
-    "total_exact_qwen3_tokens": 148077553,
+    "total_est_tokens": 113321450,
+    "total_exact_qwen3_est_tokens": 172460097,
+    "total_exact_qwen3_tokens": 158232290,
     "domain_weight_sum": 0.749999,
-    "max_reference_stage_epochs": 1.75,
+    "max_reference_stage_epochs": 1.608,
     "missing_optional_synthetic_tracks": []
   },
   "qco_cpt_sources": [
     {
       "name": "tier1_permissive_arxiv_quant_ph_ccby4",
       "path": "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst",
-      "weight": 0.014451
+      "weight": 0.013281
     },
     {
       "name": "tier1_permissive_f1_circuits_alg",
       "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
-      "weight": 0.03885
+      "weight": 0.035704
     },
     {
       "name": "tier1_permissive_f1_hamiltonians_variational",
       "path": "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst",
-      "weight": 0.073076
+      "weight": 0.06716
     },
     {
       "name": "tier1_permissive_f2_compilers_sdk_code",
       "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
-      "weight": 0.102096
+      "weight": 0.093829
     },
     {
       "name": "tier1_permissive_f3a_neutral_atom_core",
       "path": "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst",
-      "weight": 0.07151
+      "weight": 0.06572
     },
     {
       "name": "tier1_permissive_f3b_neutral_atom_pulse",
       "path": "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst",
-      "weight": 0.011165
+      "weight": 0.010261
     },
     {
       "name": "tier1_permissive_f4_verifiers_simulators",
       "path": "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst",
-      "weight": 0.029968
+      "weight": 0.027541
     },
     {
       "name": "tier1_permissive_f5_docs_papers_formal",
       "path": "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.029444
+      "weight": 0.02706
     },
     {
       "name": "tier2_research_arxiv_quant_ph_research",
       "path": "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst",
-      "weight": 0.011412
+      "weight": 0.010488
     },
     {
       "name": "tier2_research_f1_hamiltonians_variational",
       "path": "base/train_tier2_research/f1_hamiltonians_variational.jsonl.zst",
-      "weight": 0.003376
+      "weight": 0.003103
     },
     {
       "name": "tier2_research_f5_docs_papers_formal",
       "path": "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.033763
+      "weight": 0.031029
     },
     {
       "name": "tier1_permissive_track1_rosetta",
       "path": "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst",
-      "weight": 0.117212
+      "weight": 0.107722
     },
     {
       "name": "tier1_permissive_track2_algebra",
       "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
-      "weight": 0.093413
+      "weight": 0.093808
     },
     {
       "name": "tier1_permissive_track3_causal_cot",
       "path": "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst",
-      "weight": 0.125545
+      "weight": 0.149702
     },
     {
       "name": "tier1_permissive_track4_windowed_perturb",
       "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
-      "weight": 0.141459
+      "weight": 0.168692
     },
     {
       "name": "tier1_permissive_track5_crossmodal_zh",
       "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
-      "weight": 0.103261
+      "weight": 0.0949
     }
   ],
   "qco_cpt_sources_with_replay": [
     {
       "name": "tier1_permissive_arxiv_quant_ph_ccby4",
       "path": "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst",
-      "weight": 0.010838,
+      "weight": 0.009961,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f1_circuits_alg",
       "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
-      "weight": 0.029138,
+      "weight": 0.026778,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f1_hamiltonians_variational",
       "path": "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst",
-      "weight": 0.054807,
+      "weight": 0.05037,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f2_compilers_sdk_code",
       "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
-      "weight": 0.076572,
+      "weight": 0.070372,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f3a_neutral_atom_core",
       "path": "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst",
-      "weight": 0.053632,
+      "weight": 0.04929,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f3b_neutral_atom_pulse",
       "path": "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst",
-      "weight": 0.008373,
+      "weight": 0.007695,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f4_verifiers_simulators",
       "path": "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst",
-      "weight": 0.022476,
+      "weight": 0.020656,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_f5_docs_papers_formal",
       "path": "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.022083,
+      "weight": 0.020295,
       "role": "domain"
     },
     {
       "name": "tier2_research_arxiv_quant_ph_research",
       "path": "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst",
-      "weight": 0.008559,
+      "weight": 0.007866,
       "role": "domain"
     },
     {
       "name": "tier2_research_f1_hamiltonians_variational",
       "path": "base/train_tier2_research/f1_hamiltonians_variational.jsonl.zst",
-      "weight": 0.002532,
+      "weight": 0.002327,
       "role": "domain"
     },
     {
       "name": "tier2_research_f5_docs_papers_formal",
       "path": "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
-      "weight": 0.025322,
+      "weight": 0.023272,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track1_rosetta",
       "path": "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst",
-      "weight": 0.087909,
+      "weight": 0.080791,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track2_algebra",
       "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
-      "weight": 0.070059,
+      "weight": 0.070356,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track3_causal_cot",
       "path": "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst",
-      "weight": 0.094159,
+      "weight": 0.112276,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track4_windowed_perturb",
       "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
-      "weight": 0.106094,
+      "weight": 0.126519,
       "role": "domain"
     },
     {
       "name": "tier1_permissive_track5_crossmodal_zh",
       "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
-      "weight": 0.077446,
+      "weight": 0.071175,
       "role": "domain"
     },
     {
@@ -342,11 +342,11 @@
           "est_tokens": 1859228
         }
       },
-      "target_weight": 0.010838,
+      "target_weight": 0.009961,
       "upsampling_factor": 0.95,
-      "within_domain_weight": 0.014451,
-      "reference_tokens_read": 1300605,
-      "reference_stage_epochs": 0.639
+      "within_domain_weight": 0.013281,
+      "reference_tokens_read": 1195298,
+      "reference_stage_epochs": 0.588
     },
     {
       "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
@@ -400,11 +400,11 @@
           "est_tokens": 3777755
         }
       },
-      "target_weight": 0.029138,
+      "target_weight": 0.026778,
       "upsampling_factor": 0.9,
-      "within_domain_weight": 0.03885,
-      "reference_tokens_read": 3496505,
-      "reference_stage_epochs": 0.606
+      "within_domain_weight": 0.035704,
+      "reference_tokens_read": 3213401,
+      "reference_stage_epochs": 0.557
     },
     {
       "path": "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst",
@@ -440,11 +440,11 @@
           "est_tokens": 22789610
         }
       },
-      "target_weight": 0.054807,
+      "target_weight": 0.05037,
       "upsampling_factor": 0.3,
-      "within_domain_weight": 0.073076,
-      "reference_tokens_read": 6576880,
-      "reference_stage_epochs": 0.202
+      "within_domain_weight": 0.06716,
+      "reference_tokens_read": 6044366,
+      "reference_stage_epochs": 0.186
     },
     {
       "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
@@ -489,11 +489,11 @@
           "est_tokens": 15299471
         }
       },
-      "target_weight": 0.076572,
+      "target_weight": 0.070372,
       "upsampling_factor": 0.85,
-      "within_domain_weight": 0.102096,
-      "reference_tokens_read": 9188603,
-      "reference_stage_epochs": 0.572
+      "within_domain_weight": 0.093829,
+      "reference_tokens_read": 8444624,
+      "reference_stage_epochs": 0.526
     },
     {
       "path": "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst",
@@ -534,11 +534,11 @@
           "est_tokens": 3626491
         }
       },
-      "target_weight": 0.053632,
+      "target_weight": 0.04929,
       "upsampling_factor": 2.6,
-      "within_domain_weight": 0.07151,
-      "reference_tokens_read": 6435881,
-      "reference_stage_epochs": 1.75
+      "within_domain_weight": 0.06572,
+      "reference_tokens_read": 5914784,
+      "reference_stage_epochs": 1.608
     },
     {
       "path": "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst",
@@ -584,11 +584,11 @@
           "est_tokens": 710339
         }
       },
-      "target_weight": 0.008373,
+      "target_weight": 0.007695,
       "upsampling_factor": 1.85,
-      "within_domain_weight": 0.011165,
-      "reference_tokens_read": 1004811,
-      "reference_stage_epochs": 1.245
+      "within_domain_weight": 0.010261,
+      "reference_tokens_read": 923454,
+      "reference_stage_epochs": 1.144
     },
     {
       "path": "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst",
@@ -632,11 +632,11 @@
           "est_tokens": 2640234
         }
       },
-      "target_weight": 0.022476,
+      "target_weight": 0.020656,
       "upsampling_factor": 1.45,
-      "within_domain_weight": 0.029968,
-      "reference_tokens_read": 2697083,
-      "reference_stage_epochs": 0.976
+      "within_domain_weight": 0.027541,
+      "reference_tokens_read": 2478707,
+      "reference_stage_epochs": 0.897
     },
     {
       "path": "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
@@ -679,11 +679,11 @@
           "est_tokens": 3344238
         }
       },
-      "target_weight": 0.022083,
+      "target_weight": 0.020295,
       "upsampling_factor": 1.1,
-      "within_domain_weight": 0.029444,
-      "reference_tokens_read": 2649917,
-      "reference_stage_epochs": 0.74
+      "within_domain_weight": 0.02706,
+      "reference_tokens_read": 2435360,
+      "reference_stage_epochs": 0.68
     },
     {
       "path": "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst",
@@ -715,11 +715,11 @@
           "est_tokens": 1613581
         }
       },
-      "target_weight": 0.008559,
+      "target_weight": 0.007866,
       "upsampling_factor": 0.9,
-      "within_domain_weight": 0.011412,
-      "reference_tokens_read": 1027122,
-      "reference_stage_epochs": 0.606
+      "within_domain_weight": 0.010488,
+      "reference_tokens_read": 943959,
+      "reference_stage_epochs": 0.557
     },
     {
       "path": "base/train_tier2_research/f1_hamiltonians_variational.jsonl.zst",
@@ -750,11 +750,11 @@
           "est_tokens": 299088
         }
       },
-      "target_weight": 0.002532,
+      "target_weight": 0.002327,
       "upsampling_factor": 0.7,
-      "within_domain_weight": 0.003376,
-      "reference_tokens_read": 303882,
-      "reference_stage_epochs": 0.471
+      "within_domain_weight": 0.003103,
+      "reference_tokens_read": 279277,
+      "reference_stage_epochs": 0.433
     },
     {
       "path": "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
@@ -785,11 +785,11 @@
           "est_tokens": 4297221
         }
       },
-      "target_weight": 0.025322,
+      "target_weight": 0.023272,
       "upsampling_factor": 0.95,
-      "within_domain_weight": 0.033763,
-      "reference_tokens_read": 3038672,
-      "reference_stage_epochs": 0.639
+      "within_domain_weight": 0.031029,
+      "reference_tokens_read": 2792638,
+      "reference_stage_epochs": 0.588
     },
     {
       "path": "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst",
@@ -840,11 +840,11 @@
           "est_tokens": 255599
         }
       },
-      "target_weight": 0.087909,
+      "target_weight": 0.080791,
       "upsampling_factor": 0.75,
-      "within_domain_weight": 0.117212,
-      "reference_tokens_read": 10549098,
-      "reference_stage_epochs": 0.505
+      "within_domain_weight": 0.107722,
+      "reference_tokens_read": 9694963,
+      "reference_stage_epochs": 0.464
     },
     {
       "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
@@ -852,12 +852,12 @@
       "bucket_id": "track2_algebra",
       "tier": "tier1_permissive",
       "record_count": 22500,
-      "est_tokens": 6033158,
-      "exact_qwen3_est_tokens": 8398730,
-      "exact_qwen3_tokens": 8921755,
+      "est_tokens": 6592628,
+      "exact_qwen3_est_tokens": 9341368,
+      "exact_qwen3_tokens": 9748848,
       "token_calibrated_exact": true,
-      "byte_size": 6298494,
-      "sha256": "2a279eced267dd6fd196d4409dd1231dc42b251fb2dc7a29c20e4ec0196f3683",
+      "byte_size": 6645307,
+      "sha256": "831240b64254455c9f30c3a08b98554dd3e7f496bb564c58a2974d0c7bb3fb53",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
@@ -865,29 +865,29 @@
       },
       "modalities": {
         "doc_markdown": {
-          "records": 13280,
-          "est_tokens": 3490005
+          "records": 13526,
+          "est_tokens": 3626010
         },
         "qa_benchmark": {
-          "records": 9220,
-          "est_tokens": 2543153
+          "records": 8974,
+          "est_tokens": 2966618
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 13280,
-          "est_tokens": 3490005
+          "records": 13526,
+          "est_tokens": 3626010
         },
         "train_sft": {
-          "records": 9220,
-          "est_tokens": 2543153
+          "records": 8974,
+          "est_tokens": 2966618
         }
       },
-      "target_weight": 0.070059,
+      "target_weight": 0.070356,
       "upsampling_factor": 1.4,
-      "within_domain_weight": 0.093413,
-      "reference_tokens_read": 8407138,
-      "reference_stage_epochs": 0.942
+      "within_domain_weight": 0.093808,
+      "reference_tokens_read": 8442712,
+      "reference_stage_epochs": 0.866
     },
     {
       "path": "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst",
@@ -895,46 +895,46 @@
       "bucket_id": "track3_causal_cot",
       "tier": "tier1_permissive",
       "record_count": 12000,
-      "est_tokens": 7559274,
-      "exact_qwen3_est_tokens": 12658921,
-      "exact_qwen3_tokens": 12434763,
+      "est_tokens": 9449422,
+      "exact_qwen3_est_tokens": 16301340,
+      "exact_qwen3_tokens": 16133719,
       "token_calibrated_exact": true,
-      "byte_size": 7792971,
-      "sha256": "ab5ece877ddf0b5b0c6870e3921d7c5864e865527767a298484cf5481cd87576",
+      "byte_size": 7501622,
+      "sha256": "82da67cd1c51e8ddb86855dd278bdafc83b77537fe1379ea5b103408327e1d4e",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
-        "Apache-2.0": 11871,
-        "BSD-3-Clause": 4,
-        "BSD-3-Clause (Battelle Memorial Institute)": 2,
-        "CC-BY-4.0 (data) / MIT (tools)": 15,
-        "MIT": 108
+        "Apache-2.0": 11840,
+        "BSD-3-Clause": 9,
+        "BSD-3-Clause (Battelle Memorial Institute)": 3,
+        "CC-BY-4.0 (data) / MIT (tools)": 17,
+        "MIT": 131
       },
       "modalities": {
         "doc_markdown": {
-          "records": 2427,
-          "est_tokens": 1926435
+          "records": 2375,
+          "est_tokens": 1861579
         },
         "qa_benchmark": {
-          "records": 9573,
-          "est_tokens": 5632839
+          "records": 9625,
+          "est_tokens": 7587843
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2427,
-          "est_tokens": 1926435
+          "records": 2375,
+          "est_tokens": 1861579
         },
         "train_sft": {
-          "records": 9573,
-          "est_tokens": 5632839
+          "records": 9625,
+          "est_tokens": 7587843
         }
       },
-      "target_weight": 0.094159,
+      "target_weight": 0.112276,
       "upsampling_factor": 1.35,
-      "within_domain_weight": 0.125545,
-      "reference_tokens_read": 11299029,
-      "reference_stage_epochs": 0.909
+      "within_domain_weight": 0.149702,
+      "reference_tokens_read": 13473143,
+      "reference_stage_epochs": 0.835
     },
     {
       "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
@@ -942,17 +942,17 @@
       "bucket_id": "track4_windowed_perturb",
       "tier": "tier1_permissive",
       "record_count": 12000,
-      "est_tokens": 10563943,
-      "exact_qwen3_est_tokens": 18660095,
-      "exact_qwen3_tokens": 18914833,
+      "est_tokens": 14023658,
+      "exact_qwen3_est_tokens": 23752281,
+      "exact_qwen3_tokens": 24543521,
       "token_calibrated_exact": true,
-      "byte_size": 9302109,
-      "sha256": "aa935298cb20cca2079e7658f998a4a2404c9d39331b2699a44a4dbed0f1a95b",
+      "byte_size": 10389581,
+      "sha256": "5afc027dfb44b7f222ebe3dedfdd83819de3ec0df3a9074b8937a245271e0ad5",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
-        "Apache-2.0": 11453,
-        "BSD-3-Clause": 470,
+        "Apache-2.0": 11458,
+        "BSD-3-Clause": 465,
         "BSD-3-Clause (Battelle Memorial Institute)": 3,
         "BSD-3-Clause-LBNL": 2,
         "CC-BY-4.0 (data) / MIT (tools)": 2,
@@ -960,29 +960,29 @@
       },
       "modalities": {
         "doc_markdown": {
-          "records": 2663,
-          "est_tokens": 1581628
+          "records": 2776,
+          "est_tokens": 3266897
         },
         "qa_benchmark": {
-          "records": 9337,
-          "est_tokens": 8982315
+          "records": 9224,
+          "est_tokens": 10756761
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2663,
-          "est_tokens": 1581628
+          "records": 2776,
+          "est_tokens": 3266897
         },
         "train_sft": {
-          "records": 9337,
-          "est_tokens": 8982315
+          "records": 9224,
+          "est_tokens": 10756761
         }
       },
-      "target_weight": 0.106094,
+      "target_weight": 0.126519,
       "upsampling_factor": 1.0,
-      "within_domain_weight": 0.141459,
-      "reference_tokens_read": 12731288,
-      "reference_stage_epochs": 0.673
+      "within_domain_weight": 0.168692,
+      "reference_tokens_read": 15182299,
+      "reference_stage_epochs": 0.619
     },
     {
       "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
@@ -1034,11 +1034,11 @@
           "est_tokens": 4351621
         }
       },
-      "target_weight": 0.077446,
+      "target_weight": 0.071175,
       "upsampling_factor": 1.1,
-      "within_domain_weight": 0.103261,
-      "reference_tokens_read": 9293487,
-      "reference_stage_epochs": 0.74
+      "within_domain_weight": 0.0949,
+      "reference_tokens_read": 8541016,
+      "reference_stage_epochs": 0.68
     }
   ],
   "excluded_eval_isolated_audit": [

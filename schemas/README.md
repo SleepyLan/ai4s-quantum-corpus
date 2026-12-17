@@ -96,34 +96,21 @@
 
 ## 四、后训练即训导出 Schema（CoT-SFT / RLVR）
 
-[`pipeline/v2_export_posttrain.py`](../pipeline/v2_export_posttrain.py) 从已验证语料中派生以下 4 类直接可供 `qco-scaling-lab`、TRL 或 LLaMA-Factory 读取的扁平 JSONL 格式（详见 [`manifests/exports_reports/README.md`](../manifests/exports_reports/README.md)）：
+[`pipeline/v2_export_posttrain.py`](../pipeline/v2_export_posttrain.py)（`2.3.0`）从已验证语料中派生以下 5 类直接可供 `qco-scaling-lab`、TRL 或 LLaMA-Factory 读取的扁平 JSONL 格式（详见 [`manifests/exports_reports/README.md`](../manifests/exports_reports/README.md)）：
 
-### 4.1 全量对话 SFT（`stage4_sft_all_messages.jsonl.zst`）
+### 4.1 推荐默认：统一纯净 SFT（`stage4_sft_unified_clean.jsonl.zst`）
 
-```json
-{
-  "id": "...", "source_track": "track3_causal_cot", "source_id": "...",
-  "license": "MIT", "license_tier": "tier1_permissive",
-  "language": "en", "subdomain": "quantum_circuits",
-  "difficulty_phase": "phase1_easy_20_60g",
-  "is_irreducible_certificate": false,
-  "messages": [
-    {"role": "user", "content": "..."},
-    {"role": "assistant", "content": "..."}
-  ],
-  "prompt": "...", "completion": "...",
-  "verification": {"oracle_tier": "V-L2", "verified": true},
-  "canonical_hash": "...", "relabel_hash": "..."
-}
-```
-> 当记录包含合法紧凑量子线路（QCO DSL）对时，附加 `canonical_hash` 与 `relabel_hash` 供去重与防泄露复核。
+合并**全部白盒电路 CoT 记录（`is_qco: true`）**与**全部非电路量子 SDK / 多方言互译 / 科研问答记录（`is_qco: false`）**，出厂即满足零黑盒跳转、零纯元数据摘要、零原样复制、零提示格式错位、零评测泄露：
 
-### 4.2 紧凑思维链电路优化 SFT（`stage4_sft_qco_dsl_cot.jsonl`）
-
-直接对接 `qco-scaling-lab/train/sft.py --mode cot`：
-- 标识与元信息：`id`、`source_track`、`source_id`、`license`、`difficulty_phase`、`is_irreducible_certificate`
-- 电路与思维链：`input_dsl`、`target_dsl`、`cot_trace`、`cot_completion`（格式 `<think>...</think>\n<circuit>...</circuit>`）、`prompt`、`completion`
-- 复杂度与去重指纹：`j_in`、`j_teacher`、`n_qubits`、`n_gates`、`canonical_hash`、`relabel_hash`
+- **白盒电路记录**（同时单独写入 `stage4_sft_qco_dsl_cot.jsonl`）：
+  - 标识与元信息：`id`（非空确定性 ID）、`source_track`、`source_id`、`license`、`license_tier`、`is_qco` (`true`)、`difficulty_phase`、`is_irreducible_certificate` (`false`)
+  - 统一对话与思维链：`messages`（统一 `[system, user, assistant]` 模板）、`input_dsl`、`target_dsl`、`cot_trace`（含具体门+比特步骤与经校验 `<state>` 快照）、`cot_completion`（`<think>...</think>\n<circuit>...</circuit>`）、`prompt`、`completion`
+  - 可学习性与去重指标：`j_in`、`j_teacher`（严格 `j_teacher < j_in`）、`n_qubits`、`n_gates`、`norm_lev`（严格 `≤ 0.55`）、`lcs_over_out`、`has_state_tags`、`step_count`、`canonical_hash`、`relabel_hash`
+- **非电路量子 SDK / 互译记录**（同时单独写入 `stage4_sft_sdk_non_qco.jsonl.zst`）：
+  - 字段：`id`、`source_track`、`source_id`、`license`、`license_tier`、`language`、`subdomain`、`difficulty_phase`、`is_qco` (`false`)、`messages`（`[user, assistant]`）、`prompt`、`completion`、`verification`
+- **补充文件**：
+  - `stage4_sft_all_messages.jsonl.zst`：全量纯净对话（在统一纯净集基础上包含量子门错误诊断与修复对话）；
+  - `stage4_sft_irreducible_certificates.jsonl`：独立拆分的最简不动点证书（默认不混入训练集，结构同白盒电路记录且 `is_irreducible_certificate: true`）。
 
 ### 4.3 可约简电路强化学习提示集（`phase1/2/3` 与 `rlvr_circuits_all_reducible.jsonl`）
 

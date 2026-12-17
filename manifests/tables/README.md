@@ -34,7 +34,7 @@
 | `s1_total_weight` / `s2_total_weight` / `s3_total_weight` | 计入通用防遗忘回放池后的全局采样权重（基础打底领域合计 `0.70`，专精与退火合计 `0.75`） |
 | `s1_stage_epochs` / `s2_stage_epochs` / `s3_stage_epochs` | 按参考预算（`160M` / `90M` / `45M` 领域 tok）计算的单阶段有效轮次 |
 | `cumulative_tokens_read` | 跨 CPT 三阶段累计读取该分片的精确 Qwen3 Token 总数 |
-| `cumulative_effective_epochs` | 跨 CPT 三阶段累计有效轮次（全表最高 `3.419`，0 项超过 `4.0`） |
+| `cumulative_effective_epochs` | 跨 CPT 三阶段累计有效轮次（全表最高 `3.215`，0 项超过 `4.0`） |
 
 ### 3. [`v2_2_quarantine_audit.csv`](v2_2_quarantine_audit.csv)（15 行数据，合计 `79,716` 条隔离记录）
 
@@ -46,7 +46,7 @@
 | `records` | 落入该隔离桶的记录条数 |
 | `est_tokens` | 该隔离桶的估算 Token 总数 |
 
-### 4. [`v2_2_posttrain_exports.csv`](v2_2_posttrain_exports.csv)（7 行数据，覆盖 CoT-SFT / RLVR 全部即训导出文件）
+### 4. [`v2_2_posttrain_exports.csv`](v2_2_posttrain_exports.csv)（10 行数据，覆盖 CoT-SFT / RLVR 全部即训导出文件）
 
 | 列名 | 含义 |
 | :--- | :--- |

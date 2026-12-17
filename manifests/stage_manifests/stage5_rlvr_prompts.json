@@ -3,15 +3,15 @@
   "stage_name": "stage5_rlvr_prompts",
   "description": "Unified 3-phase zero-leakage RLVR prompt pool for Fixed MaxRL (r_copy=0.0, fixed-point certificates excluded) & Qiskit 2.6.3 sandbox execution rewards.",
   "schema_version": "1.0.0",
-  "v2_packager_version": "2.2.0",
-  "generated_at": "2026-12-16T06:05:00Z",
+  "v2_packager_version": "2.3.0",
+  "generated_at": "2026-12-17T00:34:19Z",
   "license_policy": "pure_research_unified_tier1_and_tier2",
   "include_tier2": true,
   "token_basis": "exact_qwen3_tokenizer",
   "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
   "prompt_filter_policy": {
     "exclude_irreducible_certificates": true,
-    "irreducible_certificates_flagged_in_shards": 835,
+    "irreducible_certificates_flagged_in_shards": 794,
     "require_reducible_or_executable": true,
     "non_improving_reward": 0.0,
     "recommended_exports_dir": "exports/stage5_rlvr",
@@ -42,15 +42,15 @@
       }
     ],
     "unified_phase_counts_reducible": {
-      "phase1_easy_20_60g": 33721,
-      "phase2_medium_60_120g": 9847,
-      "phase3_hard_xl_120g_plus": 6162
+      "phase1_easy_20_60g": 36884,
+      "phase2_medium_60_120g": 7063,
+      "phase3_hard_xl_120g_plus": 5824
     },
     "difficulty_bucket_counts": {
-      "100-160g": 3757,
-      "160-240g": 2940,
-      "60-100g": 7501,
-      "easy_20_60g": 8270,
+      "100-160g": 3696,
+      "160-240g": 2891,
+      "60-100g": 4711,
+      "easy_20_60g": 11222,
       "hard_120_240g": 199,
       "medium_60_120g": 268,
       "xl_gt240g": 249
@@ -96,10 +96,10 @@
   "summary": {
     "shard_count": 5,
     "total_pool_records": 62738,
-    "total_est_tokens": 36750315,
-    "total_exact_qwen3_est_tokens": 59301233,
-    "total_exact_qwen3_tokens": 58595385,
-    "irreducible_certificates_excluded": 835,
+    "total_est_tokens": 42659648,
+    "total_exact_qwen3_est_tokens": 68978476,
+    "total_exact_qwen3_tokens": 68750122,
+    "irreducible_certificates_excluded": 794,
     "missing_optional_synthetic_tracks": []
   },
   "shards": [
@@ -165,12 +165,12 @@
       "bucket_id": "track2_algebra",
       "tier": "tier1_permissive",
       "record_count": 22500,
-      "est_tokens": 6033158,
-      "exact_qwen3_est_tokens": 8398730,
-      "exact_qwen3_tokens": 8921755,
+      "est_tokens": 6592628,
+      "exact_qwen3_est_tokens": 9341368,
+      "exact_qwen3_tokens": 9748848,
       "token_calibrated_exact": true,
-      "byte_size": 6298494,
-      "sha256": "2a279eced267dd6fd196d4409dd1231dc42b251fb2dc7a29c20e4ec0196f3683",
+      "byte_size": 6645307,
+      "sha256": "831240b64254455c9f30c3a08b98554dd3e7f496bb564c58a2974d0c7bb3fb53",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
@@ -178,22 +178,22 @@
       },
       "modalities": {
         "doc_markdown": {
-          "records": 13280,
-          "est_tokens": 3490005
+          "records": 13526,
+          "est_tokens": 3626010
         },
         "qa_benchmark": {
-          "records": 9220,
-          "est_tokens": 2543153
+          "records": 8974,
+          "est_tokens": 2966618
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 13280,
-          "est_tokens": 3490005
+          "records": 13526,
+          "est_tokens": 3626010
         },
         "train_sft": {
-          "records": 9220,
-          "est_tokens": 2543153
+          "records": 8974,
+          "est_tokens": 2966618
         }
       },
       "target_weight": 0.15,
@@ -206,39 +206,39 @@
       "bucket_id": "track3_causal_cot",
       "tier": "tier1_permissive",
       "record_count": 12000,
-      "est_tokens": 7559274,
-      "exact_qwen3_est_tokens": 12658921,
-      "exact_qwen3_tokens": 12434763,
+      "est_tokens": 9449422,
+      "exact_qwen3_est_tokens": 16301340,
+      "exact_qwen3_tokens": 16133719,
       "token_calibrated_exact": true,
-      "byte_size": 7792971,
-      "sha256": "ab5ece877ddf0b5b0c6870e3921d7c5864e865527767a298484cf5481cd87576",
+      "byte_size": 7501622,
+      "sha256": "82da67cd1c51e8ddb86855dd278bdafc83b77537fe1379ea5b103408327e1d4e",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
-        "Apache-2.0": 11871,
-        "BSD-3-Clause": 4,
-        "BSD-3-Clause (Battelle Memorial Institute)": 2,
-        "CC-BY-4.0 (data) / MIT (tools)": 15,
-        "MIT": 108
+        "Apache-2.0": 11840,
+        "BSD-3-Clause": 9,
+        "BSD-3-Clause (Battelle Memorial Institute)": 3,
+        "CC-BY-4.0 (data) / MIT (tools)": 17,
+        "MIT": 131
       },
       "modalities": {
         "doc_markdown": {
-          "records": 2427,
-          "est_tokens": 1926435
+          "records": 2375,
+          "est_tokens": 1861579
         },
         "qa_benchmark": {
-          "records": 9573,
-          "est_tokens": 5632839
+          "records": 9625,
+          "est_tokens": 7587843
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2427,
-          "est_tokens": 1926435
+          "records": 2375,
+          "est_tokens": 1861579
         },
         "train_sft": {
-          "records": 9573,
-          "est_tokens": 5632839
+          "records": 9625,
+          "est_tokens": 7587843
         }
       },
       "target_weight": 0.25,
@@ -251,17 +251,17 @@
       "bucket_id": "track4_windowed_perturb",
       "tier": "tier1_permissive",
       "record_count": 12000,
-      "est_tokens": 10563943,
-      "exact_qwen3_est_tokens": 18660095,
-      "exact_qwen3_tokens": 18914833,
+      "est_tokens": 14023658,
+      "exact_qwen3_est_tokens": 23752281,
+      "exact_qwen3_tokens": 24543521,
       "token_calibrated_exact": true,
-      "byte_size": 9302109,
-      "sha256": "aa935298cb20cca2079e7658f998a4a2404c9d39331b2699a44a4dbed0f1a95b",
+      "byte_size": 10389581,
+      "sha256": "5afc027dfb44b7f222ebe3dedfdd83819de3ec0df3a9074b8937a245271e0ad5",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
-        "Apache-2.0": 11453,
-        "BSD-3-Clause": 470,
+        "Apache-2.0": 11458,
+        "BSD-3-Clause": 465,
         "BSD-3-Clause (Battelle Memorial Institute)": 3,
         "BSD-3-Clause-LBNL": 2,
         "CC-BY-4.0 (data) / MIT (tools)": 2,
@@ -269,22 +269,22 @@
       },
       "modalities": {
         "doc_markdown": {
-          "records": 2663,
-          "est_tokens": 1581628
+          "records": 2776,
+          "est_tokens": 3266897
         },
         "qa_benchmark": {
-          "records": 9337,
-          "est_tokens": 8982315
+          "records": 9224,
+          "est_tokens": 10756761
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2663,
-          "est_tokens": 1581628
+          "records": 2776,
+          "est_tokens": 3266897
         },
         "train_sft": {
-          "records": 9337,
-          "est_tokens": 8982315
+          "records": 9224,
+          "est_tokens": 10756761
         }
       },
       "target_weight": 0.45,

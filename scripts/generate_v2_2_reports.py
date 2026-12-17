@@ -368,8 +368,15 @@ def generate_csv_tables(manifests_dir: Path, tables_dir: Path) -> None:
 
     # 4. v2_2_posttrain_exports.csv
     exp_rows: List[Dict[str, Any]] = []
+    s4_counts = {
+        "stage4_sft_unified_clean": s4e["totals"].get("unified_clean_records", ""),
+        "stage4_sft_all_messages": s4e["totals"].get("all_messages_records", ""),
+        "stage4_sft_qco_dsl_cot": s4e["totals"].get("qco_dsl_cot_records", ""),
+        "stage4_sft_sdk_non_qco": s4e["totals"].get("sdk_non_qco_records", ""),
+        "stage4_sft_irreducible_certificates": s4e["totals"].get("irreducible_certificates_separated", ""),
+    }
     for name, info in sorted((s4e.get("files") or {}).items()):
-        recs = s4e["totals"]["all_messages_records"] if "all_messages" in name else s4e["totals"]["qco_dsl_cot_records"]
+        recs = s4_counts.get(name, s4e["totals"]["all_messages_records"] if "all_messages" in name else s4e["totals"]["qco_dsl_cot_records"])
         exp_rows.append({"stage": "stage4_sft", "export_name": name, "path": info["path"], "records": recs, "bytes": info["bytes"], "sha256": info["sha256"]})
     s5_counts = {
         "phase1_easy_20_60g": s5e["by_curriculum_phase"]["phase1_easy_20_60g"],
@@ -423,11 +430,18 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
         )
         for p, row in top_items
     ]
+    dom_tot = (
+        by_cat["base_tier1"]["exact_qwen3_tokens"]
+        + by_cat["base_tier2"]["exact_qwen3_tokens"]
+        + by_cat["base_long_context_tier1"]["exact_qwen3_tokens"]
+        + syn_t15
+    )
+    train_tot = dom_tot + replay_tot
     svg1 = _svg_open(
         1180,
         520,
         "AI4S Quantum Computing Corpus — Scale & Composition Overview",
-        "Exact Qwen3-1.7B tokenizer calibration | 469.21M trainable tokens (277.05M domain + 192.17M general replay) + 29.63M held-out eval",
+        f"Exact Qwen3-1.7B tokenizer calibration | {train_tot/1e6:.2f}M trainable tokens ({dom_tot/1e6:.2f}M domain + {replay_tot/1e6:.2f}M general replay) + {eval_tot/1e6:.2f}M held-out eval",
     )
     _draw_hbar_panel(svg1, x=20, y=68, w=510, h=430, title="A. Corpus Categories (Exact Qwen3 Tokens)", xlabel="Exact Qwen3 Tokens (Millions)", rows=cat_rows, label_w=215)
     _draw_hbar_panel(svg1, x=546, y=68, w=614, h=430, title="B. Top 14 Trainable Domain Shards (Real vs Verified Syn)", xlabel="Exact Qwen3 Tokens (Millions)", rows=sh_rows, label_w=245)
@@ -470,11 +484,12 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     # ------------------------------------------------------------------
     # Figure 3: CPT Curriculum Mixing & Muennighoff <= 4.0x Epoch Guardrail
     # ------------------------------------------------------------------
+    max_ep_val = pkg["cumulative_cpt_epoch_audit"]["max_cumulative_effective_epochs"]
     svg3 = _svg_open(
         1180,
         580,
         "AI4S Quantum Computing Corpus — CPT Curriculum Mix & 4.0x Epoch Guardrail",
-        "295M domain + 113.6M general replay across 8K -> 16K -> 32K WSD phases | Max cumulative epochs = 3.419x <= 4.0x (0 violations)",
+        f"295M domain + 113.6M general replay across 8K -> 16K -> 32K WSD phases | Max cumulative epochs = {max_ep_val:.3f}x <= 4.0x (0 violations)",
     )
     # Left panel: custom stacked bars for CPT phases
     lx, ly, lw, lh = 20, 68, 450, 490
@@ -558,7 +573,7 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
         1180,
         460,
         "AI4S Quantum Computing Corpus — Knowledge Synthesis, Post-Training Exports & Replay",
-        "Knowledge synthesis: 48,122 Python blocks / 0 AST errors & 9,580/9,580 sandbox pass | SFT & RLVR: 0 eval leaks | Replay: 192.17M tokens",
+        f"Knowledge synthesis: 48,122 Python blocks / 0 AST errors & 9,580/9,580 sandbox pass | White-box SFT & RLVR: 0 poisons, 0 leaks | Replay: {replay_tot/1e6:.2f}M tok",
     )
     sub_desc = {
         "5A": "Cross-Modal Docs",
@@ -575,8 +590,9 @@ def generate_svg_figures(manifests_dir: Path, figures_dir: Path) -> None:
     ]
     _draw_hbar_panel(svg4, x=20, y=68, w=380, h=370, title="A. Knowledge & Code Synthesis (14,191 Recs)", xlabel="Verified Records (0 AST Failures)", rows=t5_rows, label_w=135)
 
+    sft_primary_n = s4e["totals"].get("unified_clean_records", s4e["totals"]["all_messages_records"])
     exp_bars = [
-        ("SFT All\nDialog", s4e["totals"]["all_messages_records"] / 1e3, "#1F4E79", f"{s4e['totals']['all_messages_records']:,}"),
+        ("SFT\nUnified", sft_primary_n / 1e3, "#1F4E79", f"{sft_primary_n:,}"),
         ("SFT QCO\nCoT", s4e["totals"]["qco_dsl_cot_records"] / 1e3, "#2E9E7A", f"{s4e['totals']['qco_dsl_cot_records']:,}"),
         ("RLVR\nEasy", s5e["by_curriculum_phase"]["phase1_easy_20_60g"] / 1e3, "#4CAF50", f"{s5e['by_curriculum_phase']['phase1_easy_20_60g']:,}"),
         ("RLVR\nMed", s5e["by_curriculum_phase"]["phase2_medium_60_120g"] / 1e3, "#FB8C00", f"{s5e['by_curriculum_phase']['phase2_medium_60_120g']:,}"),

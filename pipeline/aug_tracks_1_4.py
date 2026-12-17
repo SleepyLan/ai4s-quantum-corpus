@@ -116,6 +116,277 @@ _RE_FORBIDDEN_LOOP_PHRASES = re.compile(
     re.IGNORECASE,
 )
 
+# ---------------------------------------------------------------------------
+# V2.3 White-Box CoT Contract, Unified QCO Prompt & Anti-Poison Validators
+# ---------------------------------------------------------------------------
+
+MAX_WHITEBOX_NORM_LEV: float = 0.55
+
+UNIFIED_QCO_SYSTEM_PROMPT: str = (
+    "You are an expert fault-tolerant quantum circuit compiler specializing in discrete "
+    "Clifford+T optimization.\n"
+    "Rules:\n"
+    "1. Allowed gates ONLY: h, s, sdg, t, tdg, x, y, z, cx, cz (zero continuous angles).\n"
+    "2. Objective: minimize composite cost J = 10*N_T + 5*N_2Q + 1*N_1Q while preserving "
+    "EXACT unitary equivalence up to global phase and exact qubit indexing.\n"
+    "3. Show concise, verified algebraic simplification steps inside <think>...</think> "
+    "(zero repetitive hedging loops), then output ONLY the final optimized circuit inside "
+    "<circuit>...</circuit>."
+)
+
+_RE_BLACKBOX_ZX_TAG = re.compile(
+    r"\[(?:luwu|pyzx_full)[^\]]*\]|"
+    r"\((?:luwu|pyzx_full)[^)]*\)|"
+    r"local\s+rewrite\s*\(\s*(?:luwu|pyzx_full)\b|"
+    r"apply\s+bounded-excursion\s+ZX\s+graph\s+rewriting|"
+    r"apply\s+ZX-calculus\s+spider\s+fusion,\s+local\s+complementation,\s+and\s+circuit\s+extraction",
+    re.IGNORECASE,
+)
+_RE_METADATA_ONLY_QCO = re.compile(
+    r"\bWindow\s+Selection\s*:|"
+    r"\bLocal\s+Rewrite\s*\(|"
+    r"\bSplice\s+Verification\b|"
+    r"\bStructure\s*:\s*non-local\s+commuting\s+layers|"
+    r"\bRecovery\s*:\s*commute\b|"
+    r"no\s+verified\s+pass\s+strictly\s+lowers|"
+    r"input\s+retained\s+unchanged|"
+    r"Scan\s*:\s*fixed\s+point\s+reached",
+    re.IGNORECASE,
+)
+_RE_HEADER_ONLY_LINE = re.compile(
+    r"^\s*(?:Profile|Initial\s+circuit\s+metrics|Final\s+verified\s+metrics|Verification|Summary|Result)\s*:",
+    re.IGNORECASE,
+)
+_RE_CONCRETE_GATE_OP = re.compile(
+    r"(?<![A-Za-z0-9_])(?:h|s|sdg|t|tdg|x|y|z|cx|cz)\s+(?:q\d+|\d+)(?:\s+(?:q\d+|\d+))?(?![A-Za-z0-9_])",
+    re.IGNORECASE,
+)
+_RE_STATE_TAG = re.compile(r"<state>", re.IGNORECASE)
+_RE_OPENQASM3_PROMPT = re.compile(r"OpenQASM\s+3\.0|```[ \t]*openqasm3\b", re.IGNORECASE)
+
+
+def build_unified_qco_messages(
+    input_dsl: str,
+    *,
+    mode: str = "cot",
+    qubit_prefix: bool = True,
+) -> List[Dict[str, str]]:
+    """Harmonized `[system, user]` chat schema aligned with `qco-scaling-lab` Stage 4 SFT & RLVR."""
+    circ = parse_dsl(input_dsl)
+    canon_dsl = circ.to_dsl(qubit_prefix=qubit_prefix)
+    syntax_hint = (
+        "Gate syntax: `h q0`, `t q0`, `cx q0 q1`, `cz q0 q1` (atomic `q0..qN` qubit tokens, `; `-separated)."
+        if qubit_prefix
+        else "Gate syntax: `h 0`, `t 0`, `cx 0 1`, `cz 0 1` (integer qubit indices, `; `-separated)."
+    )
+    closing = (
+        "Explain your concise equivalence-preserving simplification steps inside <think>...</think>, "
+        "then output the final circuit inside <circuit>...</circuit>."
+        if mode == "cot"
+        else "Output ONLY the final optimized circuit inside <circuit>...</circuit>."
+    )
+    user_content = (
+        "Optimize the following Clifford+T quantum circuit to minimize composite cost "
+        "J = 10*N_T + 5*N_2Q + 1*N_1Q while preserving exact unitary equivalence (up to global phase).\n"
+        "Allowed gates ONLY: h, s, sdg, t, tdg, x, y, z, cx, cz.\n"
+        f"{syntax_hint}\n"
+        f"{closing}\n\n"
+        "Input circuit:\n"
+        "<circuit>\n"
+        f"{canon_dsl}\n"
+        "</circuit>"
+    )
+    return [
+        {"role": "system", "content": UNIFIED_QCO_SYSTEM_PROMPT},
+        {"role": "user", "content": user_content},
+    ]
+
+
+def fast_norm_lev_and_lcs(
+    circuit_a: Union[Circuit, str],
+    circuit_b: Union[Circuit, str],
+) -> Tuple[float, float]:
+    """Exact `(norm_lev, lcs_over_out)` on canonical gate sequences with prefix/suffix stripping."""
+    ca = ensure_circuit(circuit_a)
+    cb = ensure_circuit(circuit_b)
+    ga = [(g.name, g.canonical_qubits()) for g in ca.gates]
+    gb = [(g.name, g.canonical_qubits()) for g in cb.gates]
+    la, lb = len(ga), len(gb)
+    if la == 0 and lb == 0:
+        return 0.0, 1.0
+    if la == 0:
+        return 1.0, 0.0
+    if lb == 0:
+        return 1.0, 1.0
+    if ga == gb:
+        return 0.0, 1.0
+
+    pre = 0
+    lim = min(la, lb)
+    while pre < lim and ga[pre] == gb[pre]:
+        pre += 1
+    suf = 0
+    rem_lim = lim - pre
+    while suf < rem_lim and ga[la - 1 - suf] == gb[lb - 1 - suf]:
+        suf += 1
+
+    a = ga[pre : la - suf]
+    b = gb[pre : lb - suf]
+    na, nb = len(a), len(b)
+    if na == 0 or nb == 0:
+        lev = max(na, nb)
+        lcs = pre + suf
+        return float(lev) / float(max(la, lb)), float(lcs) / float(lb)
+
+    prev = list(range(nb + 1))
+    prev_l = [0] * (nb + 1)
+    for i, x in enumerate(a, 1):
+        cur = [i] + [0] * nb
+        cur_l = [0] * (nb + 1)
+        for j, y in enumerate(b, 1):
+            if x == y:
+                cur[j] = prev[j - 1]
+                cur_l[j] = prev_l[j - 1] + 1
+            else:
+                av = prev[j]
+                bv = cur[j - 1]
+                cv = prev[j - 1]
+                cur[j] = 1 + (av if (av <= bv and av <= cv) else (bv if bv <= cv else cv))
+                cur_l[j] = prev_l[j] if prev_l[j] >= cur_l[j - 1] else cur_l[j - 1]
+        prev = cur
+        prev_l = cur_l
+
+    lev = prev[nb]
+    lcs = pre + prev_l[nb] + suf
+    return float(lev) / float(max(la, lb)), float(lcs) / float(lb)
+
+
+def is_blackbox_zx_trace(trace_text: str) -> bool:
+    """Return True if `trace_text` contains a black-box `[luwu]`/`[pyzx_full]` or `(luwu, ...)` jump without `<state>`."""
+    if not isinstance(trace_text, str) or not trace_text:
+        return False
+    if _RE_STATE_TAG.search(trace_text):
+        return False
+    return bool(_RE_BLACKBOX_ZX_TAG.search(trace_text))
+
+
+def is_metadata_only_qco_trace(trace_text: str) -> bool:
+    """Return True if `trace_text` is a zero-step metadata/summary template without `<state>` snapshots."""
+    if not isinstance(trace_text, str) or not trace_text.strip():
+        return True
+    if _RE_STATE_TAG.search(trace_text):
+        return False
+    return bool(_RE_METADATA_ONLY_QCO.search(trace_text))
+
+
+def has_concrete_gate_steps(trace_text: str) -> bool:
+    """Return True iff `trace_text` contains genuine gate-level rewrite steps (or `<state>` snapshots)."""
+    if not isinstance(trace_text, str) or not trace_text.strip():
+        return False
+    if is_blackbox_zx_trace(trace_text):
+        return False
+    if is_metadata_only_qco_trace(trace_text):
+        return False
+    if _RE_STATE_TAG.search(trace_text):
+        return True
+    body_lines = [ln for ln in trace_text.splitlines() if ln.strip() and not _RE_HEADER_ONLY_LINE.match(ln)]
+    return bool(_RE_CONCRETE_GATE_OP.search("\n".join(body_lines)))
+
+
+def has_openqasm3_prompt_mismatch(prompt_text: str, target_dsl: Optional[str] = None) -> bool:
+    """Detect prompt/target format mismatch where an OpenQASM 3.0 prompt is paired with compact QCO DSL output."""
+    if not isinstance(prompt_text, str) or not _RE_OPENQASM3_PROMPT.search(prompt_text):
+        return False
+    if target_dsl is None:
+        return True
+    return str(target_dsl).lstrip().upper().startswith("QUBITS ")
+
+
+def _format_whitebox_cot(
+    steps: Sequence[Dict[str, Any]],
+    m_in: Dict[str, int],
+    m_out: Dict[str, int],
+    *,
+    include_snapshots: bool = True,
+    max_seq_tokens: int = 2600,
+) -> str:
+    """Format a verified multi-step white-box gate derivation with budgeted intermediate `<state>` snapshots."""
+    if not steps:
+        raise ValueError("_format_whitebox_cot requires at least one concrete transformation step.")
+
+    lines = [
+        f"Initial circuit metrics: N_T={m_in['n_t']}, N_2Q={m_in['n_2q']}, N_1Q={m_in['n_1q']}, J={m_in['J']}."
+    ]
+    n_steps = len(steps)
+
+    def _est_dsl_tokens(dsl_str: str) -> int:
+        n_g = dsl_str.count(";") + (1 if "\n" in dsl_str and dsl_str.splitlines()[-1].strip() else 0)
+        return max(16, int(round(12 + 5.4 * n_g)), len(dsl_str) // 2)
+
+    snapshot_indices: Set[int] = set()
+    if include_snapshots and n_steps >= 2:
+        cand_items: List[Tuple[int, int]] = []
+        for idx in range(1, n_steps):
+            dsl_a = steps[idx - 1].get("dsl_after")
+            if dsl_a:
+                cand_items.append((idx, _est_dsl_tokens(str(dsl_a)) + 16))
+        if cand_items:
+            if max_seq_tokens <= 0:
+                snapshot_indices = {idx for idx, _ in cand_items}
+            else:
+                in_toks = 190 + int(round(5.4 * int(m_in["n_total"])))
+                out_toks = 35 + int(round(5.4 * int(m_out["n_total"])))
+                step_toks = 50 + sum(max(14, len(str(st.get("description", ""))) // 3) for st in steps)
+                snap_budget = max(0, int(max_seq_tokens) - in_toks - out_toks - step_toks)
+                total_snap_toks = sum(t for _, t in cand_items)
+                if total_snap_toks <= snap_budget:
+                    snapshot_indices = {idx for idx, _ in cand_items}
+                elif snap_budget >= min(t for _, t in cand_items):
+                    m_cands = len(cand_items)
+                    avg_toks = total_snap_toks / float(m_cands)
+                    k_target = max(1, min(m_cands, int(snap_budget // max(1.0, avg_toks))))
+                    if k_target == 1:
+                        chosen_positions = [m_cands // 2]
+                    else:
+                        chosen_positions = sorted(
+                            {int(round(j * (m_cands - 1) / float(k_target - 1))) for j in range(k_target)}
+                        )
+                    used = 0
+                    for pos in chosen_positions:
+                        idx, t_len = cand_items[pos]
+                        if used + t_len <= snap_budget:
+                            snapshot_indices.add(idx)
+                            used += t_len
+
+    for i, st in enumerate(steps, start=1):
+        desc = str(st.get("description") or "").strip()
+        if not desc:
+            rules_str = "; ".join(st.get("rules", [])[:4])
+            mb = st.get("metrics_before") or m_in
+            ma = st.get("metrics_after") or m_out
+            desc = f"Apply {st.get('pass', 'local_rewrite')} ({rules_str}) [J: {mb['J']} -> {ma['J']}]"
+        lines.append(f"Step {i}: {desc}")
+        if i in snapshot_indices and st.get("dsl_after"):
+            lines.append("<state>")
+            lines.append(str(st["dsl_after"]))
+            lines.append("</state>")
+
+    lines.append(
+        f"Final verified metrics: N_T={m_out['n_t']}, N_2Q={m_out['n_2q']}, N_1Q={m_out['n_1q']}, "
+        f"J={m_out['J']} (Delta J = {m_in['J'] - m_out['J']})."
+    )
+    return "\n".join(lines)
+
+
+def _rewrite_rule_qubits(rule_text: str, active_qubits: Sequence[int]) -> str:
+    """Remap local window qubit labels `q0..q{k-1}` to parent circuit qubit indices."""
+    def _sub(m: re.Match[str]) -> str:
+        loc_q = int(m.group(1))
+        if 0 <= loc_q < len(active_qubits):
+            return f"q{active_qubits[loc_q]}"
+        return m.group(0)
+    return re.sub(r"\bq(\d+)\b", _sub, rule_text)
+
 
 def _format_angle_qasm(rad: float) -> str:
     """Format an angle cleanly using exact `pi` fractions when close, else compact float."""
@@ -1696,10 +1967,14 @@ def _track2_worker_impl(task: Tuple[int, str, int]) -> Optional[Dict[str, Any]]:
             return {"record": rec, "circuits": [lhs_q3, rhs_q3], "has_qasm3": True, "has_cz": "cz " in rhs_q3}
 
         ax_id, n_req, lhs_tpl, rhs_tpl, ax_fam, expl = _ATOMIC_AXIOMS[idx % len(_ATOMIC_AXIOMS)]
-        nq = rng.randint(max(1, n_req), 4)
+        want_sft = (idx % 2 == 1)
+        nq = rng.randint(max(2 if want_sft else 1, n_req), 4)
         wire_map = rng.sample(range(nq), n_req)
-        if idx < 220 and idx % 3 == 0:
+        if not want_sft and idx < 220 and idx % 3 == 0:
             n_pre, n_post = 0, 0
+        elif want_sft:
+            n_pre = rng.randint(2, 4)
+            n_post = rng.randint(2, 4)
         else:
             n_pre = rng.randint(1, 3)
             n_post = rng.randint(0, 2)
@@ -1707,6 +1982,24 @@ def _track2_worker_impl(task: Tuple[int, str, int]) -> Optional[Dict[str, Any]]:
         suffix = _random_context_gates(nq, set(wire_map), n_post, rng)
         c_lhs = _embed_ops_in_context(nq, wire_map, lhs_tpl, prefix, suffix)
         c_rhs = _embed_ops_in_context(nq, wire_map, rhs_tpl, prefix, suffix)
+
+        m_in = compute_dsl_metrics(c_lhs)
+        m_out = compute_dsl_metrics(c_rhs)
+        # Ensure SFT QCO optimization drills strictly lower J and stay within learnability norm_lev <= 0.55
+        is_sft_eligible = want_sft and (m_out["J"] < m_in["J"])
+        if is_sft_eligible:
+            nl_chk, _ = fast_norm_lev_and_lcs(c_lhs, c_rhs)
+            if nl_chk > MAX_WHITEBOX_NORM_LEV:
+                extra_pre = _random_context_gates(nq, set(wire_map), 3, rng)
+                extra_post = _random_context_gates(nq, set(wire_map), 3, rng)
+                c_lhs = _embed_ops_in_context(nq, wire_map, lhs_tpl, list(prefix) + extra_pre, list(suffix) + extra_post)
+                c_rhs = _embed_ops_in_context(nq, wire_map, rhs_tpl, list(prefix) + extra_pre, list(suffix) + extra_post)
+                m_in = compute_dsl_metrics(c_lhs)
+                m_out = compute_dsl_metrics(c_rhs)
+                nl_chk, _ = fast_norm_lev_and_lcs(c_lhs, c_rhs)
+                if nl_chk > MAX_WHITEBOX_NORM_LEV:
+                    is_sft_eligible = False
+
         dsl_lhs = c_lhs.to_dsl(qubit_prefix=True)
         dsl_rhs = c_rhs.to_dsl(qubit_prefix=True)
         q3_lhs = dsl_to_qasm3(c_lhs)
@@ -1715,15 +2008,27 @@ def _track2_worker_impl(task: Tuple[int, str, int]) -> Optional[Dict[str, Any]]:
         ver = verify_circuit_equiv(dsl_lhs, dsl_rhs, mode="V-L2")
         if not ver.equivalent:
             return None
-        m_in = compute_dsl_metrics(c_lhs)
-        m_out = compute_dsl_metrics(c_rhs)
 
-        # Alternate between CPT textbook drill and SFT Q&A format
-        if idx % 2 == 0:
+        lhs_concrete = "; ".join(
+            Gate(gn, tuple(wire_map[q] for q in lqs)).to_dsl_token(qubit_prefix=True)
+            for gn, lqs in lhs_tpl
+        )
+        rhs_concrete = (
+            "; ".join(
+                Gate(gn, tuple(wire_map[q] for q in lqs)).to_dsl_token(qubit_prefix=True)
+                for gn, lqs in rhs_tpl
+            )
+            if rhs_tpl
+            else "I (empty identity)"
+        )
+        wire_labels = ", ".join(f"q{w}" for w in wire_map)
+
+        # Alternate between CPT textbook drill and white-box gate-level SFT Q&A format
+        if not is_sft_eligible:
             text = (
                 f"# Clifford+T Algebraic Identity: `{ax_id}` (`{ax_fam}`)\n\n"
                 f"**Exact Rule**: {expl}\n"
-                f"**Active Wires**: {', '.join(f'q{w}' for w in wire_map)} in `{nq}`-qubit register | "
+                f"**Concrete Rewrite**: `{lhs_concrete}` -> `{rhs_concrete}` on wires {wire_labels} in `{nq}`-qubit register | "
                 f"**Cost Delta**: `J: {m_in['J']} -> {m_out['J']}` (`dJ = {m_out['J'] - m_in['J']}`)\n\n"
                 f"## Original Circuit (Compact DSL & OpenQASM 3.0)\n"
                 f"```dsl\n{dsl_lhs}\n```\n```openqasm3\n{q3_lhs.strip()}\n```\n\n"
@@ -1734,31 +2039,60 @@ def _track2_worker_impl(task: Tuple[int, str, int]) -> Optional[Dict[str, Any]]:
             split_role = "train_pretrain"
             modality = "doc_markdown"
             stage_tag = "stage_2_midtrain"
-            structured = {"subkind": subkind, "axiom_id": ax_id, "axiom_family": ax_fam, "dsl_in": dsl_lhs, "dsl_out": dsl_rhs, "qasm3": q3_rhs}
-        else:
-            prompt = (
-                f"Simplify the following {nq}-qubit Clifford+T circuit using exact algebraic identities "
-                "(preserving unitary equivalence up to global phase) and state the exact rule used.\n\n"
-                f"<circuit>\n{dsl_lhs}\n</circuit>"
-            )
-            ans = (
-                f"Rule (`{ax_fam}`): {expl}\n"
-                f"Metrics: `J` changes from `{m_in['J']}` to `{m_out['J']}` (`dJ = {m_out['J'] - m_in['J']}`).\n\n"
-                f"<circuit>\n{dsl_rhs}\n</circuit>\n\n"
-                f"Equivalent OpenQASM 3.0:\n```openqasm3\n{q3_rhs.strip()}\n```"
-            )
-            text = f"### Question\n{prompt}\n\n### Verified Answer\n{ans}\n"
-            split_role = "train_sft"
-            modality = "qa_benchmark"
-            stage_tag = "stage_3_decay"
             structured = {
                 "subkind": subkind,
                 "axiom_id": ax_id,
                 "axiom_family": ax_fam,
-                "messages": [{"role": "user", "content": prompt}, {"role": "assistant", "content": ans}],
                 "dsl_in": dsl_lhs,
                 "dsl_out": dsl_rhs,
                 "qasm3": q3_rhs,
+                "is_strictly_reducing": bool(m_out["J"] < m_in["J"]),
+            }
+        else:
+            nl_val, lcs_val = fast_norm_lev_and_lcs(c_lhs, c_rhs)
+            step_desc = (
+                f"Apply {ax_fam} (`{ax_id}`) on active wires [{wire_labels}]: "
+                f"replace `{lhs_concrete}` with `{rhs_concrete}` ({expl}) "
+                f"[J: {m_in['J']} -> {m_out['J']}]"
+            )
+            think_txt = _format_whitebox_cot(
+                [
+                    {
+                        "pass": ax_fam,
+                        "description": step_desc,
+                        "dsl_before": dsl_lhs,
+                        "dsl_after": dsl_rhs,
+                        "metrics_before": m_in,
+                        "metrics_after": m_out,
+                    }
+                ],
+                m_in,
+                m_out,
+                include_snapshots=False,
+                max_seq_tokens=1200,
+            )
+            if not has_concrete_gate_steps(think_txt) or _RE_FORBIDDEN_LOOP_PHRASES.search(think_txt):
+                return None
+            prompt_msgs = build_unified_qco_messages(dsl_lhs, mode="cot", qubit_prefix=True)
+            prompt = prompt_msgs[1]["content"]
+            ans = f"<think>\n{think_txt}\n</think>\n<circuit>\n{dsl_rhs}\n</circuit>"
+            text = f"### Question\n{prompt}\n\n### Verified Answer\n{ans}\n"
+            split_role = "train_sft"
+            modality = "qa_benchmark"
+            stage_tag = "stage_4_sft"
+            structured = {
+                "subkind": subkind,
+                "axiom_id": ax_id,
+                "axiom_family": ax_fam,
+                "messages": prompt_msgs + [{"role": "assistant", "content": ans}],
+                "dsl_in": dsl_lhs,
+                "dsl_out": dsl_rhs,
+                "qasm3": q3_rhs,
+                "norm_lev": round(nl_val, 4),
+                "lcs_over_out": round(lcs_val, 4),
+                "has_whitebox_trace": True,
+                "step_count": 1,
+                "is_strictly_reducing": True,
             }
 
         rec = build_verified_aug_record(
@@ -2014,6 +2348,221 @@ def _generate_random_clifford_t_circuit(
     return Circuit(n_qubits=n_qubits, gates=tuple(gates))
 
 
+def _generate_domain_balanced_clifford_t(
+    n_qubits: int,
+    target_gates: int,
+    rng: random.Random,
+) -> Circuit:
+    """Sample a Clifford+T circuit balancing Feynman-like arithmetic, structured 2Q algorithms, and random blocks."""
+    u = rng.random()
+    if u < 0.30 and n_qubits >= 3 and target_gates >= 20:
+        # Reversible arithmetic / Toffoli-heavy block (T-ratio ~0.35-0.45, matching Feynman profile)
+        gates: List[Gate] = []
+        while len(gates) + 15 <= target_gates:
+            a, b, c = rng.sample(range(n_qubits), 3)
+            if rng.random() < 0.65:
+                append_exact_7t_ccx(gates, a, b, c)
+            else:
+                append_exact_7t_ccz(gates, a, b, c)
+            if len(gates) + 2 <= target_gates and rng.random() < 0.6:
+                p, q = rng.sample(range(n_qubits), 2)
+                gates.append(Gate(rng.choice(("cx", "cz")), (p, q) if p < q else (q, p)))
+                gates.append(Gate(rng.choice(("h", "s", "sdg", "x", "z")), (rng.randrange(n_qubits),)))
+        while len(gates) < target_gates:
+            q = rng.randrange(n_qubits)
+            gates.append(Gate(rng.choice(("h", "s", "sdg", "t", "tdg", "x", "z")), (q,)))
+        return Circuit(n_qubits=n_qubits, gates=tuple(gates[:target_gates]))
+
+    if u < 0.60 and n_qubits >= 3:
+        # Structured algorithm / entangling ladder + phase gadgets (2Q-ratio ~0.30, matching MQT profile)
+        gates = []
+        for q in range(n_qubits):
+            if len(gates) < target_gates and rng.random() < 0.7:
+                gates.append(Gate("h", (q,)))
+        while len(gates) < target_gates:
+            kind = rng.randrange(3)
+            if kind == 0 and len(gates) + 3 <= target_gates:
+                a, b = rng.sample(range(n_qubits), 2)
+                gates.extend([Gate("cx", (a, b)), Gate(rng.choice(("t", "tdg", "s")), (b,)), Gate("cx", (a, b))])
+            elif kind == 1 and len(gates) + 2 <= target_gates:
+                a = rng.randrange(n_qubits - 1)
+                b = a + 1
+                gates.append(Gate("cz" if rng.random() < 0.5 else "cx", (a, b)))
+                gates.append(Gate(rng.choice(("h", "t", "tdg", "s", "sdg")), (b,)))
+            else:
+                gates.append(Gate(rng.choice(("h", "s", "sdg", "t", "tdg", "x", "z")), (rng.randrange(n_qubits),)))
+        return Circuit(n_qubits=n_qubits, gates=tuple(gates[:target_gates]))
+
+    return _generate_random_clifford_t_circuit(n_qubits, target_gates, rng)
+
+
+def _obfuscate_clifford_t_with_trace(
+    base: Circuit,
+    rng: random.Random,
+    *,
+    n_inserts: int = 5,
+    commute_swaps: int = 12,
+    max_gates: Optional[int] = None,
+    max_norm_lev: Optional[float] = None,
+    qubit_prefix: bool = True,
+) -> Tuple[Circuit, List[Dict[str, Any]]]:
+    """Equivalence-preserving obfuscation with exact step-by-step white-box reverse simplification trace.
+
+    Returns `(obfuscated_circuit, reverse_steps)` where `reverse_steps` maps `obfuscated_circuit -> ... -> base`,
+    with every step carrying concrete gate+qubit tokens, verified intermediate `dsl_before`/`dsl_after`, and strict `dJ < 0`.
+    """
+    n = base.n_qubits
+    gates: List[Gate] = list(base.gates)
+    forward_steps: List[Dict[str, Any]] = []
+    swaps_per_step = max(0, commute_swaps // max(1, n_inserts))
+
+    def _ql(q: int) -> str:
+        return f"q{q}" if qubit_prefix else str(q)
+
+    for _ in range(n_inserts):
+        cand_gates = list(gates)
+        pos = rng.randrange(len(cand_gates) + 1)
+        choice = rng.randrange(7)
+        rev_desc = ""
+        step_pass = "reverse_obfuscation"
+
+        if choice == 0:
+            q = rng.randrange(n)
+            g = rng.choice(("h", "x", "y", "z"))
+            cand_gates[pos:pos] = [Gate(g, (q,)), Gate(g, (q,))]
+            rev_desc = f"Cancel self-inverse pair `{g} {_ql(q)}; {g} {_ql(q)} -> I`"
+            step_pass = "reverse_self_inverse_1q"
+        elif choice == 1:
+            q = rng.randrange(n)
+            pair = rng.choice((("t", "tdg"), ("tdg", "t"), ("s", "sdg"), ("sdg", "s")))
+            cand_gates[pos:pos] = [Gate(pair[0], (q,)), Gate(pair[1], (q,))]
+            rev_desc = f"Cancel inverse Z-phase pair `{pair[0]} {_ql(q)}; {pair[1]} {_ql(q)} -> I`"
+            step_pass = "reverse_z_phase_inverse"
+        elif choice == 2 and n >= 2:
+            a, b = rng.sample(range(n), 2)
+            g2 = Gate("cx", (a, b)) if rng.random() < 0.65 else Gate("cz", (min(a, b), max(a, b)))
+            cand_gates[pos:pos] = [g2, g2]
+            tok = g2.to_dsl_token(qubit_prefix=qubit_prefix)
+            rev_desc = f"Cancel self-inverse 2Q pair `{tok}; {tok} -> I`"
+            step_pass = "reverse_self_inverse_2q"
+        elif choice == 3 and cand_gates:
+            cand_idxs = [i for i, g in enumerate(cand_gates) if g.name in {"s", "sdg", "z", "x", "cx"}]
+            if cand_idxs:
+                k = rng.choice(cand_idxs)
+                gk = cand_gates[k]
+                if gk.name == "s":
+                    ql = _ql(gk.qubits[0])
+                    cand_gates[k : k + 1] = [Gate("t", gk.qubits), Gate("t", gk.qubits)]
+                    rev_desc = f"Merge Z_8 phase pair `t {ql}; t {ql} -> s {ql}`"
+                elif gk.name == "sdg":
+                    ql = _ql(gk.qubits[0])
+                    cand_gates[k : k + 1] = [Gate("tdg", gk.qubits), Gate("tdg", gk.qubits)]
+                    rev_desc = f"Merge Z_8 phase pair `tdg {ql}; tdg {ql} -> sdg {ql}`"
+                elif gk.name == "z":
+                    ql = _ql(gk.qubits[0])
+                    cand_gates[k : k + 1] = [Gate("h", gk.qubits), Gate("x", gk.qubits), Gate("h", gk.qubits)]
+                    rev_desc = f"Collapse Hadamard conjugation `h {ql}; x {ql}; h {ql} -> z {ql}`"
+                elif gk.name == "x":
+                    ql = _ql(gk.qubits[0])
+                    cand_gates[k : k + 1] = [Gate("h", gk.qubits), Gate("z", gk.qubits), Gate("h", gk.qubits)]
+                    rev_desc = f"Collapse Hadamard conjugation `h {ql}; z {ql}; h {ql} -> x {ql}`"
+                elif gk.name == "cx":
+                    c, t = gk.qubits
+                    cz_g = Gate("cz", (min(c, t), max(c, t)))
+                    cand_gates[k : k + 1] = [Gate("h", (t,)), cz_g, Gate("h", (t,))]
+                    rev_desc = (
+                        f"Collapse H-CZ-H basis wrap `h {_ql(t)}; {cz_g.to_dsl_token(qubit_prefix=qubit_prefix)}; "
+                        f"h {_ql(t)} -> cx {_ql(c)} {_ql(t)}`"
+                    )
+                step_pass = "reverse_gate_expansion"
+            else:
+                q = rng.randrange(n)
+                cand_gates[pos:pos] = [Gate("h", (q,)), Gate("h", (q,))]
+                rev_desc = f"Cancel self-inverse pair `h {_ql(q)}; h {_ql(q)} -> I`"
+                step_pass = "reverse_self_inverse_1q"
+        elif choice == 4 and n >= 2:
+            a, b = rng.sample(range(n), 2)
+            cand_gates[pos:pos] = [
+                Gate("cx", (a, b)),
+                Gate("t", (b,)),
+                Gate("cx", (a, b)),
+                Gate("cx", (a, b)),
+                Gate("tdg", (b,)),
+                Gate("cx", (a, b)),
+            ]
+            rev_desc = (
+                f"Cancel opposite phase gadgets `cx {_ql(a)} {_ql(b)}; t {_ql(b)}; cx {_ql(a)} {_ql(b)}` "
+                f"and `cx {_ql(a)} {_ql(b)}; tdg {_ql(b)}; cx {_ql(a)} {_ql(b)} -> I`"
+            )
+            step_pass = "reverse_phase_gadget_cancel"
+        elif choice == 5:
+            q = rng.randrange(n)
+            ql = _ql(q)
+            cand_gates[pos:pos] = [
+                Gate("h", (q,)),
+                Gate("sdg", (q,)),
+                Gate("h", (q,)),
+                Gate("sdg", (q,)),
+                Gate("h", (q,)),
+                Gate("sdg", (q,)),
+            ]
+            rev_desc = f"Collapse 6-gate Clifford Euler identity `h {ql}; sdg {ql}; h {ql}; sdg {ql}; h {ql}; sdg {ql} -> I`"
+            step_pass = "reverse_euler_identity"
+        else:
+            if n >= 2:
+                a, b = rng.sample(range(n), 2)
+                cand_gates[pos:pos] = [Gate("cx", (a, b)), Gate("t", (a,)), Gate("cx", (a, b)), Gate("tdg", (a,))]
+                rev_desc = (
+                    f"Commute `t {_ql(a)}` across `cx {_ql(a)} {_ql(b)}` control wire, cancel "
+                    f"`cx {_ql(a)} {_ql(b)}; cx {_ql(a)} {_ql(b)} -> I` and `t {_ql(a)}; tdg {_ql(a)} -> I`"
+                )
+                step_pass = "reverse_commuting_control_phase"
+            else:
+                q = rng.randrange(n)
+                cand_gates[pos:pos] = [Gate("t", (q,)), Gate("tdg", (q,))]
+                rev_desc = f"Cancel inverse Z-phase pair `t {_ql(q)}; tdg {_ql(q)} -> I`"
+                step_pass = "reverse_z_phase_inverse"
+
+        if max_gates is not None and len(cand_gates) > max_gates:
+            continue
+
+        # Apply small local commuting shuffle inside this step so cancellations become non-local
+        did_swap = False
+        if swaps_per_step > 0 and len(cand_gates) >= 2:
+            for _ in range(swaps_per_step):
+                k_sw = rng.randrange(len(cand_gates) - 1)
+                if gates_commute(cand_gates[k_sw], cand_gates[k_sw + 1]):
+                    cand_gates[k_sw], cand_gates[k_sw + 1] = cand_gates[k_sw + 1], cand_gates[k_sw]
+                    did_swap = True
+
+        c_prev = Circuit(n_qubits=n, gates=tuple(gates))
+        c_next = Circuit(n_qubits=n, gates=tuple(cand_gates))
+        m_prev = compute_dsl_metrics(c_prev)
+        m_next = compute_dsl_metrics(c_next)
+        if m_next["J"] <= m_prev["J"]:
+            continue
+        if max_norm_lev is not None:
+            nl_now, _ = fast_norm_lev_and_lcs(c_next, base)
+            if nl_now > max_norm_lev:
+                continue
+
+        if did_swap:
+            rev_desc = f"Commute non-interfering gates and {rev_desc[0].lower()}{rev_desc[1:]}"
+        forward_steps.append(
+            {
+                "pass": step_pass,
+                "description": f"{rev_desc} [J: {m_next['J']} -> {m_prev['J']}]",
+                "dsl_before": c_next.to_dsl(qubit_prefix=qubit_prefix),
+                "dsl_after": c_prev.to_dsl(qubit_prefix=qubit_prefix),
+                "metrics_before": m_next,
+                "metrics_after": m_prev,
+            }
+        )
+        gates = cand_gates
+
+    return Circuit(n_qubits=n, gates=tuple(gates)), list(reversed(forward_steps))
+
+
 def _obfuscate_clifford_t_circuit(
     base: Circuit,
     rng: random.Random,
@@ -2023,69 +2572,13 @@ def _obfuscate_clifford_t_circuit(
 ) -> Circuit:
     """Equivalence-preserving obfuscation: inserts inverse pairs, phase splits, H-CZ-H expansions,
     and phase-gadget pairs, then commutes gates across layers."""
-    n = base.n_qubits
-    gates: List[Gate] = list(base.gates)
-    for _ in range(n_inserts):
-        pos = rng.randrange(len(gates) + 1)
-        choice = rng.randrange(7)
-        if choice == 0:
-            q = rng.randrange(n)
-            g = rng.choice(("h", "x", "y", "z"))
-            gates[pos:pos] = [Gate(g, (q,)), Gate(g, (q,))]
-        elif choice == 1:
-            q = rng.randrange(n)
-            pair = rng.choice((("t", "tdg"), ("tdg", "t"), ("s", "sdg"), ("sdg", "s")))
-            gates[pos:pos] = [Gate(pair[0], (q,)), Gate(pair[1], (q,))]
-        elif choice == 2 and n >= 2:
-            a, b = rng.sample(range(n), 2)
-            g2 = Gate("cx", (a, b)) if rng.random() < 0.65 else Gate("cz", (min(a, b), max(a, b)))
-            gates[pos:pos] = [g2, g2]
-        elif choice == 3 and gates:
-            # Expand an existing s/sdg/z/x/cx gate
-            cand_idxs = [i for i, g in enumerate(gates) if g.name in {"s", "sdg", "z", "x", "cx"}]
-            if cand_idxs:
-                k = rng.choice(cand_idxs)
-                gk = gates[k]
-                if gk.name == "s":
-                    gates[k : k + 1] = [Gate("t", gk.qubits), Gate("t", gk.qubits)]
-                elif gk.name == "sdg":
-                    gates[k : k + 1] = [Gate("tdg", gk.qubits), Gate("tdg", gk.qubits)]
-                elif gk.name == "z":
-                    gates[k : k + 1] = [Gate("h", gk.qubits), Gate("x", gk.qubits), Gate("h", gk.qubits)]
-                elif gk.name == "x":
-                    gates[k : k + 1] = [Gate("h", gk.qubits), Gate("z", gk.qubits), Gate("h", gk.qubits)]
-                elif gk.name == "cx":
-                    c, t = gk.qubits
-                    gates[k : k + 1] = [Gate("h", (t,)), Gate("cz", (min(c, t), max(c, t))), Gate("h", (t,))]
-        elif choice == 4 and n >= 2:
-            # Insert cancelling phase-gadget pair: cx; t; cx; cx; tdg; cx
-            a, b = rng.sample(range(n), 2)
-            gates[pos:pos] = [
-                Gate("cx", (a, b)),
-                Gate("t", (b,)),
-                Gate("cx", (a, b)),
-                Gate("cx", (a, b)),
-                Gate("tdg", (b,)),
-                Gate("cx", (a, b)),
-            ]
-        elif choice == 5:
-            # Split Euler S -> H Sdg H Sdg H
-            q = rng.randrange(n)
-            gates[pos:pos] = [Gate("h", (q,)), Gate("sdg", (q,)), Gate("h", (q,)), Gate("sdg", (q,)), Gate("h", (q,)), Gate("sdg", (q,))]
-        else:
-            # Insert CZ + Z-diagonal conjugation pair on 2 wires
-            if n >= 2:
-                a, b = rng.sample(range(n), 2)
-                gates[pos:pos] = [Gate("cx", (a, b)), Gate("t", (a,)), Gate("cx", (a, b)), Gate("tdg", (a,))]
-
-    # Commute adjacent commuting gates randomly so cancellations become non-local!
-    if len(gates) >= 2:
-        for _ in range(commute_swaps):
-            k = rng.randrange(len(gates) - 1)
-            if gates_commute(gates[k], gates[k + 1]):
-                gates[k], gates[k + 1] = gates[k + 1], gates[k]
-
-    return Circuit(n_qubits=n, gates=tuple(gates))
+    circ, _ = _obfuscate_clifford_t_with_trace(
+        base,
+        rng,
+        n_inserts=n_inserts,
+        commute_swaps=commute_swaps,
+    )
+    return circ
 
 
 def instrumented_peephole_optimize(
@@ -2177,12 +2670,12 @@ def instrumented_peephole_optimize(
                     ql = f"q{g0.qubits[0]}" if qubit_prefix else str(g0.qubits[0])
                     if seq5 == ("h", "sdg", "h", "sdg", "h"):
                         res.append(Gate("s", g0.qubits))
-                        rules.append(f"Euler collapse `h;sdg;h;sdg;h -> s {ql}`")
+                        rules.append(f"Euler collapse `h {ql}; sdg {ql}; h {ql}; sdg {ql}; h {ql} -> s {ql}`")
                         k += 5
                         continue
                     if seq5 == ("h", "s", "h", "s", "h"):
                         res.append(Gate("sdg", g0.qubits))
-                        rules.append(f"Euler collapse `h;s;h;s;h -> sdg {ql}`")
+                        rules.append(f"Euler collapse `h {ql}; s {ql}; h {ql}; s {ql}; h {ql} -> sdg {ql}`")
                         k += 5
                         continue
             # 3-gate local conjugation patterns
@@ -2243,8 +2736,9 @@ def instrumented_peephole_optimize(
                 if g0.name == "cz" and g2.name == "cz" and g0.canonical_qubits() == g2.canonical_qubits() and g1.name == "x" and g1.qubits[0] in g0.qubits:
                     xq = g1.qubits[0]
                     other = g0.qubits[1] if g0.qubits[0] == xq else g0.qubits[0]
+                    cz_tok = g0.to_dsl_token(qubit_prefix=qubit_prefix)
                     res.extend([Gate("x", (xq,)), Gate("z", (other,))])
-                    rules.append(f"CZ-X kickback `cz; x q{xq}; cz -> x q{xq}; z q{other}`")
+                    rules.append(f"CZ-X kickback `{cz_tok}; x q{xq}; {cz_tok} -> x q{xq}; z q{other}`")
                     k += 3
                     continue
             res.append(seq[k])
@@ -2255,14 +2749,21 @@ def instrumented_peephole_optimize(
         progressed = False
         nxt1, r1 = _pass_cancel_and_z_merge(gates)
         if nxt1 != gates:
-            mb = compute_dsl_metrics(Circuit(n, tuple(gates)))
-            ma = compute_dsl_metrics(Circuit(n, tuple(nxt1)))
+            c_bef = Circuit(n, tuple(gates))
+            c_aft = Circuit(n, tuple(nxt1))
+            mb = compute_dsl_metrics(c_bef)
+            ma = compute_dsl_metrics(c_aft)
             if ma["J"] <= mb["J"]:
+                r_head = r1[:4]
+                r_str = "; ".join(r_head) + (f" (+{len(r1) - 4} more)" if len(r1) > 4 else "")
                 steps.append(
                     {
                         "pass": "commute_cancel_z8_merge",
                         "rules": r1[:5],
                         "extra_rules": max(0, len(r1) - 5),
+                        "description": f"Commute and simplify local pairs ({r_str}) [J: {mb['J']} -> {ma['J']}]",
+                        "dsl_before": c_bef.to_dsl(qubit_prefix=qubit_prefix),
+                        "dsl_after": c_aft.to_dsl(qubit_prefix=qubit_prefix),
                         "metrics_before": mb,
                         "metrics_after": ma,
                     }
@@ -2271,14 +2772,21 @@ def instrumented_peephole_optimize(
                 progressed = True
         nxt2, r2 = _pass_conjugation_and_gadgets(gates)
         if nxt2 != gates:
-            mb = compute_dsl_metrics(Circuit(n, tuple(gates)))
-            ma = compute_dsl_metrics(Circuit(n, tuple(nxt2)))
+            c_bef = Circuit(n, tuple(gates))
+            c_aft = Circuit(n, tuple(nxt2))
+            mb = compute_dsl_metrics(c_bef)
+            ma = compute_dsl_metrics(c_aft)
             if ma["J"] <= mb["J"]:
+                r_head = r2[:4]
+                r_str = "; ".join(r_head) + (f" (+{len(r2) - 4} more)" if len(r2) > 4 else "")
                 steps.append(
                     {
                         "pass": "conjugation_and_gadget_reduce",
                         "rules": r2[:5],
                         "extra_rules": max(0, len(r2) - 5),
+                        "description": f"Apply Clifford/Hadamard and phase-gadget reductions ({r_str}) [J: {mb['J']} -> {ma['J']}]",
+                        "dsl_before": c_bef.to_dsl(qubit_prefix=qubit_prefix),
+                        "dsl_after": c_aft.to_dsl(qubit_prefix=qubit_prefix),
                         "metrics_before": mb,
                         "metrics_after": ma,
                     }
@@ -2661,34 +3169,26 @@ def _track3_worker(task: Tuple[int, str, str, str, str, str, int]) -> Optional[D
 
 
 def _track3_worker_impl(task: Tuple[int, str, str, str, str, str, int]) -> Optional[Dict[str, Any]]:
-    """Worker generating a verified Track 3 record (compact CoT SFT, compiler comparison, or irreducible cert)."""
+    """Worker generating a verified Track 3 record (white-box compact CoT SFT, compiler comparison, or irreducible cert)."""
     idx, rec_kind, dsl_in, seed_source, seed_parent, lic, seed = task
     rng = random.Random(seed)
 
-    # For irreducible mode, start from an already-peephole-reduced circuit
+    # 1. Irreducible fixed-point certificate (verified across full portfolio; separated from default SFT by exporter)
     if rec_kind == "irreducible":
         c_base = instrumented_peephole_optimize(dsl_in)[0]
         if len(c_base.gates) < 6:
             return None
         dsl_in = c_base.to_dsl(qubit_prefix=True)
-
-    port = _run_compiler_portfolio(dsl_in, timeout_s=4.0)
-    m_in = port["metrics_in"]
-    comps = port["compilers"]
-    if not comps:
-        return None
-
-    # Find best verified compiler by composite cost J
-    winner_name = min(comps.keys(), key=lambda k: (comps[k]["metrics"]["J"], comps[k]["metrics"]["n_total"]))
-    winner = comps[winner_name]
-    m_out = winner["metrics"]
-    dsl_out = winner["dsl"]
-    peep_steps = comps.get("local_peephole", {}).get("steps", [])
-
-    if rec_kind == "irreducible":
-        # Must truly be a fixed point (no compiler improved J!)
+        port = _run_compiler_portfolio(dsl_in, timeout_s=4.0)
+        m_in = port["metrics_in"]
+        comps = port["compilers"]
+        if not comps:
+            return None
+        winner_name = min(comps.keys(), key=lambda k: (comps[k]["metrics"]["J"], comps[k]["metrics"]["n_total"]))
+        winner = comps[winner_name]
+        m_out = winner["metrics"]
+        dsl_out = winner["dsl"]
         if m_out["J"] < m_in["J"]:
-            # Use the winner's output as the irreducible fixed point and re-check once!
             dsl_in = dsl_out
             m_in = m_out
             port2 = _run_compiler_portfolio(dsl_in, timeout_s=4.0)
@@ -2700,38 +3200,92 @@ def _track3_worker_impl(task: Tuple[int, str, str, str, str, str, int]) -> Optio
                 return None
             dsl_out = dsl_in
             m_out = m_in
-            winner = best2
             winner_name = "fixed_point"
         ver = verify_circuit_equiv(dsl_in, dsl_out, mode="auto", timeout_s=4.0)
         if not ver.equivalent:
             return None
         think_text = _build_compact_cot_think(m_in, m_out, winner_name, [], comps, is_irreducible=True)
-    else:
-        # Strict improvement J_out < J_in required!
+        if _RE_FORBIDDEN_LOOP_PHRASES.search(think_text):
+            return None
+        q3_out = dsl_to_qasm3(dsl_out)
+        prompt_msgs = build_unified_qco_messages(dsl_in, mode="cot", qubit_prefix=True)
+        prompt = prompt_msgs[1]["content"]
+        ans = f"<think>\n{think_text}\n</think>\n<circuit>\n{dsl_out}\n</circuit>"
+        full_text = f"### Optimization Prompt\n{prompt}\n\n### Verified Compact CoT Solution\n{ans}\n"
+        if estimate_tokens(full_text, "qa_benchmark") > 1200:
+            return None
+        ver_meta = {
+            "oracle_tier": ver.oracle_tier,
+            "method": ver.method,
+            "verified": True,
+            "winning_compiler": "fixed_point",
+            "is_irreducible_certificate": True,
+            "metrics_before": m_in,
+            "metrics_after": m_out,
+            "delta_j": 0,
+        }
+        rec = build_verified_aug_record(
+            source_id="synthetic_track3_compact_cot",
+            source_name="AI4S V2.3 Track 3 Verified Irreducible Fixed-Point Certificates",
+            split_role="train_sft",
+            subdomain="circuit_optimization",
+            modality="qa_benchmark",
+            language="en+dsl",
+            license_name=lic,
+            stage_tag="stage_4_sft",
+            text=full_text,
+            synthesis_track="track3_causal_rewrites_compact_cot",
+            v2_bucket="synthetic_track3_rewrites",
+            source_path=f"track3/cot/irreducible_fixed_point_{idx}.md",
+            verification=ver_meta,
+            structured={
+                "record_kind": "irreducible",
+                "winner": "fixed_point",
+                "is_irreducible_certificate": True,
+                "messages": prompt_msgs + [{"role": "assistant", "content": ans}],
+                "dsl_in": dsl_in,
+                "dsl_out": dsl_out,
+                "qasm3": q3_out,
+                "think_tokens_est": estimate_tokens(think_text, "doc_markdown"),
+                "difficulty_bucket": _difficulty_bucket(m_in["n_total"]),
+            },
+            seed_source_ids=[seed_source],
+            seed_parent_ids=[seed_parent] if seed_parent else [],
+            parent_id=seed_parent or None,
+        )
+        return {"record": rec, "circuits": [dsl_in, dsl_out, q3_out], "has_qasm3": False, "has_cz": ("cz " in dsl_in)}
+
+    # 2. Multi-compiler comparison case study (train_pretrain CPT doc; full portfolio benchmark)
+    if rec_kind == "compiler_comparison":
+        port = _run_compiler_portfolio(dsl_in, timeout_s=4.0)
+        m_in = port["metrics_in"]
+        comps = port["compilers"]
+        if not comps:
+            return None
+        winner_name = min(comps.keys(), key=lambda k: (comps[k]["metrics"]["J"], comps[k]["metrics"]["n_total"]))
+        winner = comps[winner_name]
+        m_out = winner["metrics"]
+        dsl_out = winner["dsl"]
         if m_out["J"] >= m_in["J"]:
             return None
+        peep_steps = comps.get("local_peephole", {}).get("steps", [])
         ver = verify_circuit_equiv(dsl_in, dsl_out, mode="auto", timeout_s=4.0)
         if not ver.equivalent:
             return None
         think_text = _build_compact_cot_think(m_in, m_out, winner_name, peep_steps, comps, is_irreducible=False)
-
-    if _RE_FORBIDDEN_LOOP_PHRASES.search(think_text):
-        return None
-
-    q3_in = dsl_to_qasm3(dsl_in)
-    q3_out = dsl_to_qasm3(dsl_out)
-    ver_meta = {
-        "oracle_tier": ver.oracle_tier,
-        "method": ver.method,
-        "verified": True,
-        "winning_compiler": winner_name,
-        "is_irreducible_certificate": (rec_kind == "irreducible"),
-        "metrics_before": m_in,
-        "metrics_after": m_out,
-        "delta_j": int(m_out["J"] - m_in["J"]),
-    }
-
-    if rec_kind == "compiler_comparison":
+        if _RE_FORBIDDEN_LOOP_PHRASES.search(think_text):
+            return None
+        q3_out = dsl_to_qasm3(dsl_out)
+        ver_meta = {
+            "oracle_tier": ver.oracle_tier,
+            "method": ver.method,
+            "verified": True,
+            "winning_compiler": winner_name,
+            "is_irreducible_certificate": False,
+            "metrics_before": m_in,
+            "metrics_after": m_out,
+            "delta_j": int(m_out["J"] - m_in["J"]),
+        }
         rows = [
             f"| Input | {m_in['n_t']} | {m_in['n_2q']} | {m_in['n_1q']} | {m_in['depth']} | {m_in['J']} | 0 |"
         ]
@@ -2760,7 +3314,6 @@ def _track3_worker_impl(task: Tuple[int, str, str, str, str, str, int]) -> Optio
             f"```dsl\n{dsl_out}\n```\n```openqasm3\n{q3_out.strip()}\n```\n"
         )
         if estimate_tokens(doc_text, "doc_markdown") > 1200:
-            # Keep strictly inside the concise token envelope by dropping redundant QASM block if large
             doc_text = (
                 f"# Multi-Compiler Verifiable Circuit Optimization Case Study\n\n"
                 f"- **Qubits**: `{m_in['n_qubits']}` | **Winner**: `{winner_name}` | **Verification**: `{ver.oracle_tier}`\n"
@@ -2774,7 +3327,7 @@ def _track3_worker_impl(task: Tuple[int, str, str, str, str, str, int]) -> Optio
             )
         rec = build_verified_aug_record(
             source_id="synthetic_track3_compiler_comparison",
-            source_name="AI4S V2 Track 3 Multi-Compiler Comparison Case Studies",
+            source_name="AI4S V2.3 Track 3 Multi-Compiler Comparison Case Studies",
             split_role="train_pretrain",
             subdomain="circuit_optimization",
             modality="doc_markdown",
@@ -2800,50 +3353,105 @@ def _track3_worker_impl(task: Tuple[int, str, str, str, str, str, int]) -> Optio
         )
         return {"record": rec, "circuits": [dsl_in, dsl_out, q3_out], "has_qasm3": "OPENQASM 3.0;" in doc_text, "has_cz": ("cz " in dsl_out or "cz " in dsl_in)}
 
-    # SFT Compact `<think>` CoT (both DSL and OpenQASM 3.0 formats!)
-    use_qasm3_format = (idx % 3 == 0)
-    if use_qasm3_format:
-        prompt = (
-            "Optimize the following OpenQASM 3.0 Clifford+T circuit to minimize composite cost "
-            "J = 10*N_T + 5*N_2Q + 1*N_1Q while preserving exact unitary equivalence (up to global phase). "
-            "Give a concise verified step trace inside <think>...</think>, then output the optimized OpenQASM 3.0 circuit.\n\n"
-            f"```openqasm3\n{q3_in.strip()}\n```"
-        )
-        ans = f"<think>\n{think_text}\n</think>\n```openqasm3\n{q3_out.strip()}\n```"
-        lang = "en+openqasm3"
-    else:
-        prompt = (
-            "Optimize the following Clifford+T quantum circuit to minimize composite cost "
-            "J = 10*N_T + 5*N_2Q + 1*N_1Q while preserving exact unitary equivalence (up to global phase). "
-            "Explain your equivalence-preserving simplification steps inside <think>...</think>, "
-            "then output the final optimized circuit inside <circuit>...</circuit>.\n\n"
-            f"<circuit>\n{dsl_in}\n</circuit>"
-        )
-        ans = f"<think>\n{think_text}\n</think>\n<circuit>\n{dsl_out}\n</circuit>"
-        lang = "en+dsl"
+    # 3. White-Box Compact CoT SFT (100% concrete gate-level steps + verified `<state>` snapshots, ZERO black-box ZX!)
+    c_seed = parse_dsl(dsl_in)
+    m_seed = compute_dsl_metrics(c_seed)
+    wb_steps: List[Dict[str, Any]] = []
+    winner_name = "local_peephole"
+    dsl_out = ""
 
-    full_text = f"### Optimization Prompt\n{prompt}\n\n### Verified Compact CoT Solution\n{ans}\n"
-    tok_est = estimate_tokens(full_text, "qa_benchmark")
-    if tok_est > 1200:
-        # Trim to DSL compact representation if QASM3 line-per-gate pushed over 1200 token budget
-        prompt = (
-            "Optimize this Clifford+T circuit to minimize J = 10*N_T + 5*N_2Q + 1*N_1Q "
-            "with exact unitary equivalence:\n"
-            f"<circuit>\n{dsl_in}\n</circuit>"
+    # Path A: For real seeds with directly reducible local peephole structure within norm_lev <= 0.55
+    if seed_source != "synthetic_track3_generator":
+        c_peep, peep_steps = instrumented_peephole_optimize(c_seed)
+        m_peep = compute_dsl_metrics(c_peep)
+        if peep_steps and m_peep["J"] < m_seed["J"]:
+            nl_p, _ = fast_norm_lev_and_lcs(c_seed, c_peep)
+            if nl_p <= MAX_WHITEBOX_NORM_LEV:
+                dsl_in = c_seed.to_dsl(qubit_prefix=True)
+                dsl_out = c_peep.to_dsl(qubit_prefix=True)
+                wb_steps = peep_steps
+                winner_name = "local_peephole"
+
+    # Path B: Tracked reverse-obfuscation white-box derivation (guaranteed >=2 steps, `<state>` snapshots & norm_lev <= 0.55)
+    if not wb_steps:
+        c_clean = instrumented_peephole_optimize(c_seed)[0]
+        if len(c_clean.gates) < 8:
+            c_clean = c_seed
+        if len(c_clean.gates) < 6:
+            return None
+        n_ins = rng.randint(2, 6)
+        c_obf, rev_steps = _obfuscate_clifford_t_with_trace(
+            c_clean,
+            rng,
+            n_inserts=n_ins,
+            commute_swaps=rng.randint(6, 18),
+            max_gates=145,
+            max_norm_lev=0.52,
+            qubit_prefix=True,
         )
+        if not rev_steps:
+            return None
+        dsl_in = c_obf.to_dsl(qubit_prefix=True)
+        dsl_out = c_clean.to_dsl(qubit_prefix=True)
+        wb_steps = rev_steps
+        winner_name = "reverse_obfuscation"
+
+    m_in = compute_dsl_metrics(dsl_in)
+    m_out = compute_dsl_metrics(dsl_out)
+    if m_out["J"] >= m_in["J"]:
+        return None
+    norm_lev, lcs_out = fast_norm_lev_and_lcs(dsl_in, dsl_out)
+    if norm_lev > MAX_WHITEBOX_NORM_LEV:
+        return None
+
+    ver = verify_circuit_equiv(dsl_in, dsl_out, mode="auto", timeout_s=4.0)
+    if not ver.equivalent:
+        return None
+
+    prompt_msgs = build_unified_qco_messages(dsl_in, mode="cot", qubit_prefix=True)
+    prompt = prompt_msgs[1]["content"]
+
+    think_text = _format_whitebox_cot(wb_steps, m_in, m_out, include_snapshots=True, max_seq_tokens=2200)
+    if estimate_tokens(think_text, "doc_markdown") > 1200:
+        # Cap `<think>` strictly within the 1200-token envelope by tightening milestone snapshot budget
+        think_text = _format_whitebox_cot(wb_steps, m_in, m_out, include_snapshots=True, max_seq_tokens=1400)
+    if estimate_tokens(think_text, "doc_markdown") > 1200:
+        think_text = _format_whitebox_cot(wb_steps, m_in, m_out, include_snapshots=False, max_seq_tokens=1400)
+    ans = f"<think>\n{think_text}\n</think>\n<circuit>\n{dsl_out}\n</circuit>"
+    full_text = f"### Optimization Prompt\n{prompt}\n\n### Verified Compact CoT Solution\n{ans}\n"
+    if estimate_tokens(full_text, "qa_benchmark") > 2400:
+        think_text = _format_whitebox_cot(wb_steps, m_in, m_out, include_snapshots=False, max_seq_tokens=1400)
         ans = f"<think>\n{think_text}\n</think>\n<circuit>\n{dsl_out}\n</circuit>"
         full_text = f"### Optimization Prompt\n{prompt}\n\n### Verified Compact CoT Solution\n{ans}\n"
-        lang = "en+dsl"
-        if estimate_tokens(full_text, "qa_benchmark") > 1200:
+        if estimate_tokens(full_text, "qa_benchmark") > 2400:
             return None
+
+    if (
+        _RE_FORBIDDEN_LOOP_PHRASES.search(think_text)
+        or is_blackbox_zx_trace(think_text)
+        or not has_concrete_gate_steps(think_text)
+    ):
+        return None
+
+    q3_out = dsl_to_qasm3(dsl_out)
+    ver_meta = {
+        "oracle_tier": ver.oracle_tier,
+        "method": ver.method,
+        "verified": True,
+        "winning_compiler": winner_name,
+        "is_irreducible_certificate": False,
+        "metrics_before": m_in,
+        "metrics_after": m_out,
+        "delta_j": int(m_out["J"] - m_in["J"]),
+    }
 
     rec = build_verified_aug_record(
         source_id="synthetic_track3_compact_cot",
-        source_name="AI4S V2 Track 3 Verified Compact CoT Circuit Rewrites",
+        source_name="AI4S V2.3 Track 3 Verified White-Box Compact CoT Circuit Rewrites",
         split_role="train_sft",
         subdomain="circuit_optimization",
         modality="qa_benchmark",
-        language=lang,
+        language="en+dsl",
         license_name=lic,
         stage_tag="stage_4_sft",
         text=full_text,
@@ -2854,10 +3462,15 @@ def _track3_worker_impl(task: Tuple[int, str, str, str, str, str, int]) -> Optio
         structured={
             "record_kind": rec_kind,
             "winner": winner_name,
-            "messages": [{"role": "user", "content": prompt}, {"role": "assistant", "content": ans}],
+            "messages": prompt_msgs + [{"role": "assistant", "content": ans}],
             "dsl_in": dsl_in,
             "dsl_out": dsl_out,
             "qasm3": q3_out,
+            "norm_lev": round(norm_lev, 4),
+            "lcs_over_out": round(lcs_out, 4),
+            "has_whitebox_trace": True,
+            "has_state_tags": bool(_RE_STATE_TAG.search(think_text)),
+            "step_count": len(wb_steps),
             "think_tokens_est": estimate_tokens(think_text, "doc_markdown"),
             "difficulty_bucket": _difficulty_bucket(m_in["n_total"]),
         },
@@ -2865,7 +3478,12 @@ def _track3_worker_impl(task: Tuple[int, str, str, str, str, str, int]) -> Optio
         seed_parent_ids=[seed_parent] if seed_parent else [],
         parent_id=seed_parent or None,
     )
-    return {"record": rec, "circuits": [dsl_in, dsl_out, q3_out], "has_qasm3": ("OPENQASM 3.0;" in full_text), "has_cz": ("cz " in dsl_out or "cz " in dsl_in)}
+    return {
+        "record": rec,
+        "circuits": [dsl_in, dsl_out, q3_out],
+        "has_qasm3": False,
+        "has_cz": ("cz " in dsl_out or "cz " in dsl_in),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -3072,7 +3690,6 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
     c_parent = parse_dsl(dsl_parent)
 
     if rec_kind in {"window_patch", "window_standalone"}:
-        # Ensure parent has reducible structure inside extracted window if synthetic
         wins = extract_causal_convex_windows(
             c_parent, min_gates=20, max_gates=60, max_qubits=min(10, c_parent.n_qubits), max_windows=3, rng=rng
         )
@@ -3080,59 +3697,95 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
             return None
 
         chosen_win: Optional[ConvexWindowSpec] = None
+        w_in_dsl: Optional[str] = None
         best_win_dsl: Optional[str] = None
         best_win_ver: Optional[EquivResult] = None
         best_win_steps: List[Dict[str, Any]] = []
         best_win_compiler = "local_peephole"
+        used_obf_window = False
 
+        # 1. Pure white-box peephole search across extracted causal-convex windows (NEVER black-box luwu/pyzx_full!)
         for win in wins:
             w_dsl = win.subcircuit.to_dsl(qubit_prefix=True)
             w_m_in = compute_dsl_metrics(win.subcircuit)
-            port = _run_compiler_portfolio(w_dsl, timeout_s=3.0)
-            comps = port["compilers"]
-            if not comps:
-                continue
-            w_name = min(comps.keys(), key=lambda k: comps[k]["metrics"]["J"])
-            w_res = comps[w_name]
-            if w_res["metrics"]["J"] < w_m_in["J"]:
-                ver_w = verify_circuit_equiv(w_dsl, w_res["dsl"], mode="auto", timeout_s=3.0)
-                if ver_w.equivalent and ver_w.oracle_tier in {"V-L1", "V-L2"}:
-                    chosen_win = win
-                    best_win_dsl = w_res["dsl"]
-                    best_win_ver = ver_w
-                    best_win_steps = comps.get("local_peephole", {}).get("steps", [])
-                    best_win_compiler = w_name
-                    break
+            c_w_opt, w_steps = instrumented_peephole_optimize(win.subcircuit)
+            w_m_out = compute_dsl_metrics(c_w_opt)
+            if w_steps and w_m_out["J"] < w_m_in["J"]:
+                w_out_dsl = c_w_opt.to_dsl(qubit_prefix=True)
+                nl_w, _ = fast_norm_lev_and_lcs(w_dsl, w_out_dsl)
+                if nl_w <= MAX_WHITEBOX_NORM_LEV:
+                    ver_w = verify_circuit_equiv(w_dsl, w_out_dsl, mode="auto", timeout_s=3.0)
+                    if ver_w.equivalent and ver_w.oracle_tier in {"V-L1", "V-L2"}:
+                        chosen_win = win
+                        w_in_dsl = w_dsl
+                        best_win_dsl = w_out_dsl
+                        best_win_ver = ver_w
+                        best_win_steps = w_steps
+                        best_win_compiler = "local_peephole"
+                        break
 
-        if chosen_win is None or best_win_dsl is None or best_win_ver is None:
+        # 2. Fallback for already-clean real windows: tracked reverse-obfuscation inside the causal-convex window
+        if chosen_win is None:
+            win0 = wins[0]
+            w_clean = instrumented_peephole_optimize(win0.subcircuit)[0]
+            if len(w_clean.gates) < 10:
+                w_clean = win0.subcircuit
+            w_obf, rev_steps = _obfuscate_clifford_t_with_trace(
+                w_clean,
+                rng,
+                n_inserts=rng.randint(2, 4),
+                commute_swaps=rng.randint(4, 10),
+                max_gates=60,
+                max_norm_lev=0.52,
+                qubit_prefix=True,
+            )
+            if rev_steps:
+                cand_in = w_obf.to_dsl(qubit_prefix=True)
+                cand_out = w_clean.to_dsl(qubit_prefix=True)
+                ver_w = verify_circuit_equiv(cand_in, cand_out, mode="auto", timeout_s=3.0)
+                if ver_w.equivalent and ver_w.oracle_tier in {"V-L1", "V-L2"}:
+                    chosen_win = win0
+                    w_in_dsl = cand_in
+                    best_win_dsl = cand_out
+                    best_win_ver = ver_w
+                    best_win_steps = rev_steps
+                    best_win_compiler = "reverse_obfuscation"
+                    used_obf_window = True
+
+        if chosen_win is None or w_in_dsl is None or best_win_dsl is None or best_win_ver is None or not best_win_steps:
             return None
 
-        w_in_dsl = chosen_win.subcircuit.to_dsl(qubit_prefix=True)
-        w_m_in = compute_dsl_metrics(chosen_win.subcircuit)
+        w_m_in = compute_dsl_metrics(w_in_dsl)
         w_m_out = compute_dsl_metrics(best_win_dsl)
+        if w_m_out["J"] >= w_m_in["J"]:
+            return None
 
         if rec_kind == "window_standalone":
-            q3_w_out = dsl_to_qasm3(best_win_dsl)
-            think = _build_compact_cot_think(w_m_in, w_m_out, best_win_compiler, best_win_steps, {}, is_irreducible=False)
-            if _RE_FORBIDDEN_LOOP_PHRASES.search(think):
+            nl_w, lcs_w = fast_norm_lev_and_lcs(w_in_dsl, best_win_dsl)
+            if nl_w > MAX_WHITEBOX_NORM_LEV:
                 return None
-            prompt = (
-                f"Optimize this causal-convex {w_m_in['n_total']}-gate subcircuit window (extracted from a "
-                f"{c_parent.n_qubits}-qubit circuit on active qubits {list(chosen_win.active_qubits)}) "
-                "to minimize J = 10*N_T + 5*N_2Q + 1*N_1Q.\n\n"
-                f"<circuit>\n{w_in_dsl}\n</circuit>"
-            )
-            ans = f"<think>\n{think}\n</think>\n<circuit>\n{best_win_dsl}\n</circuit>\n\n```openqasm3\n{q3_w_out.strip()}\n```"
+            q3_w_out = dsl_to_qasm3(best_win_dsl)
+            think = _format_whitebox_cot(best_win_steps, w_m_in, w_m_out, include_snapshots=True, max_seq_tokens=2200)
+            if (
+                _RE_FORBIDDEN_LOOP_PHRASES.search(think)
+                or is_blackbox_zx_trace(think)
+                or not has_concrete_gate_steps(think)
+            ):
+                return None
+            prompt_msgs = build_unified_qco_messages(w_in_dsl, mode="cot", qubit_prefix=True)
+            prompt = prompt_msgs[1]["content"]
+            ans = f"<think>\n{think}\n</think>\n<circuit>\n{best_win_dsl}\n</circuit>"
             text = f"### Subcircuit Window Optimization (20-60g)\n\n{prompt}\n\n### Verified Rewrite\n\n{ans}\n"
+            is_pretrain = (idx % 2 == 0)
             rec = build_verified_aug_record(
                 source_id="synthetic_track4_window_slices",
-                source_name="AI4S V2 Track 4 Causal-Convex Window Slices",
-                split_role="train_pretrain" if idx % 2 == 0 else "train_sft",
+                source_name="AI4S V2.3 Track 4 White-Box Causal-Convex Window Slices",
+                split_role="train_pretrain" if is_pretrain else "train_sft",
                 subdomain="circuit_optimization",
-                modality="doc_markdown" if idx % 2 == 0 else "qa_benchmark",
-                language="en+openqasm3",
+                modality="doc_markdown" if is_pretrain else "qa_benchmark",
+                language="en+dsl",
                 license_name=lic,
-                stage_tag="stage_2_midtrain" if idx % 2 == 0 else "stage_4_sft",
+                stage_tag="stage_2_midtrain" if is_pretrain else "stage_4_sft",
                 text=text,
                 synthesis_track="track4_windowed_slicing_perturb",
                 v2_bucket="synthetic_track4_windowed",
@@ -3141,6 +3794,7 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
                     "oracle_tier": best_win_ver.oracle_tier,
                     "method": best_win_ver.method,
                     "verified": True,
+                    "winning_compiler": best_win_compiler,
                     "metrics_before": w_m_in,
                     "metrics_after": w_m_out,
                     "delta_j": int(w_m_out["J"] - w_m_in["J"]),
@@ -3149,27 +3803,41 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
                     "record_kind": rec_kind,
                     "difficulty_bucket": "easy_20_60g",
                     "active_qubits": list(chosen_win.active_qubits),
+                    "messages": prompt_msgs + [{"role": "assistant", "content": ans}],
                     "window_before": w_in_dsl,
                     "window_after": best_win_dsl,
                     "qasm3": q3_w_out,
+                    "norm_lev": round(nl_w, 4),
+                    "lcs_over_out": round(lcs_w, 4),
+                    "has_whitebox_trace": True,
+                    "has_state_tags": bool(_RE_STATE_TAG.search(think)),
+                    "step_count": len(best_win_steps),
                 },
                 seed_source_ids=[seed_source],
                 seed_parent_ids=[seed_parent] if seed_parent else [],
                 parent_id=seed_parent or None,
             )
-            return {"record": rec, "circuits": [w_in_dsl, best_win_dsl, q3_w_out], "has_qasm3": True, "has_cz": ("cz " in w_in_dsl or "cz " in best_win_dsl)}
+            return {
+                "record": rec,
+                "circuits": [w_in_dsl, best_win_dsl, q3_w_out],
+                "has_qasm3": False,
+                "has_cz": ("cz " in w_in_dsl or "cz " in best_win_dsl),
+            }
 
-        # Compositional Window-Patching Trace: splice back PRE . embed(W') . POST & verify V-L4!
-        c_w_out = parse_dsl(best_win_dsl)
-        embedded_out = tuple(
-            Gate(g.name, tuple(chosen_win.active_qubits[q] for q in g.qubits))
-            for g in c_w_out.gates
-        )
-        c_patched = Circuit(
-            n_qubits=c_parent.n_qubits,
-            gates=chosen_win.pre_circuit.gates + embedded_out + chosen_win.post_circuit.gates,
-        )
+        # Compositional White-Box Window-Patching Trace: splice PRE . embed(W') . POST & verify V-L4!
+        def _embed_local_circuit(local_dsl: str) -> Circuit:
+            c_loc = parse_dsl(local_dsl)
+            emb = tuple(Gate(g.name, tuple(chosen_win.active_qubits[q] for q in g.qubits)) for g in c_loc.gates)
+            return Circuit(
+                n_qubits=c_parent.n_qubits,
+                gates=chosen_win.pre_circuit.gates + emb + chosen_win.post_circuit.gates,
+            )
+
+        c_parent_eff = _embed_local_circuit(w_in_dsl) if used_obf_window else c_parent
+        dsl_parent_eff = c_parent_eff.to_dsl(qubit_prefix=True)
+        c_patched = _embed_local_circuit(best_win_dsl)
         patched_dsl = c_patched.to_dsl(qubit_prefix=True)
+
         local_proof = {
             "type": "window_splice",
             "pre_dsl": chosen_win.pre_circuit.to_dsl(qubit_prefix=True),
@@ -3178,45 +3846,65 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
             "window_before": w_in_dsl,
             "window_after": best_win_dsl,
         }
-        ver_full = verify_circuit_equiv(dsl_parent, patched_dsl, mode="V-L4", timeout_s=4.0, local_proof=local_proof)
+        ver_full = verify_circuit_equiv(dsl_parent_eff, patched_dsl, mode="V-L4", timeout_s=4.0, local_proof=local_proof)
         if not ver_full.equivalent:
             return None
 
-        m_parent_in = compute_dsl_metrics(c_parent)
+        m_parent_in = compute_dsl_metrics(c_parent_eff)
         m_parent_out = compute_dsl_metrics(c_patched)
         if m_parent_out["J"] >= m_parent_in["J"]:
             return None
+        nl_p, lcs_p = fast_norm_lev_and_lcs(dsl_parent_eff, patched_dsl)
+        if nl_p > MAX_WHITEBOX_NORM_LEV:
+            return None
         diff_bucket = _difficulty_bucket(m_parent_in["n_total"])
 
-        w_lo, w_hi = chosen_win.gate_indices[0], chosen_win.gate_indices[-1]
-        think_patch = (
-            f"Profile: {m_parent_in['n_qubits']} qubits, {m_parent_in['n_total']} gates (J={m_parent_in['J']}, bucket={diff_bucket}).\n"
-            f"Window Selection: isolated causal-convex window [{w_lo}:{w_hi}] ({w_m_in['n_total']} gates) on active qubits "
-            f"{[f'q{q}' for q in chosen_win.active_qubits]} (k={len(chosen_win.active_qubits)} <= 10).\n"
-            f"Local Rewrite ({best_win_compiler}, {best_win_ver.oracle_tier}): window J {w_m_in['J']} -> {w_m_out['J']} "
-            f"(dN_T={w_m_out['n_t'] - w_m_in['n_t']:+d}, dN_2Q={w_m_out['n_2q'] - w_m_in['n_2q']:+d}, dJ={w_m_out['J'] - w_m_in['J']:+d}).\n"
-            f"Splice Verification ({ver_full.oracle_tier}): PRE . embed(W') . POST preserves exact global unitary; "
-            f"total circuit J: {m_parent_in['J']} -> {m_parent_out['J']} (dJ={m_parent_out['J'] - m_parent_in['J']:+d})."
+        # Lift every local window step into parent-space qubit labels and verified parent-space `<state>` snapshots
+        parent_steps: List[Dict[str, Any]] = []
+        active_lbl = ", ".join(f"q{q}" for q in chosen_win.active_qubits)
+        for st in best_win_steps:
+            c_step_bef = _embed_local_circuit(st["dsl_before"])
+            c_step_aft = _embed_local_circuit(st["dsl_after"])
+            m_sb = compute_dsl_metrics(c_step_bef)
+            m_sa = compute_dsl_metrics(c_step_aft)
+            lifted_desc = _rewrite_rule_qubits(str(st.get("description") or ""), chosen_win.active_qubits)
+            # Replace local window J range in description with exact parent-circuit J range
+            lifted_desc = re.sub(r"\[J:\s*\d+\s*->\s*\d+\]", f"[J: {m_sb['J']} -> {m_sa['J']}]", lifted_desc)
+            if f"[J: {m_sb['J']} -> {m_sa['J']}]" not in lifted_desc:
+                lifted_desc = f"{lifted_desc} [J: {m_sb['J']} -> {m_sa['J']}]"
+            parent_steps.append(
+                {
+                    "pass": st.get("pass", "window_local_rewrite"),
+                    "description": f"On active qubits [{active_lbl}]: {lifted_desc}",
+                    "dsl_before": c_step_bef.to_dsl(qubit_prefix=True),
+                    "dsl_after": c_step_aft.to_dsl(qubit_prefix=True),
+                    "metrics_before": m_sb,
+                    "metrics_after": m_sa,
+                }
+            )
+
+        think_patch = _format_whitebox_cot(
+            parent_steps,
+            m_parent_in,
+            m_parent_out,
+            include_snapshots=True,
+            max_seq_tokens=2750,
         )
-        if _RE_FORBIDDEN_LOOP_PHRASES.search(think_patch):
+        if (
+            _RE_FORBIDDEN_LOOP_PHRASES.search(think_patch)
+            or is_blackbox_zx_trace(think_patch)
+            or not has_concrete_gate_steps(think_patch)
+        ):
             return None
 
-        prompt = (
-            f"Apply compositional windowed optimization to this {m_parent_in['n_total']}-gate Clifford+T circuit "
-            f"(difficulty bucket: `{diff_bucket}`): identify a reducible causal-convex subcircuit window (20-60g), "
-            "optimize it locally, and splice back the verified patched circuit.\n\n"
-            f"<circuit>\n{dsl_parent}\n</circuit>"
-        )
-        ans = (
-            f"<think>\n{think_patch}\n</think>\n"
-            f"Window before (`{len(chosen_win.active_qubits)}q` active):\n<circuit>\n{w_in_dsl}\n</circuit>\n"
-            f"Window after (`dJ={w_m_out['J'] - w_m_in['J']:+d}`):\n<circuit>\n{best_win_dsl}\n</circuit>\n"
-            f"Patched circuit (`J={m_parent_out['J']}`):\n<circuit>\n{patched_dsl}\n</circuit>"
-        )
+        w_lo, w_hi = chosen_win.gate_indices[0], chosen_win.gate_indices[-1]
+        prompt_msgs = build_unified_qco_messages(dsl_parent_eff, mode="cot", qubit_prefix=True)
+        prompt = prompt_msgs[1]["content"]
+        ans = f"<think>\n{think_patch}\n</think>\n<circuit>\n{patched_dsl}\n</circuit>"
         text = f"### Compositional Window-Patching Optimization ({diff_bucket})\n\n{prompt}\n\n### Verified Solution\n\n{ans}\n"
         rec = build_verified_aug_record(
             source_id="synthetic_track4_window_patching",
-            source_name="AI4S V2 Track 4 Compositional Window-Patching Traces",
+            source_name="AI4S V2.3 Track 4 White-Box Window-Patching Traces",
             split_role="train_sft",
             subdomain="circuit_optimization",
             modality="qa_benchmark",
@@ -3231,6 +3919,7 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
                 "oracle_tier": ver_full.oracle_tier,
                 "method": ver_full.method,
                 "verified": True,
+                "winning_compiler": best_win_compiler,
                 "window_oracle_tier": best_win_ver.oracle_tier,
                 "metrics_before": m_parent_in,
                 "metrics_after": m_parent_out,
@@ -3241,77 +3930,85 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
                 "difficulty_bucket": diff_bucket,
                 "active_qubits": list(chosen_win.active_qubits),
                 "window_span": [w_lo, w_hi],
-                "messages": [{"role": "user", "content": prompt}, {"role": "assistant", "content": ans}],
-                "circuit_in": dsl_parent,
+                "messages": prompt_msgs + [{"role": "assistant", "content": ans}],
+                "circuit_in": dsl_parent_eff,
                 "window_before": w_in_dsl,
                 "window_after": best_win_dsl,
                 "patched_circuit": patched_dsl,
+                "norm_lev": round(nl_p, 4),
+                "lcs_over_out": round(lcs_p, 4),
+                "has_whitebox_trace": True,
+                "has_state_tags": bool(_RE_STATE_TAG.search(think_patch)),
+                "step_count": len(parent_steps),
             },
             seed_source_ids=[seed_source],
             seed_parent_ids=[seed_parent] if seed_parent else [],
             parent_id=seed_parent or None,
         )
-        return {"record": rec, "circuits": [dsl_parent, w_in_dsl, best_win_dsl, patched_dsl], "has_qasm3": False, "has_cz": ("cz " in dsl_parent or "cz " in patched_dsl)}
+        return {
+            "record": rec,
+            "circuits": [dsl_parent_eff, w_in_dsl, best_win_dsl, patched_dsl],
+            "has_qasm3": False,
+            "has_cz": ("cz " in dsl_parent_eff or "cz " in patched_dsl),
+        }
 
-    # Structural Perturbation Curriculum (`60-100g`, `100-160g`, `160-240g`)
-    # 1. Start from clean circuit -> random qubit permutation pi -> commuting layer shuffle -> obfuscation
+    # Structural Perturbation Curriculum (`60-100g`, `100-160g`, `160-240g`) — 100% White-Box Gate-Level Trace!
     n = c_parent.n_qubits
     perm = list(range(n))
     rng.shuffle(perm)
     c_clean = _permute_qubits(c_parent, perm)
     c_clean = instrumented_peephole_optimize(c_clean)[0]
     m_clean = compute_dsl_metrics(c_clean)
+    if len(c_clean.gates) < 12:
+        return None
 
-    # Choose perturbation intensity to hit target difficulty bucket cleanly
     target_lo, target_hi = {
         "60-100g": (60, 99),
         "100-160g": (100, 159),
         "160-240g": (160, 240),
     }.get(target_bucket, (60, 100))
 
-    needed = max(4, (target_lo + target_hi) // 2 - m_clean["n_total"])
-    n_ins = max(3, min(30, needed // 3))
-    c_pert = _obfuscate_clifford_t_circuit(c_clean, rng, n_inserts=n_ins, commute_swaps=max(20, n_ins * 4))
-    c_pert = _commuting_layer_shuffle(c_pert, rng, swaps=25)
+    needed = max(6, (target_lo + target_hi) // 2 - m_clean["n_total"])
+    n_ins = max(3, min(14, needed // 3))
+    c_pert, rev_steps = _obfuscate_clifford_t_with_trace(
+        c_clean,
+        rng,
+        n_inserts=n_ins,
+        commute_swaps=max(12, n_ins * 3),
+        max_gates=target_hi,
+        max_norm_lev=0.52,
+        qubit_prefix=True,
+    )
+    if not rev_steps:
+        return None
     m_pert = compute_dsl_metrics(c_pert)
-
     if m_pert["J"] <= m_clean["J"]:
         return None
     dsl_pert = c_pert.to_dsl(qubit_prefix=True)
     dsl_clean = c_clean.to_dsl(qubit_prefix=True)
+    nl_pert, lcs_pert = fast_norm_lev_and_lcs(dsl_pert, dsl_clean)
+    if nl_pert > MAX_WHITEBOX_NORM_LEV:
+        return None
 
     # Formally verify C_pert == C_clean!
     ver = verify_circuit_equiv(dsl_pert, dsl_clean, mode="auto", timeout_s=4.0)
     if not ver.equivalent:
-        # For wide n > 10 when V-L3 unavailable locally, verify exact recovery via instrumented peephole on small active windows
-        if n > 10:
-            # Verify via exact step-by-step inverse recovery when peephole recovers c_clean
-            c_rec, _ = instrumented_peephole_optimize(c_pert)
-            if compute_dsl_metrics(c_rec)["J"] < m_pert["J"]:
-                ver = verify_circuit_equiv(dsl_pert, c_rec.to_dsl(), mode="auto", timeout_s=4.0)
-                if ver.equivalent:
-                    dsl_clean = c_rec.to_dsl(qubit_prefix=True)
-                    m_clean = compute_dsl_metrics(c_rec)
-        if not ver.equivalent:
-            return None
+        return None
 
     actual_bucket = _difficulty_bucket(m_pert["n_total"])
-    # Also compute OpenQASM 3.0 view for half of perturbation records (keeps high QASM3 coverage!)
-    include_q3 = (idx % 2 == 0 and m_pert["n_total"] <= 120)
+    think = _format_whitebox_cot(rev_steps, m_pert, m_clean, include_snapshots=True, max_seq_tokens=2750)
+    if (
+        _RE_FORBIDDEN_LOOP_PHRASES.search(think)
+        or is_blackbox_zx_trace(think)
+        or not has_concrete_gate_steps(think)
+    ):
+        return None
+
+    is_sft = (idx % 3 != 0)
+    include_q3 = (not is_sft and m_pert["n_total"] <= 120)
     q3_clean = dsl_to_qasm3(dsl_clean) if include_q3 else ""
-    think = (
-        f"Profile: {m_pert['n_qubits']} qubits, {m_pert['n_total']} gates (J={m_pert['J']}, difficulty={actual_bucket}).\n"
-        f"Structure: non-local commuting layers separate inverse gate pairs, H-CZ-H basis wraps, and opposite phase gadgets.\n"
-        f"Recovery: commute Z-diagonal/disjoint gates to bring cancelling pairs adjacent, collapse Clifford conjugations, "
-        f"and recover canonical target (N_T: {m_pert['n_t']}->{m_clean['n_t']}, N_2Q: {m_pert['n_2q']}->{m_clean['n_2q']}, "
-        f"J: {m_pert['J']}->{m_clean['J']}, dJ={m_clean['J'] - m_pert['J']:+d}).\n"
-        f"Verification: exact equivalence confirmed ({ver.oracle_tier})."
-    )
-    prompt = (
-        f"Recover the simplified equivalent circuit from this structurally perturbed {m_pert['n_total']}-gate "
-        f"Clifford+T circuit (`difficulty_bucket={actual_bucket}`), minimizing J = 10*N_T + 5*N_2Q + 1*N_1Q.\n\n"
-        f"<circuit>\n{dsl_pert}\n</circuit>"
-    )
+    prompt_msgs = build_unified_qco_messages(dsl_pert, mode="cot", qubit_prefix=True)
+    prompt = prompt_msgs[1]["content"]
     ans = f"<think>\n{think}\n</think>\n<circuit>\n{dsl_clean}\n</circuit>"
     if include_q3:
         ans += f"\n\nOpenQASM 3.0:\n```openqasm3\n{q3_clean.strip()}\n```"
@@ -3319,13 +4016,13 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
     text = f"### Structural Perturbation & Symmetry Recovery ({actual_bucket})\n\n{prompt}\n\n### Verified Solution\n\n{ans}\n"
     rec = build_verified_aug_record(
         source_id="synthetic_track4_structural_perturb",
-        source_name="AI4S V2 Track 4 Structural Perturbation Curriculum",
-        split_role="train_sft" if idx % 3 != 0 else "train_pretrain",
+        source_name="AI4S V2.3 Track 4 White-Box Structural Perturbation Curriculum",
+        split_role="train_sft" if is_sft else "train_pretrain",
         subdomain="circuit_optimization",
-        modality="qa_benchmark" if idx % 3 != 0 else "doc_markdown",
+        modality="qa_benchmark" if is_sft else "doc_markdown",
         language="en+openqasm3" if include_q3 else "en+dsl",
         license_name=lic,
-        stage_tag="stage_4_sft" if idx % 3 != 0 else "stage_2_midtrain",
+        stage_tag="stage_4_sft" if is_sft else "stage_2_midtrain",
         text=text,
         synthesis_track="track4_windowed_slicing_perturb",
         v2_bucket="synthetic_track4_windowed",
@@ -3334,6 +4031,7 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
             "oracle_tier": ver.oracle_tier,
             "method": ver.method,
             "verified": True,
+            "winning_compiler": "reverse_obfuscation",
             "perturbation_ops": ["qubit_relabel", "commuting_layer_shuffle", "obfuscated_inverse_insertion"],
             "metrics_before": m_pert,
             "metrics_after": m_clean,
@@ -3343,16 +4041,26 @@ def _track4_worker_impl(task: Tuple[int, str, str, str, str, str, int, str]) -> 
             "record_kind": rec_kind,
             "difficulty_bucket": actual_bucket,
             "qubit_permutation": perm,
-            "messages": [{"role": "user", "content": prompt}, {"role": "assistant", "content": ans}],
+            "messages": prompt_msgs + [{"role": "assistant", "content": ans}],
             "circuit_in": dsl_pert,
             "circuit_out": dsl_clean,
             "qasm3": q3_clean or None,
+            "norm_lev": round(nl_pert, 4),
+            "lcs_over_out": round(lcs_pert, 4),
+            "has_whitebox_trace": True,
+            "has_state_tags": bool(_RE_STATE_TAG.search(think)),
+            "step_count": len(rev_steps),
         },
         seed_source_ids=[seed_source],
         seed_parent_ids=[seed_parent] if seed_parent else [],
         parent_id=seed_parent or None,
     )
-    return {"record": rec, "circuits": [dsl_pert, dsl_clean] + ([q3_clean] if q3_clean else []), "has_qasm3": include_q3, "has_cz": ("cz " in dsl_pert or "cz " in dsl_clean)}
+    return {
+        "record": rec,
+        "circuits": [dsl_pert, dsl_clean] + ([q3_clean] if q3_clean else []),
+        "has_qasm3": include_q3,
+        "has_cz": ("cz " in dsl_pert or "cz " in dsl_clean),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -3561,13 +4269,12 @@ def _build_track3_tasks(
 
         nq = rng.randint(3, 10)
         base_g = rng.randint(18, 62) if rec_kind != "irreducible" else rng.randint(16, 44)
-        base_c = _generate_random_clifford_t_circuit(nq, base_g, rng)
-        if rec_kind != "irreducible":
-            n_ins = rng.randint(3, 10)
-            circ = _obfuscate_clifford_t_circuit(base_c, rng, n_inserts=n_ins, commute_swaps=rng.randint(8, 25))
-            if len(circ.gates) > 160:
-                circ = Circuit(nq, circ.gates[:160])
+        base_c = _generate_domain_balanced_clifford_t(nq, base_g, rng)
+        if rec_kind == "compiler_comparison":
+            n_ins = rng.randint(3, 8)
+            circ = _obfuscate_clifford_t_circuit(base_c, rng, n_inserts=n_ins, commute_swaps=rng.randint(8, 20))
         else:
+            # For `compact_cot`, `_track3_worker_impl` performs tracked white-box obfuscation with `<state>` snapshots!
             circ = base_c
 
         tasks.append((idx, rec_kind, circ.to_dsl(qubit_prefix=True), "synthetic_track3_generator", "", "Apache-2.0", seed + 300000 + idx * 17))
@@ -3616,19 +4323,19 @@ def _build_track4_tasks(
             rec_kind = "window_patch"
             nq = rng.randint(5, 14)
             base_g = {"60-100g": 55, "100-160g": 90, "160-240g": 135}[tb]
-            base_c = _generate_random_clifford_t_circuit(nq, base_g, rng)
-            parent_c = _obfuscate_clifford_t_circuit(base_c, rng, n_inserts=rng.randint(6, 14), commute_swaps=24)
+            base_c = _generate_domain_balanced_clifford_t(nq, base_g, rng)
+            parent_c = _obfuscate_clifford_t_circuit(base_c, rng, n_inserts=rng.randint(6, 12), commute_swaps=20)
         elif mod10 < 6:
             rec_kind = "window_standalone"
             nq = rng.randint(5, 12)
-            base_c = _generate_random_clifford_t_circuit(nq, rng.randint(45, 95), rng)
+            base_c = _generate_domain_balanced_clifford_t(nq, rng.randint(45, 95), rng)
             parent_c = _obfuscate_clifford_t_circuit(base_c, rng, n_inserts=rng.randint(5, 10), commute_swaps=16)
         else:
             rec_kind = "perturb_curriculum"
             # Keep n <= 10 so exact V-L2 verifies ALL perturbation buckets unconditionally (even without QCEC!)
             nq = rng.randint(4, 10)
-            base_g = {"60-100g": rng.randint(40, 62), "100-160g": rng.randint(75, 115), "160-240g": rng.randint(125, 175)}[tb]
-            parent_c = _generate_random_clifford_t_circuit(nq, base_g, rng)
+            base_g = {"60-100g": rng.randint(46, 68), "100-160g": rng.randint(82, 120), "160-240g": rng.randint(135, 180)}[tb]
+            parent_c = _generate_domain_balanced_clifford_t(nq, base_g, rng)
 
         tasks.append((idx, rec_kind, parent_c.to_dsl(qubit_prefix=True), "synthetic_track4_generator", "", "Apache-2.0", seed + 400000 + idx * 29, tb))
         idx += 1

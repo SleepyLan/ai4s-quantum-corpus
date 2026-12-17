@@ -10,7 +10,7 @@
 
 因此，本语料库严格采用**神经—符号分离**原则：
 
-1. **零 LLM 幻觉主干**：全部 **75,691 条（73.72M Qwen3 tokens）**核心合成样本均由确定性编译器、符号重写引擎与真实运行沙箱生成，并经严格数学等价校验或 Python AST/沙箱执行通过后才允许落盘。
+1. **零 LLM 幻觉主干**：全部 **75,691 条（83.88M Qwen3 tokens）**核心合成样本均由确定性编译器、符号重写引擎与真实运行沙箱生成，并经严格数学等价校验或 Python AST/沙箱执行通过后才允许落盘。
 2. **LLM 改写独立隔离**：基于 `Qwen3-8B`（关闭思维链模式）对学术散文进行的复述改写实验集（`843` 条 / `0.47M` tokens）单独存放在 `synthetic_ablation/`，默认不参与训练，仅用于可控 A/B 消融验证。
 
 ---
@@ -20,9 +20,9 @@
 | 合成模块 | 对应实现文件 | 解决的数据缺口 | 核心构造方法 |
 | :--- | :--- | :--- | :--- |
 | **1. 多方言电路等价互译** | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) | 原始公开电路 98% 为旧版 OpenQASM 2.0 + `CX`，极缺 OpenQASM 3.0 与中性原子原生 `{CZ, Rx, Ry, Rz}` 门集 | 将同一电路确定性编译为 OpenQASM 2.0 / OpenQASM 3.0 / 原生 CZ / QCO DSL 四种等价视图，参考 Multi-View Augmentation（Allen-Zhu & Li, ICML 2024）提升闭卷提取能力 |
-| **2. 量子门代数公理与纠错对比** | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) | 预训练模型缺乏底层 Clifford+T / CZ 门代数消去与错题辨识能力 | 构造正样本代数恒等式练习，并程序化注入真实非等价错误（验证确不等价）生成「诊断错误 → 给出修复」对比轨迹（参考 Retry Data, Ye et al. 2024；Critique Fine-Tuning, 2025） |
-| **3. 紧凑思维链（CoT）电路优化轨迹** | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) | 冗长无序思维链易诱发 RL 阶段循环爆炸（OctoThinker 2025；Pipis et al. 2025） | 利用多编译器（PyZX / Qiskit O3 / LuWu / 局部窥孔引擎）生成严格降代价重写序列，将 `<think>` 控制在 `200–1,200` tokens（零自我怀疑循环），并混入 `835` 条不可约最简电路证书防止过度改写 |
-| **4. 大电路局部窗口切片与扰动恢复** | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) | 全电路端到端微调在 120–240+ 门长电路上难以泛化 | 基于因果凸窗口（`20–60` 门）进行局部子电路切片优化与无缝回拼（Least-to-Most / DeepSeek-Prover-V2 递归分解思想），辅以等价保持的结构扰动恢复训练 |
+| **2. 量子门代数公理与纠错对比** | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) | 预训练模型缺乏底层 Clifford+T / CZ 门代数消去与错题辨识能力 | 构造正样本代数恒等式练习（SFT 严格降代价 `dJ < 0`、带实例化具体比特门级步骤且 `norm_lev ≤ 0.55`），并程序化注入真实非等价错误（验证确不等价）生成「诊断错误 → 给出修复」对比轨迹（参考 Retry Data, Ye et al. 2024；Critique Fine-Tuning, 2025） |
+| **3. 门级白盒 CoT 电路优化轨迹** | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) | 黑盒全局 ZX 跳转（`norm_lev ~ 0.83`）难以自回归学习，且无步骤摘要与原样复制易诱发 SFT 坍塌 | CPT 保留多编译器对比案例；SFT 全部采用可追溯的局部窥孔与逆向扰动白盒重写（具体门+比特操作 + 经校验的中间 `<state>` 电路快照，`norm_lev ≤ 0.55`，`<think> ≤ 1,200` tok、零黑盒跳转与自疑循环）；`794` 条最简不动点证书独立拆分不默认混入 |
+| **4. 大电路局部窗口切片与扰动恢复** | [`pipeline/aug_tracks_1_4.py`](../pipeline/aug_tracks_1_4.py) | 全电路端到端微调在 120–240+ 门长电路上难以泛化 | 基于因果凸窗口（`20–60` 门）进行白盒局部切片优化与父空间回拼（Least-to-Most / DeepSeek-Prover-V2 递归分解思想），所有窗口切片、父电路回拼与结构扰动均输出具体父比特门级步骤与中间 `<state>` 快照，彻底杜绝纯元数据摘要模板 |
 | **5. 跨模态知识、SDK 迁移与中性原子编译** | [`pipeline/aug_track5_knowledge.py`](../pipeline/aug_track5_knowledge.py) | 中性原子源码稀缺、Qiskit 0.x→2.x API 漂移严重、中英量子术语断层、裸电路缺乏结构解释 | 涵盖跨模态文档代码对齐、Qiskit `2.6.3` 沙箱验证迁移、AST 边界完整的中性原子编译代码、5 主题簇内中英术语桥、原生 CZ 分解与里德堡并行调度、裸电路结构等价推理，以及高质量学术问答与无图注论文推导 |
 
 ---
@@ -55,7 +55,8 @@
 
 ## 五、多阶段配比与防遗忘理论依据
 
-- **精确词元加权与重复轮次上限**：按 `Qwen3` 真实 token 数加权采样，并依据 Muennighoff et al.（*Scaling Data-Constrained Language Models*）将全库每个分片跨三阶段 CPT 的累计有效轮次严格控制在 **`≤ 4.0×`**（实测最高 `3.419×`），避免小分片过采样退化。
+- **精确词元加权与重复轮次上限**：按 `Qwen3` 真实 token 数加权采样，并依据 Muennighoff et al.（*Scaling Data-Constrained Language Models*）将全库每个分片跨三阶段 CPT 的累计有效轮次严格控制在 **`≤ 4.0×`**（实测最高 `3.215×`），避免小分片过采样退化。
+- **白盒 CoT 可学习性与防坍塌门禁**：在 SFT 导出阶段（[`pipeline/v2_export_posttrain.py`](../pipeline/v2_export_posttrain.py)）强制拦截所有无 `<state>` 快照的全局黑盒 ZX 跳转、无具体门操作的纯元数据摘要、高编辑距离跳变（`norm_lev > 0.55`）与 OpenQASM/DSL 提示格式错位，并将最简不动点证书拆至独立可选文件，同步导出「白盒电路 CoT + 量子 SDK/互译」统一纯净训练集（`stage4_sft_unified_clean.jsonl.zst`）。
 - **阶段递进与雪球回放**：参照 Qwen3、Meta LLM Compiler、NVIDIA Nemotron Priming 与 Abbes (2025)，采用 **8K 基础打底 → 16K 专精中训 → 32K WSD 余弦退火**三阶段递进；后两阶段保留 `≥17%–20%` 基础代码/文档雪球回放，且每阶段前 15% 步采用由浅入深难度预热（Zhang et al., EACL 2026）。
 - **通用防遗忘回放策略**：参照 Qwen2.5-Coder、DeepSeek-Coder-V2、IBM Qiskit Code Assistant 与 Apple（ICML 2025）遗忘标度律，在 400M 级 CPT 预算下将 25%–30% 回放槽（SFT 为 15%）集中投入 **Python 代码、符号数学与英文 STEM/指令遵循**，同时保护通用能力与促进科学推理正迁移。
 - **长上下文混配护栏**：参照 ProLong（Gao et al. 2024），`>32K` 超长单调电路在 8K/16K 阶段完全隔离，在 32K 退火阶段严格限制在总混合比 `3.2%` 以内。

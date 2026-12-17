@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T17:42:37Z",
+  "generated_at": "2026-12-16T23:42:47Z",
   "scale": "full",
   "seed": 20261215,
   "workers": 8,
@@ -14,7 +14,7 @@
     "mqt_qcec": true,
     "pytket": true,
     "luwu": true,
-    "zstandard": false,
+    "zstandard": true,
     "zstd_cli": true
   },
   "anti_leakage_guard": {
@@ -34,30 +34,30 @@
     "track2": {
       "track": "track2",
       "output_file": "track2_algebra_axioms_contrastive.jsonl.zst",
-      "file_sha256": "2a279eced267dd6fd196d4409dd1231dc42b251fb2dc7a29c20e4ec0196f3683",
-      "byte_size": 6298494,
+      "file_sha256": "831240b64254455c9f30c3a08b98554dd3e7f496bb564c58a2974d0c7bb3fb53",
+      "byte_size": 6645307,
       "target_count": 22500,
-      "attempted": 23377,
+      "attempted": 23260,
       "verified_pass": 22500,
       "rejected_equiv": 0,
-      "rejected_leakage": 580,
-      "rejected_dup": 297,
+      "rejected_leakage": 495,
+      "rejected_dup": 265,
       "exact_qasm3_rate": 1.0,
-      "cz_rate": 0.4565,
-      "avg_tokens": 268.14,
-      "total_est_tokens": 6033158,
+      "cz_rate": 0.5069,
+      "avg_tokens": 293.01,
+      "total_est_tokens": 6592628,
       "oracle_tiers": {
         "V-L2": 22338,
         "V-L1": 162
       },
-      "elapsed_s": 91.359
+      "elapsed_s": 79.068
     }
   },
   "totals": {
     "verified_pass": 22500,
-    "total_est_tokens": 6033158,
+    "total_est_tokens": 6592628,
     "rejected_equiv": 0,
-    "rejected_leakage": 580,
-    "elapsed_s": 457.102
+    "rejected_leakage": 495,
+    "elapsed_s": 438.197
   }
 }

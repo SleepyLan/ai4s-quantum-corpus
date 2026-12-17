@@ -203,33 +203,39 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
                 ],
             )
 
-            # Synthetic Track 2 (1 SFT axiom + 1 pretrain retry)
-            t2_in = "QUBITS 2\nt q0\ntdg q0\nh q1"
-            t2_out = "QUBITS 2\nh q1"
+            # Synthetic Track 2 (1 white-box SFT axiom within norm_lev <= 0.55 + 1 pretrain retry)
+            t2_in = "QUBITS 2\nh q0\ncx q0 q1\nt q0\ntdg q0\ns q1\nh q1"
+            t2_out = "QUBITS 2\nh q0\ncx q0 q1\ns q1\nh q1"
             _write_shard(
                 v2_root / "synthetic" / "track2" / "track2_algebra_axioms_contrastive.jsonl.zst",
                 [
                     _mk_rec(
                         source_id="t2_ax",
                         source_path="t2/0.md",
-                        text="### Question\nSimplify.\n\n### Verified Answer\nRule: T*Tdg=I\n<circuit>\nQUBITS 2\nh q1\n</circuit>",
+                        text="### Question\nSimplify.\n\n### Verified Answer\n<think>\nInitial circuit metrics: N_T=2, N_2Q=1, N_1Q=3, J=28.\nStep 1: Cancel inverse Z-phase pair `t q0; tdg q0 -> I` [J: 28 -> 8].\nFinal verified metrics: N_T=0, N_2Q=1, N_1Q=3, J=8 (Delta J = 20).\n</think>\n<circuit>\nQUBITS 2\nh q0; cx q0 q1; s q1; h q1\n</circuit>",
                         split_role="train_sft",
                         modality="qa_benchmark",
                         structured={
                             "subkind": "2A_axiom",
                             "dsl_in": t2_in,
                             "dsl_out": t2_out,
-                            "messages": [{"role": "user", "content": "Simplify t q0; tdg q0; h q1"}, {"role": "assistant", "content": "Rule: T*Tdg=I\n<circuit>\nQUBITS 2\nh q1\n</circuit>"}],
+                            "messages": [
+                                {"role": "user", "content": "Simplify t q0; tdg q0"},
+                                {
+                                    "role": "assistant",
+                                    "content": "<think>\nInitial circuit metrics: N_T=2, N_2Q=1, N_1Q=3, J=28.\nStep 1: Cancel inverse Z-phase pair `t q0; tdg q0 -> I` [J: 28 -> 8].\nFinal verified metrics: N_T=0, N_2Q=1, N_1Q=3, J=8 (Delta J = 20).\n</think>\n<circuit>\nQUBITS 2\nh q0; cx q0 q1; s q1; h q1\n</circuit>",
+                                },
+                            ],
                         },
-                        verification={"metrics_before": {"J": 21, "n_total": 3}, "metrics_after": {"J": 1, "n_total": 1}},
+                        verification={"metrics_before": {"J": 28, "n_total": 6}, "metrics_after": {"J": 8, "n_total": 4}},
                     ),
                     _mk_rec(source_id="t2_pre", source_path="t2/1.md", text="Retry trace doc.", split_role="train_pretrain"),
                 ],
             )
 
-            # Synthetic Track 3: 1 reducible SFT, 1 irreducible fixed-point SFT, 1 non-improving teacher (j_after==j_in), 1 leaked relabeled SFT, 1 pretrain
-            t3_in = "QUBITS 2\nh q0\nh q0\ncx q0 q1\ncx q0 q1\ns q0"
-            t3_out = "QUBITS 2\ns q0"
+            # Synthetic Track 3: 1 white-box reducible SFT, 1 irreducible fixed-point SFT (separated!), 1 non-improving pretrain, 1 leaked relabeled SFT, 1 pretrain
+            t3_in = "QUBITS 2\nh q0\nh q0\ncx q0 q1\nt q1\ns q0\nh q1\ncz q0 q1\ns q1"
+            t3_out = "QUBITS 2\ncx q0 q1\nt q1\ns q0\nh q1\ncz q0 q1\ns q1"
             t3_irred = "QUBITS 2\nh q0\ncx q0 q1\nt q1"
             t3_nonimp = "QUBITS 2\nh q0\ncz q0 q1\ns q1"
             _write_shard(
@@ -238,7 +244,7 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
                     _mk_rec(
                         source_id="t3_red",
                         source_path="t3/0.md",
-                        text="### Optimization Prompt\nOpt\n\n### Verified Compact CoT Solution\n<think>Cancel H^2 and CX^2</think><circuit>QUBITS 2\ns q0</circuit>",
+                        text="### Optimization Prompt\nOpt\n\n### Verified Compact CoT Solution\n<think>\nStep 1: Cancel self-inverse pair `h q0; h q0 -> I` [J: 25 -> 23].\n</think>\n<circuit>\nQUBITS 2\ncx q0 q1; t q1; s q0; h q1; cz q0 q1; s q1\n</circuit>",
                         split_role="train_sft",
                         modality="qa_benchmark",
                         structured={
@@ -246,9 +252,15 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
                             "difficulty_bucket": "easy_20_60g",
                             "dsl_in": t3_in,
                             "dsl_out": t3_out,
-                            "messages": [{"role": "user", "content": "Opt t3"}, {"role": "assistant", "content": "<think>\nCancel H^2 and CX^2\n</think>\n<circuit>\nQUBITS 2\ns q0\n</circuit>"}],
+                            "messages": [
+                                {"role": "user", "content": "Opt t3"},
+                                {
+                                    "role": "assistant",
+                                    "content": "<think>\nInitial circuit metrics: N_T=1, N_2Q=2, N_1Q=5, J=25.\nStep 1: Cancel self-inverse pair `h q0; h q0 -> I` [J: 25 -> 23].\nFinal verified metrics: N_T=1, N_2Q=2, N_1Q=3, J=23 (Delta J = 2).\n</think>\n<circuit>\nQUBITS 2\ncx q0 q1; t q1; s q0; h q1; cz q0 q1; s q1\n</circuit>",
+                                },
+                            ],
                         },
-                        verification={"is_irreducible_certificate": False, "metrics_before": {"J": 13, "n_total": 5}, "metrics_after": {"J": 1, "n_total": 1}},
+                        verification={"is_irreducible_certificate": False, "metrics_before": {"J": 25, "n_total": 8}, "metrics_after": {"J": 23, "n_total": 6}},
                     ),
                     _mk_rec(
                         source_id="t3_irred",
@@ -297,55 +309,59 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
                 ],
             )
 
-            # Synthetic Track 4: window_slice WITHOUT structured.messages, medium 71g, hard 131g
-            med_in = "QUBITS 2\n" + "\n".join(["t q0", "tdg q0"] * 35) + "\nh q1"  # 71 gates
-            hard_in = "QUBITS 2\n" + "\n".join(["cx q0 q1", "cx q0 q1"] * 65) + "\ns q0"  # 131 gates
+            # Synthetic Track 4: window_standalone WITHOUT structured.messages, white-box medium 71g, white-box hard 131g
+            med_core = ["h q0", "cx q0 q1", "s q1"] * 21  # 63 gates
+            med_in = "QUBITS 2\n" + "\n".join(med_core + ["t q0", "tdg q0"] * 4)  # 71 gates (norm_lev = 8/71 = 0.11)
+            med_out = "QUBITS 2\n" + "\n".join(med_core)
+            hard_core = ["h q0", "cz q0 q1", "s q1"] * 41  # 123 gates
+            hard_in = "QUBITS 2\n" + "\n".join(hard_core + ["cx q0 q1", "cx q0 q1"] * 4)  # 131 gates (norm_lev = 8/131 = 0.06)
+            hard_out = "QUBITS 2\n" + "\n".join(hard_core)
             _write_shard(
                 v2_root / "synthetic" / "track4" / "track4_windowed_slicing_perturb.jsonl.zst",
                 [
                     _mk_rec(
                         source_id="t4_win",
                         source_path="t4/0.md",
-                        text="### Subcircuit Window Optimization (20-60g)\n\nOptimize window:\n<circuit>\nQUBITS 2\nx q0\nx q0\nz q1\n</circuit>\n\n### Verified Rewrite\n\n<think>\nCancel X^2.\n</think>\n<circuit>\nQUBITS 2\nz q1\n</circuit>\n",
+                        text="### Subcircuit Window Optimization (20-60g)\n\nOptimize window:\n<circuit>\nQUBITS 2\nh q0; cx q0 q1; x q0; x q0; z q1; s q1\n</circuit>\n\n### Verified Rewrite\n\n<think>\nStep 1: Cancel self-inverse pair `x q0; x q0 -> I` [J: 10 -> 8].\n</think>\n<circuit>\nQUBITS 2\nh q0; cx q0 q1; z q1; s q1\n</circuit>\n",
                         split_role="train_sft",
                         modality="qa_benchmark",
                         structured={
-                            "record_kind": "window_slice",
+                            "record_kind": "window_standalone",
                             "difficulty_bucket": "easy_20_60g",
-                            "window_before": "QUBITS 2\nx q0\nx q0\nz q1",
-                            "window_after": "QUBITS 2\nz q1",
+                            "window_before": "QUBITS 2\nh q0; cx q0 q1; x q0; x q0; z q1; s q1",
+                            "window_after": "QUBITS 2\nh q0; cx q0 q1; z q1; s q1",
                         },
-                        verification={"metrics_before": {"J": 3, "n_total": 3}, "metrics_after": {"J": 1, "n_total": 1}},
+                        verification={"metrics_before": {"J": 10, "n_total": 6}, "metrics_after": {"J": 8, "n_total": 4}},
                     ),
                     _mk_rec(
                         source_id="t4_med",
                         source_path="t4/1.md",
-                        text="### Structural Perturbation (60-100g)\n\nRecover.\n\n### Verified Solution\n\n<think>\nCancel T/Tdg\n</think>\n<circuit>\nQUBITS 2\nh q1\n</circuit>",
+                        text="### Structural Perturbation (60-100g)\n\nRecover.\n\n### Verified Solution\n\n<think>\nStep 1: Cancel inverse Z-phase pairs `t q0; tdg q0 -> I`.\n</think>\n<circuit>\n" + med_out + "\n</circuit>",
                         split_role="train_sft",
                         modality="qa_benchmark",
                         structured={
                             "record_kind": "structural_perturb",
                             "difficulty_bucket": "60-100g",
                             "circuit_in": med_in,
-                            "circuit_out": "QUBITS 2\nh q1",
-                            "messages": [{"role": "user", "content": "Recover med"}, {"role": "assistant", "content": "<think>\nCancel T/Tdg\n</think>\n<circuit>\nQUBITS 2\nh q1\n</circuit>"}],
+                            "circuit_out": med_out,
+                            "messages": [{"role": "user", "content": "Recover med"}, {"role": "assistant", "content": "<think>\nStep 1: Cancel inverse Z-phase pairs `t q0; tdg q0 -> I`.\n</think>\n<circuit>\n" + med_out + "\n</circuit>"}],
                         },
-                        verification={"metrics_before": {"J": 701, "n_total": 71}, "metrics_after": {"J": 1, "n_total": 1}},
+                        verification={"metrics_before": {"J": 227, "n_total": 71}, "metrics_after": {"J": 147, "n_total": 63}},
                     ),
                     _mk_rec(
                         source_id="t4_hard",
                         source_path="t4/2.md",
-                        text="### Structural Perturbation (100-160g)\n\nRecover.\n\n### Verified Solution\n\n<think>\nCancel CX^2\n</think>\n<circuit>\nQUBITS 2\ns q0\n</circuit>",
+                        text="### Structural Perturbation (100-160g)\n\nRecover.\n\n### Verified Solution\n\n<think>\nStep 1: Cancel self-inverse pairs `cx q0 q1; cx q0 q1 -> I`.\n</think>\n<circuit>\n" + hard_out + "\n</circuit>",
                         split_role="train_sft",
                         modality="qa_benchmark",
                         structured={
                             "record_kind": "structural_perturb",
                             "difficulty_bucket": "100-160g",
                             "circuit_in": hard_in,
-                            "circuit_out": "QUBITS 2\ns q0",
-                            "messages": [{"role": "user", "content": "Recover hard"}, {"role": "assistant", "content": "<think>\nCancel CX^2\n</think>\n<circuit>\nQUBITS 2\ns q0\n</circuit>"}],
+                            "circuit_out": hard_out,
+                            "messages": [{"role": "user", "content": "Recover hard"}, {"role": "assistant", "content": "<think>\nStep 1: Cancel self-inverse pairs `cx q0 q1; cx q0 q1 -> I`.\n</think>\n<circuit>\n" + hard_out + "\n</circuit>"}],
                         },
-                        verification={"metrics_before": {"J": 651, "n_total": 131}, "metrics_after": {"J": 1, "n_total": 1}},
+                        verification={"metrics_before": {"J": 327, "n_total": 131}, "metrics_after": {"J": 287, "n_total": 123}},
                     ),
                 ],
             )
@@ -681,10 +697,16 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
             sft_rep = exp["stage4_sft"]
             rlvr_rep = exp["stage5_rlvr"]
 
-            # Stage 4 SFT unified:
-            # 1(t1) + 1(t2) + 2(t3, leak blocked) + 3(t4) + 8(t5: 5B, 5D, 5E_bloq, 5E_cz, 5F_mnisq, 5G_qcse, 5G_pl, 5B_bad_ast; 5F_leaked & 5E_leaked_na blocked!) + 1(base_tier2_sft qcse) = 16!
+            # Stage 4 SFT unified (V2.3 separates irreducible fixed-point `t3_irred` into dedicated optional file!):
+            # 1(t1) + 1(t2) + 1(t3_red; t3_irred separated, t3_leak blocked) + 3(t4 incl window_standalone!) + 8(t5) + 1(base_tier2_sft qcse) = 15!
             self.assertEqual(sft_rep["policy_mode"], "pure_research_unified")
-            self.assertEqual(sft_rep["totals"]["all_messages_records"], 16)
+            self.assertEqual(sft_rep["totals"]["all_messages_records"], 15)
+            self.assertEqual(sft_rep["totals"]["unified_clean_records"], 15)
+            self.assertEqual(sft_rep["totals"]["sdk_non_qco_records"], 10)  # 1(t1) + 8(t5) + 1(base_tier2_sft)
+            self.assertEqual(sft_rep["totals"]["irreducible_certificates_separated"], 1)
+            self.assertEqual(sft_rep["totals"]["window_standalone_exported"], 1)
+            self.assertEqual(sft_rep["totals"]["blocked_blackbox_zx"], 0)
+            self.assertEqual(sft_rep["totals"]["blocked_metadata_only_steps"], 0)
             self.assertEqual(sft_rep["totals"]["skipped_malformed_records"], 0)
             self.assertEqual(sft_rep["totals"]["leaks_blocked"], 3)  # t3_leak + t5f_leaked (qasm3_in) + t5e_leaked_na (na_cz_qasm3)
             self.assertEqual(sft_rep["totals"]["cjk_records"], 1)
@@ -693,27 +715,42 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
             self.assertEqual(sft_rep["by_track5_subtrack"]["5F"], 1)
             self.assertEqual(sft_rep["by_track5_subtrack"]["5G"], 2)
 
-            # Verify every single row in stage4_sft_all_messages.jsonl.zst has valid canonical messages & 0 leaks
+            # Verify every single row in stage4_sft_all_messages.jsonl.zst has valid canonical messages, non-empty ID & 0 leaks
             msg_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage4_sft" / "stage4_sft_all_messages.jsonl.zst")]
-            self.assertEqual(len(msg_rows), 16)
+            self.assertEqual(len(msg_rows), 15)
             for row in msg_rows:
-                self.assertEqual(len(row["messages"]), 2)
-                self.assertEqual(row["messages"][0]["role"], "user")
-                self.assertEqual(row["messages"][1]["role"], "assistant")
-                self.assertTrue(row["messages"][0]["content"].strip())
-                self.assertTrue(row["messages"][1]["content"].strip())
-                self.assertNotIn(row["source_id"], {"t3_leak", "t5f_leaked", "t5e_leaked_na", "qcb", "zac"})
+                self.assertTrue(row["id"])
+                self.assertGreaterEqual(len(row["messages"]), 2)
+                self.assertEqual(row["messages"][-2]["role"], "user")
+                self.assertEqual(row["messages"][-1]["role"], "assistant")
+                self.assertTrue(row["messages"][-2]["content"].strip())
+                self.assertTrue(row["messages"][-1]["content"].strip())
+                self.assertNotIn(row["source_id"], {"t3_leak", "t3_irred", "t5f_leaked", "t5e_leaked_na", "qcb", "zac"})
 
-            # QCO DSL CoT SFT: strictly untouched by Track 5E-5G -> 1(t2) + 2(t3 incl 1 irreducible) + 3(t4) = 6 records!
-            self.assertEqual(sft_rep["totals"]["qco_dsl_cot_records"], 6)
-            self.assertEqual(sft_rep["totals"]["qco_dsl_cot_irreducible_certificates"], 1)
+            # QCO DSL CoT SFT (V2.3): strictly white-box reducible, 0 irreducible copies -> 1(t2) + 1(t3_red) + 3(t4) = 5 records!
+            self.assertEqual(sft_rep["totals"]["qco_dsl_cot_records"], 5)
+            self.assertEqual(sft_rep["totals"]["qco_dsl_cot_irreducible_certificates"], 0)
             qco_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage4_sft" / "stage4_sft_qco_dsl_cot.jsonl")]
-            self.assertEqual(len(qco_rows), 6)
+            self.assertEqual(len(qco_rows), 5)
             for row in qco_rows:
-                for req_k in ("input_dsl", "target_dsl", "cot_trace", "cot_completion", "prompt", "completion", "j_in", "j_teacher", "canonical_hash", "relabel_hash"):
+                for req_k in ("id", "input_dsl", "target_dsl", "cot_trace", "cot_completion", "messages", "prompt", "completion", "j_in", "j_teacher", "norm_lev", "canonical_hash", "relabel_hash"):
                     self.assertIn(req_k, row)
+                self.assertTrue(row["id"])
+                self.assertLess(row["j_teacher"], row["j_in"])
+                self.assertLessEqual(row["norm_lev"], 0.55)
                 parse_dsl(row["input_dsl"])
                 parse_dsl(row["target_dsl"])
+
+            # Separated irreducible certificates file has exactly 1 record (`t3_irred`)
+            irred_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage4_sft" / "stage4_sft_irreducible_certificates.jsonl")]
+            self.assertEqual(len(irred_rows), 1)
+            self.assertTrue(irred_rows[0]["is_irreducible_certificate"])
+
+            # Unified clean SFT file combines all 5 white-box QCO + 10 SDK/Rosetta/Tier-2 SFT = 15 rows
+            unified_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage4_sft" / "stage4_sft_unified_clean.jsonl.zst")]
+            self.assertEqual(len(unified_rows), 15)
+            self.assertEqual(sum(1 for r in unified_rows if r.get("is_qco")), 5)
+            self.assertEqual(sum(1 for r in unified_rows if not r.get("is_qco")), 10)
 
             # Stage 5 RLVR:
             # - irreducible fixed point excluded (1)
@@ -754,9 +791,183 @@ class TestV2PackagerCalibrationAndExporter(unittest.TestCase):
             sft_t1_rep = json.loads((t1_out / "stage4_sft" / "stage4_sft_export_report.json").read_text(encoding="utf-8"))
             rlvr_t1_rep = json.loads((t1_out / "stage5_rlvr" / "stage5_rlvr_export_report.json").read_text(encoding="utf-8"))
             self.assertEqual(sft_t1_rep["policy_mode"], "tier1_permissive_only")
-            self.assertEqual(sft_t1_rep["totals"]["all_messages_records"], 12)  # excludes 5F_mnisq, 5F_leaked, 5G_qcse, 5G_pl, base_tier2_sft
+            self.assertEqual(sft_t1_rep["totals"]["all_messages_records"], 11)  # excludes 5F_mnisq, 5F_leaked, 5G_qcse, 5G_pl, base_tier2_sft & separated t3_irred
             self.assertNotIn("tier2_research", sft_t1_rep["by_license_tier"])
             self.assertEqual(rlvr_t1_rep["totals"]["code_execution_qiskit2_prompts"], 1)  # only t5b_code
+
+    def test_v2_3_stage4_anti_poison_gate_window_standalone_and_prompt_harmonization(self) -> None:
+        """Regression gate for all 4 V2.2 Stage-4 poisons: bracket/paren black-box ZX, metadata-only summaries,
+        irreducible exact copies, OpenQASM-3.0 prompt mismatch, and Track-4 `window_standalone` recovery."""
+        with tempfile.TemporaryDirectory() as tmp:
+            v2_root = Path(tmp) / "v2"
+            c_in = "QUBITS 2\nh q0; cx q0 q1; h q0; h q0; s q1; cz q0 q1"
+            c_out = "QUBITS 2\nh q0; cx q0 q1; s q1; cz q0 q1"
+            c_high_lev_in = "QUBITS 2\nt q0; tdg q0; h q0; h q0; s q1"
+            c_high_lev_out = "QUBITS 2\ns q1"
+
+            _write_shard(
+                v2_root / "synthetic" / "track3" / "track3_causal_rewrites_compact_cot.jsonl.zst",
+                [
+                    # Poison 1A: bracket `[luwu]` black-box ZX without `<state>`
+                    _mk_rec(
+                        source_id="t3_bb_bracket",
+                        source_path="t3/bb1.md",
+                        text="### Prompt\nOpt\n\n### Response\n<think>Step 1 [luwu]: apply bounded-excursion ZX graph rewriting | (J: 15->13).</think><circuit>QUBITS 2\nh q0; cx q0 q1; s q1; cz q0 q1</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={
+                            "record_kind": "compact_cot",
+                            "dsl_in": c_in,
+                            "dsl_out": c_out,
+                            "messages": [
+                                {"role": "user", "content": "Opt"},
+                                {"role": "assistant", "content": "<think>\nStep 1 [luwu]: apply bounded-excursion ZX graph rewriting | (J: 15->13).\n</think>\n<circuit>\n" + c_out + "\n</circuit>"},
+                            ],
+                        },
+                    ),
+                    # Poison 2: high norm_lev (> 0.55)
+                    _mk_rec(
+                        source_id="t3_high_lev",
+                        source_path="t3/hl.md",
+                        text="### Prompt\nOpt\n\n### Response\n<think>Step 1: Cancel `t q0; tdg q0` and `h q0; h q0`.</think><circuit>QUBITS 2\ns q1</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={
+                            "record_kind": "compact_cot",
+                            "dsl_in": c_high_lev_in,
+                            "dsl_out": c_high_lev_out,
+                            "messages": [
+                                {"role": "user", "content": "Opt"},
+                                {"role": "assistant", "content": "<think>\nStep 1: Cancel `t q0; tdg q0 -> I` and `h q0; h q0 -> I`.\n</think>\n<circuit>\n" + c_high_lev_out + "\n</circuit>"},
+                            ],
+                        },
+                    ),
+                    # Clean white-box record with OpenQASM 3.0 prompt -> MUST be harmonized to DSL prompt!
+                    _mk_rec(
+                        source_id="t3_clean_qasm3_prompt",
+                        source_path="t3/clean.md",
+                        text="### Prompt\nOptimize OpenQASM 3.0\n\n### Response\n<think>Step 1: Cancel `h q0; h q0 -> I`.</think><circuit>QUBITS 2\nh q0; cx q0 q1; s q1; cz q0 q1</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={
+                            "record_kind": "compact_cot",
+                            "dsl_in": c_in,
+                            "dsl_out": c_out,
+                            "messages": [
+                                {"role": "user", "content": "Optimize the following OpenQASM 3.0 circuit:\n```openqasm3\nOPENQASM 3.0;\n```"},
+                                {
+                                    "role": "assistant",
+                                    "content": "<think>\nInitial circuit metrics: N_T=0, N_2Q=2, N_1Q=4, J=14.\nStep 1: Cancel self-inverse pair `h q0; h q0 -> I` [J: 14 -> 12].\n<state>\n" + c_out + "\n</state>\nFinal verified metrics: N_T=0, N_2Q=2, N_1Q=2, J=12 (Delta J = 2).\n</think>\n<circuit>\n" + c_out + "\n</circuit>",
+                                },
+                            ],
+                        },
+                    ),
+                ],
+            )
+            _write_shard(
+                v2_root / "synthetic" / "track4" / "track4_windowed_slicing_perturb.jsonl.zst",
+                [
+                    # Poison 1B: parenthesized `(luwu, V-L2)` black-box ZX in Track 4 window_patch!
+                    _mk_rec(
+                        source_id="t4_bb_paren",
+                        source_path="t4/bb2.md",
+                        text="### Prompt\nOpt\n\n### Response\n<think>Window Selection: [0:5].\nLocal Rewrite (luwu, V-L2): window J 14 -> 12.</think><circuit>QUBITS 2\nh q0; cx q0 q1; s q1; cz q0 q1</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={
+                            "record_kind": "window_patch",
+                            "circuit_in": c_in,
+                            "patched_circuit": c_out,
+                            "messages": [
+                                {"role": "user", "content": "Opt"},
+                                {"role": "assistant", "content": "<think>\nWindow Selection: isolated window [0:5].\nLocal Rewrite (luwu, V-L2): window J 14 -> 12.\n</think>\n<circuit>\n" + c_out + "\n</circuit>"},
+                            ],
+                        },
+                    ),
+                    # Poison 2B: Track 4 perturb 4-line metadata-only prose without concrete gates!
+                    _mk_rec(
+                        source_id="t4_meta_only",
+                        source_path="t4/meta.md",
+                        text="### Prompt\nOpt\n\n### Response\n<think>Structure: non-local commuting layers.\nRecovery: commute Z-diagonal gates.</think><circuit>QUBITS 2\nh q0; cx q0 q1; s q1; cz q0 q1</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={
+                            "record_kind": "perturb_curriculum",
+                            "circuit_in": c_in,
+                            "circuit_out": c_out,
+                            "messages": [
+                                {"role": "user", "content": "Opt"},
+                                {"role": "assistant", "content": "<think>\nProfile: 2 qubits.\nStructure: non-local commuting layers separate inverse gate pairs.\nRecovery: commute Z-diagonal gates to recover canonical target.\n</think>\n<circuit>\n" + c_out + "\n</circuit>"},
+                            ],
+                        },
+                    ),
+                    # Clean `window_standalone` record (was silently dropped in V2.2!)
+                    _mk_rec(
+                        source_id="t4_ws_clean",
+                        source_path="t4/ws.md",
+                        text="### Prompt\nOpt window\n\n### Response\n<think>Step 1: Cancel `h q0; h q0 -> I`.</think><circuit>QUBITS 2\nh q0; cx q0 q1; s q1; cz q0 q1</circuit>",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={
+                            "record_kind": "window_standalone",
+                            "difficulty_bucket": "easy_20_60g",
+                            "window_before": c_in,
+                            "window_after": c_out,
+                            "messages": [
+                                {"role": "user", "content": "Opt window"},
+                                {"role": "assistant", "content": "<think>\nStep 1: Cancel self-inverse pair `h q0; h q0 -> I` [J: 14 -> 12].\n</think>\n<circuit>\n" + c_out + "\n</circuit>"},
+                            ],
+                        },
+                    ),
+                ],
+            )
+            _write_shard(
+                v2_root / "synthetic" / "track5_knowledge" / "track5_crossmodal_migration_zh.jsonl.zst",
+                [
+                    _mk_rec(
+                        source_id="t5_sdk",
+                        source_path="t5/sdk.md",
+                        text="### Instruction\nWrite Qiskit 2.6.3 Bell circuit.\n\n### Response\n```python\nfrom qiskit import QuantumCircuit\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\n```",
+                        split_role="train_sft",
+                        modality="qa_benchmark",
+                        structured={
+                            "task_type": "qiskit_migration",
+                            "messages": [
+                                {"role": "user", "content": "Write Qiskit 2.6.3 Bell circuit."},
+                                {"role": "assistant", "content": "```python\nfrom qiskit import QuantumCircuit\nqc = QuantumCircuit(2)\nqc.h(0)\nqc.cx(0, 1)\n```"},
+                            ],
+                        },
+                        verification={"oracle_tier": "V-Code", "subtrack": "5B", "verified": True},
+                    ),
+                ],
+            )
+
+            exp = export_v2_posttrain(v2_root)
+            s4 = exp["stage4_sft"]["totals"]
+            self.assertEqual(s4["blocked_blackbox_zx"], 2)  # both `[luwu]` AND `(luwu, V-L2)` caught!
+            self.assertEqual(s4["blocked_metadata_only_steps"], 1)
+            self.assertEqual(s4["blocked_high_norm_lev"], 1)
+            self.assertEqual(s4["rebuilt_openqasm3_mismatches"], 1)
+            self.assertEqual(s4["window_standalone_exported"], 1)
+            self.assertEqual(s4["qco_dsl_cot_records"], 2)
+            self.assertEqual(s4["qco_with_state_tags"], 1)
+            self.assertEqual(s4["sdk_non_qco_records"], 1)
+            self.assertEqual(s4["unified_clean_records"], 3)
+
+            # Verify zero OpenQASM 3.0 prompt mismatches remain in exported QCO JSONL!
+            qco_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage4_sft" / "stage4_sft_qco_dsl_cot.jsonl")]
+            self.assertEqual(len(qco_rows), 2)
+            for row in qco_rows:
+                self.assertNotIn("OpenQASM 3.0", row["prompt"])
+                self.assertIn("QUBITS 2", row["prompt"])
+                self.assertEqual(row["messages"][0]["role"], "system")
+                self.assertEqual(row["messages"][1]["role"], "user")
+                self.assertEqual(row["messages"][2]["role"], "assistant")
+
+            # Verify `window_standalone` was ALSO recovered into Stage 5 RLVR!
+            rlvr_rows = [r for _, r in iter_jsonl_safe(v2_root / "exports" / "stage5_rlvr" / "rlvr_circuits_all_reducible.jsonl")]
+            self.assertGreaterEqual(len(rlvr_rows), 1)
+            self.assertTrue(all(r["id"] for r in rlvr_rows))
 
     def test_muennighoff_4x_epoch_guardrail_shrunk_f3b_and_grown_track5(self) -> None:
         """Verify strict <=4.0x cumulative CPT effective epochs across ALL 19 shards after V2.2 cleaning & Track 5 growth."""

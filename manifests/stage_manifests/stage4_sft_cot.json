@@ -3,8 +3,8 @@
   "stage_name": "stage4_sft_cot",
   "description": "Compact verifiable CoT-SFT (strictly split_role=='train_sft', 200-1200 tok <think>, 0 wait-loops) + Clifford+T bug-fix critique + Track 5A-5G (Qiskit 2.x, Neutral-Atom, Circuit Analysis, EN-ZH & curated Tier-2 scientific Q&A) + 15% Scheme-B general/IFEval replay.",
   "schema_version": "1.0.0",
-  "v2_packager_version": "2.2.0",
-  "generated_at": "2026-12-16T06:05:00Z",
+  "v2_packager_version": "2.3.0",
+  "generated_at": "2026-12-17T00:34:19Z",
   "license_policy": "pure_research_unified_tier1_and_tier2",
   "token_basis": "exact_qwen3_tokenizer",
   "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
@@ -15,9 +15,13 @@
     "exclude_train_pretrain": true,
     "allow_tier2_research_sft": true,
     "recommended_exports_dir": "exports/stage4_sft",
+    "recommended_primary_export": "exports/stage4_sft/stage4_sft_unified_clean.jsonl.zst",
     "exports": {
+      "unified_clean_zst": "exports/stage4_sft/stage4_sft_unified_clean.jsonl.zst",
+      "qco_dsl_cot_jsonl": "exports/stage4_sft/stage4_sft_qco_dsl_cot.jsonl",
+      "sdk_non_qco_zst": "exports/stage4_sft/stage4_sft_sdk_non_qco.jsonl.zst",
       "all_messages_zst": "exports/stage4_sft/stage4_sft_all_messages.jsonl.zst",
-      "qco_dsl_cot_jsonl": "exports/stage4_sft/stage4_sft_qco_dsl_cot.jsonl"
+      "irreducible_certificates_optional_jsonl": "exports/stage4_sft/stage4_sft_irreducible_certificates.jsonl"
     }
   },
   "cot_envelope_policy": {
@@ -25,7 +29,11 @@
     "max_think_tokens": 1200,
     "zero_wait_loops": true,
     "require_formal_verifier_pass": true,
-    "include_irreducible_certificates_pct": 8
+    "require_whitebox_gate_steps": true,
+    "forbid_blackbox_zx_without_state": true,
+    "max_norm_lev": 0.55,
+    "include_irreducible_certificates_pct": 0,
+    "irreducible_certificates_policy": "separated_optional_file"
   },
   "replay_slot": {
     "replay_ratio": 0.15,
@@ -34,22 +42,10 @@
     "chinese_general_replay_ratio": 0.0,
     "composition": [
       {
-        "name": "general_concise_reasoning_code_sft",
-        "ratio": 0.1,
+        "name": "general_code_math_ifeval_en_sft",
+        "ratio": 0.15,
         "path": "replay/sft/replay_sft_code_math_ifeval_en.jsonl.zst",
-        "source_dataset": "allenai/tulu-3-sft-mixture (code/math/reasoning)",
-        "materialized": true,
-        "records": 8000,
-        "est_tokens": 3816766,
-        "exact_qwen3_tokens": 4247192,
-        "bytes": 5245265,
-        "sha256": "f365c3ea76a3feb7b8de6861b590fe84a74e19b71159fff034e8841dcb7a46f5"
-      },
-      {
-        "name": "general_instruction_ifeval_guard_en",
-        "ratio": 0.05,
-        "path": "replay/sft/replay_sft_code_math_ifeval_en.jsonl.zst",
-        "source_dataset": "allenai/tulu-3-sft-mixture (precise_if/general)",
+        "source_dataset": "allenai/tulu-3-sft-mixture (40% code / 30% math_reasoning / 20% ifeval_guard / 10% general_en)",
         "materialized": true,
         "records": 8000,
         "est_tokens": 3816766,
@@ -70,10 +66,10 @@
   "summary": {
     "shard_count": 5,
     "total_records": 75691,
-    "explicit_train_sft_records": 35283,
-    "total_est_tokens": 47154861,
-    "total_exact_qwen3_est_tokens": 75147199,
-    "total_exact_qwen3_tokens": 73720458,
+    "explicit_train_sft_records": 34976,
+    "total_est_tokens": 53064194,
+    "total_exact_qwen3_est_tokens": 84824442,
+    "total_exact_qwen3_tokens": 83875195,
     "domain_weight_sum": 0.85,
     "missing_optional_synthetic_tracks": []
   },
@@ -139,12 +135,12 @@
       "bucket_id": "track2_algebra",
       "tier": "tier1_permissive",
       "record_count": 22500,
-      "est_tokens": 6033158,
-      "exact_qwen3_est_tokens": 8398730,
-      "exact_qwen3_tokens": 8921755,
+      "est_tokens": 6592628,
+      "exact_qwen3_est_tokens": 9341368,
+      "exact_qwen3_tokens": 9748848,
       "token_calibrated_exact": true,
-      "byte_size": 6298494,
-      "sha256": "2a279eced267dd6fd196d4409dd1231dc42b251fb2dc7a29c20e4ec0196f3683",
+      "byte_size": 6645307,
+      "sha256": "831240b64254455c9f30c3a08b98554dd3e7f496bb564c58a2974d0c7bb3fb53",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
@@ -152,28 +148,28 @@
       },
       "modalities": {
         "doc_markdown": {
-          "records": 13280,
-          "est_tokens": 3490005
+          "records": 13526,
+          "est_tokens": 3626010
         },
         "qa_benchmark": {
-          "records": 9220,
-          "est_tokens": 2543153
+          "records": 8974,
+          "est_tokens": 2966618
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 13280,
-          "est_tokens": 3490005
+          "records": 13526,
+          "est_tokens": 3626010
         },
         "train_sft": {
-          "records": 9220,
-          "est_tokens": 2543153
+          "records": 8974,
+          "est_tokens": 2966618
         }
       },
       "target_weight": 0.1615,
       "upsampling_factor": 1.0,
       "within_domain_weight": 0.19,
-      "explicit_train_sft_records": 9220,
+      "explicit_train_sft_records": 8974,
       "irreducible_certificate_records": 0
     },
     {
@@ -182,46 +178,46 @@
       "bucket_id": "track3_causal_cot",
       "tier": "tier1_permissive",
       "record_count": 12000,
-      "est_tokens": 7559274,
-      "exact_qwen3_est_tokens": 12658921,
-      "exact_qwen3_tokens": 12434763,
+      "est_tokens": 9449422,
+      "exact_qwen3_est_tokens": 16301340,
+      "exact_qwen3_tokens": 16133719,
       "token_calibrated_exact": true,
-      "byte_size": 7792971,
-      "sha256": "ab5ece877ddf0b5b0c6870e3921d7c5864e865527767a298484cf5481cd87576",
+      "byte_size": 7501622,
+      "sha256": "82da67cd1c51e8ddb86855dd278bdafc83b77537fe1379ea5b103408327e1d4e",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
-        "Apache-2.0": 11871,
-        "BSD-3-Clause": 4,
-        "BSD-3-Clause (Battelle Memorial Institute)": 2,
-        "CC-BY-4.0 (data) / MIT (tools)": 15,
-        "MIT": 108
+        "Apache-2.0": 11840,
+        "BSD-3-Clause": 9,
+        "BSD-3-Clause (Battelle Memorial Institute)": 3,
+        "CC-BY-4.0 (data) / MIT (tools)": 17,
+        "MIT": 131
       },
       "modalities": {
         "doc_markdown": {
-          "records": 2427,
-          "est_tokens": 1926435
+          "records": 2375,
+          "est_tokens": 1861579
         },
         "qa_benchmark": {
-          "records": 9573,
-          "est_tokens": 5632839
+          "records": 9625,
+          "est_tokens": 7587843
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2427,
-          "est_tokens": 1926435
+          "records": 2375,
+          "est_tokens": 1861579
         },
         "train_sft": {
-          "records": 9573,
-          "est_tokens": 5632839
+          "records": 9625,
+          "est_tokens": 7587843
         }
       },
       "target_weight": 0.2805,
       "upsampling_factor": 1.0,
       "within_domain_weight": 0.33,
-      "explicit_train_sft_records": 9573,
-      "irreducible_certificate_records": 835
+      "explicit_train_sft_records": 9625,
+      "irreducible_certificate_records": 794
     },
     {
       "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
@@ -229,17 +225,17 @@
       "bucket_id": "track4_windowed_perturb",
       "tier": "tier1_permissive",
       "record_count": 12000,
-      "est_tokens": 10563943,
-      "exact_qwen3_est_tokens": 18660095,
-      "exact_qwen3_tokens": 18914833,
+      "est_tokens": 14023658,
+      "exact_qwen3_est_tokens": 23752281,
+      "exact_qwen3_tokens": 24543521,
       "token_calibrated_exact": true,
-      "byte_size": 9302109,
-      "sha256": "aa935298cb20cca2079e7658f998a4a2404c9d39331b2699a44a4dbed0f1a95b",
+      "byte_size": 10389581,
+      "sha256": "5afc027dfb44b7f222ebe3dedfdd83819de3ec0df3a9074b8937a245271e0ad5",
       "all_tier1_permissive": true,
       "is_llm_synthetic": false,
       "licenses": {
-        "Apache-2.0": 11453,
-        "BSD-3-Clause": 470,
+        "Apache-2.0": 11458,
+        "BSD-3-Clause": 465,
         "BSD-3-Clause (Battelle Memorial Institute)": 3,
         "BSD-3-Clause-LBNL": 2,
         "CC-BY-4.0 (data) / MIT (tools)": 2,
@@ -247,28 +243,28 @@
       },
       "modalities": {
         "doc_markdown": {
-          "records": 2663,
-          "est_tokens": 1581628
+          "records": 2776,
+          "est_tokens": 3266897
         },
         "qa_benchmark": {
-          "records": 9337,
-          "est_tokens": 8982315
+          "records": 9224,
+          "est_tokens": 10756761
         }
       },
       "split_roles": {
         "train_pretrain": {
-          "records": 2663,
-          "est_tokens": 1581628
+          "records": 2776,
+          "est_tokens": 3266897
         },
         "train_sft": {
-          "records": 9337,
-          "est_tokens": 8982315
+          "records": 9224,
+          "est_tokens": 10756761
         }
       },
       "target_weight": 0.17,
       "upsampling_factor": 1.0,
       "within_domain_weight": 0.2,
-      "explicit_train_sft_records": 9337,
+      "explicit_train_sft_records": 9224,
       "irreducible_certificate_records": 0
     },
     {

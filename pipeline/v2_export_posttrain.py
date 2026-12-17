@@ -1,39 +1,35 @@
-"""V2.2 Pure-Research Post-Training Exporter: Ready-to-Train Stage 4 SFT & Stage 5 RLVR Datasets.
+"""V2.3 White-Box Pure-Research Post-Training Exporter: Ready-to-Train Stage 4 SFT & Stage 5 RLVR Datasets.
 
-Streams verified V2 shards under `<v2-root>` and exports clean, zero-leakage, directly
-loadable datasets for BOTH `qco-scaling-lab` (`train/sft.py`, `train/rlvr.py`) and standard
-Qwen3 / TRL / LLaMA-Factory post-training pipelines:
+Streams verified corpus shards under `<v2-root>` and exports clean, zero-leakage, anti-poison-gated
+datasets for BOTH `qco-scaling-lab` (`train/sft.py`, `train/rlvr.py`) and standard Qwen3 / TRL /
+LLaMA-Factory post-training pipelines:
 
 1. Stage 4 SFT (`<v2-root>/exports/stage4_sft/`):
-   - `stage4_sft_all_messages.jsonl.zst`:
-       ALL `split_role == "train_sft"` records across Tracks 1–5 (incl. Track 5E/5F/5G
-       pure-research unified Tier-1 + Tier-2 records by default, plus any curated Tier-2
-       `train_sft` shards when `include_tier2=True`; excludes `train_pretrain` records and
-       Track 6 LLM ablation), normalized into canonical `messages`, `prompt`, `completion`,
-       `difficulty_phase`, and `is_irreducible_certificate` metadata.
+   - `stage4_sft_unified_clean.jsonl.zst` (Recommended Default):
+       Ready-to-train combined clean SFT pool uniting ALL verified white-box QCO DSL CoT records
+       (`is_qco: true`, concrete gate-level `<think>` steps + `<state>` snapshots, `norm_lev <= 0.55`,
+       `0` black-box ZX jumps, `0` metadata-only summaries, `0` exact-copy fixed points, unified QCO
+       `[system, user, assistant]` prompt schema) + ALL verified non-QCO Quantum SDK / Rosetta /
+       Scientific Q&A records (`is_qco: false`, Track 5 + Track 1 + curated Tier-2 SFT).
    - `stage4_sft_qco_dsl_cot.jsonl`:
-       Uncompressed JSONL directly loadable by `qco-scaling-lab/train/sft.py --mode cot`
-       (verified compact Clifford+T/CZ DSL `input_dsl` + `target_dsl` + `<think>...</think>`
-       `cot_completion`, preserving ~8% irreducible fixed-point certificates).
+       Pure white-box QCO DSL CoT JSONL directly loadable by `qco-scaling-lab/train/sft.py --mode cot`.
+   - `stage4_sft_sdk_non_qco.jsonl.zst`:
+       Standalone non-QCO Quantum SDK / Rosetta / Scientific Q&A SFT slice for custom mixing ratios.
+   - `stage4_sft_all_messages.jsonl.zst`:
+       Full clean SFT message stream (white-box QCO + Track 2B algebraic refutations + Quantum SDK /
+       Rosetta / Tier-2 SFT; strictly excludes blocked black-box/metadata poisons and separates
+       irreducible fixed-point copies).
+   - `stage4_sft_irreducible_certificates.jsonl`:
+       Optional separated irreducible fixed-point certificates (`0%` mixed into default SFT files).
    - `stage4_sft_export_report.json`
 
 2. Stage 5 RLVR (`<v2-root>/exports/stage5_rlvr/`):
    - `phase1_easy_20_60g.jsonl`       (`1 <= n_gates <= 60`, `max_response_tokens = 1024`)
    - `phase2_medium_60_120g.jsonl`    (`61 <= n_gates <= 120`, `max_response_tokens = 2048`)
    - `phase3_hard_xl_120g_plus.jsonl` (`n_gates >= 121`, `max_response_tokens = 4096`)
-   - `rlvr_circuits_all_reducible.jsonl` (deduplicated union of all 3 phases)
+   - `rlvr_circuits_all_reducible.jsonl` (deduplicated union of all 3 phases, including Track 4 `window_standalone`)
    - `code_execution_qiskit2_prompts.jsonl` (Track 5 `V-Code` Qiskit 2.6.3 / PennyLane 0.45.1 sandbox RLVR, AST-verified)
    - `stage5_rlvr_export_report.json`
-
-Hard Safety Invariants:
-- NEVER touches `eval_isolated`, `eval_isolated_stress`, `quarantine_v2`, or Track 6 `synthetic_ablation`.
-- Pure-research unified default (`include_tier2=True`, toggleable via `--tier1-only`) cleanly
-  preserves Tier-2-sourced Track 5E/5F/5G SFT & V-Code records (`CC-BY-SA-4.0`, `arXiv-nonexclusive`).
-- Excludes ALL irreducible fixed-point certificates (`is_irreducible_certificate == True` or
-  `j_teacher >= j_in`) from Stage 5 RLVR circuit pools (matching `r_copy = 0.0` Fixed MaxRL).
-- Validates every exported QCO DSL circuit with `parse_dsl` (`1 <= n_qubits <= 64`,
-  `ALLOWED_GATES`) and verifies ZERO overlap against locked `eval_hashes.json` (canonical +
-  relabel hashes), 47 Feynman OOD stems, and `qwalk` (`H01`).
 
 CLI:
     python3 -m pipeline.v2_export_posttrain --v2-root <path> [--eval-hashes <json>] [--tier1-only]
@@ -49,6 +45,16 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
+from .aug_tracks_1_4 import (
+    MAX_WHITEBOX_NORM_LEV,
+    _RE_STATE_TAG,
+    build_unified_qco_messages,
+    fast_norm_lev_and_lcs,
+    has_concrete_gate_steps,
+    has_openqasm3_prompt_mismatch,
+    is_blackbox_zx_trace,
+    is_metadata_only_qco_trace,
+)
 from .aug_verifier import (
     DSLConversionError,
     DSLParseError,
@@ -73,10 +79,12 @@ from .common import (
 from .v2_packager import normalize_rlvr_phase
 from .v2_refiner import FEYNMAN_OOD_EVAL_STEMS
 
-EXPORTER_VERSION = "2.2.0"
+EXPORTER_VERSION = "2.3.0"
 MAX_QUBITS_QCO_DSL = 64
 
 _RE_THINK_BLOCK = re.compile(r"<think>\s*(.*?)\s*</think>", re.DOTALL)
+_RE_STEP_LINE = re.compile(r"^\s*Step\s+\d+\s*[:\[]", re.MULTILINE | re.IGNORECASE)
+_SDK_NON_QCO_TRACKS: frozenset[str] = frozenset({"track1_rosetta", "track5_crossmodal_zh", "base_tier2_sft"})
 _RE_EXACT_INST_RESP = re.compile(r"^#{2,3}\s*Instruction\s*\n+(.*?)\n+#{2,3}\s*Response\s*\n+(.*)", re.DOTALL)
 _RE_INSTRUCTION_SPLIT = re.compile(
     r"^#{2,3}\s*(?:Instruction|Question|Prompt|Problem|Optimization Prompt|Task[^\n]*|Critique[^\n]*|Subcircuit Window Optimization[^\n]*|Compositional Window[^\n]*|Structural Perturbation[^\n]*)\s*\n+(.*?)\n+#{2,3}\s*(?:Response|Verified[^\n]*|Answer|Solution|Derivation|Analysis)\s*\n+(.*)",
@@ -238,10 +246,21 @@ def _is_irreducible_record(rec: Dict[str, Any], ver: Dict[str, Any], st: Dict[st
     return False
 
 
+def _resolve_rec_id(rec: Dict[str, Any], fallback: str = "") -> str:
+    """Resolve non-empty deterministic record ID (`id` in record_schema.json, falling back to `record_id`)."""
+    for key in ("id", "record_id"):
+        val = rec.get(key)
+        if val is not None:
+            s = str(val).strip()
+            if s and s.lower() != "none":
+                return s
+    return fallback
+
+
 def _has_forbidden_holdout_name(rec: Dict[str, Any]) -> bool:
     lin = rec.get("lineage") if isinstance(rec.get("lineage"), dict) else {}
     sp = str(lin.get("source_path") or "")
-    rid = str(rec.get("record_id") or "")
+    rid = _resolve_rec_id(rec)
     sid = str(rec.get("source_id") or "")
     combined = f"{sp} {rid} {sid}".lower()
     if _RE_QWALK.search(combined):
@@ -320,7 +339,7 @@ def _extract_dsl_pair_for_qco_sft(
         out_raw = st.get("dsl_out")
     elif track_name == "track4_windowed_perturb":
         rk = str(st.get("record_kind") or "")
-        if rk == "window_slice":
+        if rk in {"window_slice", "window_standalone"}:
             in_raw = st.get("window_before")
             out_raw = st.get("window_after")
         elif rk == "window_patch":
@@ -401,8 +420,11 @@ def export_v2_posttrain(
     eval_hashes_path: Optional[Path] = None,
     output_dir: Optional[Path] = None,
     include_tier2: bool = True,
+    max_norm_lev: float = MAX_WHITEBOX_NORM_LEV,
+    require_whitebox_cot: bool = True,
+    include_irreducible_in_qco: bool = False,
 ) -> Dict[str, Any]:
-    """Export ready-to-train Stage 4 SFT & Stage 5 RLVR datasets with zero-leakage verification."""
+    """Export ready-to-train Stage 4 SFT & Stage 5 RLVR datasets with white-box anti-poison & zero-leakage gates."""
     v2_root = Path(v2_root)
     if not v2_root.is_dir():
         raise FileNotFoundError(f"V2 root directory does not exist: {v2_root}")
@@ -419,22 +441,37 @@ def export_v2_posttrain(
     # ------------------------------------------------------------------
     # 1. Stage 4 SFT Export (`split_role == "train_sft"` ONLY across Tracks 1–5 + optional Tier-2 SFT)
     # ------------------------------------------------------------------
+    sft_unified_path = sft_dir / "stage4_sft_unified_clean.jsonl.zst"
     sft_all_path = sft_dir / "stage4_sft_all_messages.jsonl.zst"
     sft_qco_path = sft_dir / "stage4_sft_qco_dsl_cot.jsonl"
+    sft_sdk_path = sft_dir / "stage4_sft_sdk_non_qco.jsonl.zst"
+    sft_irred_path = sft_dir / "stage4_sft_irreducible_certificates.jsonl"
 
     sft_by_track: Counter[str] = Counter()
     sft_qco_by_track: Counter[str] = Counter()
+    sft_sdk_by_track: Counter[str] = Counter()
     sft_by_phase: Counter[str] = Counter()
     sft_qco_by_phase: Counter[str] = Counter()
     sft_by_license_tier: Counter[str] = Counter()
     sft_track5_by_subtrack: Counter[str] = Counter()
     sft_irred_all = 0
     sft_irred_qco = 0
+    sft_irred_separated = 0
     sft_skipped_non_sft = 0
     sft_skipped_license = 0
     sft_skipped_malformed = 0
     sft_leaks_blocked = 0
     sft_cjk_records = 0
+    sft_blocked_blackbox_zx = 0
+    sft_blocked_metadata_only = 0
+    sft_blocked_non_reducing_qco = 0
+    sft_blocked_high_norm_lev = 0
+    sft_rebuilt_openqasm3_mismatches = 0
+    sft_qco_with_state_tags = 0
+    sft_window_standalone_exported = 0
+    sft_norm_lev_sum = 0.0
+    sft_norm_lev_max = 0.0
+    sft_row_seq = 0
 
     sft_track_order: Tuple[str, ...] = (
         "track1_rosetta",
@@ -445,8 +482,11 @@ def export_v2_posttrain(
     ) + (("base_tier2_sft",) if include_tier2 else ())
 
     with (
+        SafeAtomicJsonlWriter(sft_unified_path) as w_sft_unified,
         SafeAtomicJsonlWriter(sft_all_path) as w_sft_all,
         SafeAtomicJsonlWriter(sft_qco_path) as w_sft_qco,
+        SafeAtomicJsonlWriter(sft_sdk_path) as w_sft_sdk,
+        SafeAtomicJsonlWriter(sft_irred_path) as w_sft_irred,
     ):
         for track_name in sft_track_order:
             for fp in shards[track_name]:
@@ -476,59 +516,143 @@ def export_v2_posttrain(
                         sft_leaks_blocked += 1
                         continue
 
+                    sft_row_seq += 1
+                    rec_id = _resolve_rec_id(rec, fallback=f"{track_name}_{sft_row_seq}")
                     mb = ver.get("metrics_before") if isinstance(ver.get("metrics_before"), dict) else {}
                     n_gates_in = mb.get("n_total") if isinstance(mb.get("n_total"), int) else None
                     phase = normalize_rlvr_phase(st.get("difficulty_bucket"), n_gates=n_gates_in) or "general_quantum_sft"
 
-                    # Check QCO DSL compatibility & eval-hash zero-leakage
+                    # Check QCO DSL compatibility, white-box anti-poison gate & eval-hash zero-leakage
                     qco_tuple = _extract_dsl_pair_for_qco_sft(track_name, rec, st, asst_txt)
-                    qco_meta: Dict[str, Any] = {}
                     if qco_tuple is not None:
                         in_dsl, out_dsl, trace_txt = qco_tuple
                         parsed_in = _try_parse_valid_qco_dsl(in_dsl)
                         parsed_out = _try_parse_valid_qco_dsl(out_dsl)
-                        if parsed_in is not None and parsed_out is not None:
-                            norm_in, m_in, c_hash, r_hash = parsed_in
-                            norm_out, m_out, _, _ = parsed_out
-                            if eval_hashes and (c_hash in eval_hashes or r_hash in eval_hashes):
-                                sft_leaks_blocked += 1
-                                continue
-                            qco_phase = normalize_rlvr_phase(st.get("difficulty_bucket"), n_gates=m_in["n_total"]) or "phase1_easy_20_60g"
-                            cot_comp = f"<think>\n{trace_txt}\n</think>\n<circuit>\n{norm_out}\n</circuit>"
-                            qco_row = {
-                                "id": rec.get("record_id"),
-                                "source_track": track_name,
-                                "source_id": rec.get("source_id"),
-                                "license": lic,
-                                "input_dsl": norm_in,
-                                "target_dsl": norm_out,
-                                "cot_trace": trace_txt,
-                                "cot_completion": cot_comp,
-                                "prompt": user_txt,
-                                "completion": cot_comp,
-                                "j_in": int(m_in["J"]),
-                                "j_teacher": int(m_out["J"]),
-                                "n_qubits": int(m_in["n_qubits"]),
-                                "n_gates": int(m_in["n_total"]),
-                                "is_irreducible_certificate": is_irred,
-                                "difficulty_phase": qco_phase,
-                                "canonical_hash": c_hash,
-                                "relabel_hash": r_hash,
-                            }
-                            w_sft_qco.write(qco_row)
-                            sft_qco_by_track[track_name] += 1
-                            sft_qco_by_phase[qco_phase] += 1
-                            if is_irred:
-                                sft_irred_qco += 1
-                            qco_meta = {"canonical_hash": c_hash, "relabel_hash": r_hash}
+                        if parsed_in is None or parsed_out is None:
+                            sft_skipped_malformed += 1
+                            continue
+                        norm_in, m_in, c_hash, r_hash = parsed_in
+                        norm_out, m_out, c_hash_out, r_hash_out = parsed_out
+                        if eval_hashes and any(h in eval_hashes for h in (c_hash, r_hash, c_hash_out, r_hash_out)):
+                            sft_leaks_blocked += 1
+                            continue
 
+                        qco_phase = normalize_rlvr_phase(st.get("difficulty_bucket"), n_gates=m_in["n_total"]) or "phase1_easy_20_60g"
+                        if has_openqasm3_prompt_mismatch(user_txt, norm_out):
+                            sft_rebuilt_openqasm3_mismatches += 1
+                        unified_prompt_msgs = build_unified_qco_messages(norm_in, mode="cot", qubit_prefix=True)
+                        unified_user = unified_prompt_msgs[1]["content"]
+                        cot_comp = f"<think>\n{trace_txt}\n</think>\n<circuit>\n{norm_out}\n</circuit>"
+                        nl_val, lcs_val = fast_norm_lev_and_lcs(norm_in, norm_out)
+                        has_state = bool(_RE_STATE_TAG.search(trace_txt))
+                        step_cnt = len(_RE_STEP_LINE.findall(trace_txt))
+                        if step_cnt == 0 and has_concrete_gate_steps(trace_txt):
+                            step_cnt = 1
+
+                        qco_row = {
+                            "id": rec_id,
+                            "source_track": track_name,
+                            "source_id": rec.get("source_id"),
+                            "license": lic,
+                            "license_tier": classify_license_tier(lic),
+                            "is_qco": True,
+                            "input_dsl": norm_in,
+                            "target_dsl": norm_out,
+                            "cot_trace": trace_txt,
+                            "cot_completion": cot_comp,
+                            "messages": unified_prompt_msgs + [{"role": "assistant", "content": cot_comp}],
+                            "prompt": unified_user,
+                            "completion": cot_comp,
+                            "j_in": int(m_in["J"]),
+                            "j_teacher": int(m_out["J"]),
+                            "n_qubits": int(m_in["n_qubits"]),
+                            "n_gates": int(m_in["n_total"]),
+                            "norm_lev": round(nl_val, 4),
+                            "lcs_over_out": round(lcs_val, 4),
+                            "has_state_tags": has_state,
+                            "step_count": step_cnt,
+                            "is_irreducible_certificate": is_irred,
+                            "difficulty_phase": qco_phase,
+                            "canonical_hash": c_hash,
+                            "relabel_hash": r_hash,
+                        }
+
+                        # 1. Separate irreducible fixed-point certificates (0% in default SFT unless explicitly enabled)
+                        if is_irred:
+                            w_sft_irred.write(qco_row)
+                            sft_irred_separated += 1
+                            if not include_irreducible_in_qco:
+                                continue
+                        else:
+                            # 2. Strict anti-poison quality gates for reducible QCO CoT
+                            if norm_in == norm_out or int(m_out["J"]) >= int(m_in["J"]):
+                                sft_blocked_non_reducing_qco += 1
+                                continue
+                            if is_blackbox_zx_trace(trace_txt):
+                                sft_blocked_blackbox_zx += 1
+                                continue
+                            if require_whitebox_cot and not has_concrete_gate_steps(trace_txt):
+                                sft_blocked_metadata_only += 1
+                                continue
+                            if max_norm_lev > 0.0 and nl_val > max_norm_lev:
+                                sft_blocked_high_norm_lev += 1
+                                continue
+
+                        w_sft_qco.write(qco_row)
+                        w_sft_unified.write(qco_row)
+                        sft_qco_by_track[track_name] += 1
+                        sft_qco_by_phase[qco_phase] += 1
+                        sft_norm_lev_sum += nl_val
+                        if nl_val > sft_norm_lev_max:
+                            sft_norm_lev_max = nl_val
+                        if has_state:
+                            sft_qco_with_state_tags += 1
+                        if track_name == "track4_windowed_perturb" and str(st.get("record_kind") or "") in {"window_slice", "window_standalone"}:
+                            sft_window_standalone_exported += 1
+                        if is_irred:
+                            sft_irred_qco += 1
+
+                        # Write harmonized clean message into `stage4_sft_all_messages.jsonl.zst` as well
+                        lic_tier = classify_license_tier(lic)
+                        msg_row = {
+                            "id": rec_id,
+                            "source_track": track_name,
+                            "source_id": rec.get("source_id"),
+                            "license": lic,
+                            "license_tier": lic_tier,
+                            "language": rec.get("language"),
+                            "subdomain": rec.get("subdomain"),
+                            "difficulty_phase": qco_phase,
+                            "is_qco": True,
+                            "is_irreducible_certificate": is_irred,
+                            "messages": qco_row["messages"],
+                            "prompt": unified_user,
+                            "completion": cot_comp,
+                            "input_dsl": norm_in,
+                            "target_dsl": norm_out,
+                            "cot_trace": trace_txt,
+                            "norm_lev": round(nl_val, 4),
+                            "has_state_tags": has_state,
+                            "verification": ver,
+                            "canonical_hash": c_hash,
+                            "relabel_hash": r_hash,
+                        }
+                        w_sft_all.write(msg_row)
+                        sft_by_track[track_name] += 1
+                        sft_by_phase[qco_phase] += 1
+                        sft_by_license_tier[lic_tier] += 1
+                        if is_irred:
+                            sft_irred_all += 1
+                        continue
+
+                    # Non-QCO SFT records (Track 5 SDK/Migration/NA/EN-ZH/QA, Track 1 Rosetta, Track 2B refutations, Tier-2 Q&A)
                     has_cjk = bool(re.search(r"[\u4e00-\u9fff]", user_txt + asst_txt))
                     if has_cjk:
                         sft_cjk_records += 1
 
                     lic_tier = classify_license_tier(lic)
                     msg_row = {
-                        "id": rec.get("record_id"),
+                        "id": rec_id,
                         "source_track": track_name,
                         "source_id": rec.get("source_id"),
                         "license": lic,
@@ -536,6 +660,7 @@ def export_v2_posttrain(
                         "language": rec.get("language"),
                         "subdomain": rec.get("subdomain"),
                         "difficulty_phase": phase,
+                        "is_qco": False,
                         "is_irreducible_certificate": is_irred,
                         "messages": [
                             {"role": "user", "content": user_txt},
@@ -544,7 +669,6 @@ def export_v2_posttrain(
                         "prompt": user_txt,
                         "completion": asst_txt,
                         "verification": ver,
-                        **qco_meta,
                     }
                     if track_name == "track5_crossmodal_zh":
                         sub_tag = str(
@@ -561,6 +685,11 @@ def export_v2_posttrain(
                     sft_by_license_tier[lic_tier] += 1
                     if is_irred:
                         sft_irred_all += 1
+
+                    if track_name in _SDK_NON_QCO_TRACKS:
+                        w_sft_sdk.write(msg_row)
+                        w_sft_unified.write(msg_row)
+                        sft_sdk_by_track[track_name] += 1
 
     # ------------------------------------------------------------------
     # 2. Stage 5 RLVR Export (Deduplicated Reducible 3-Phase Circuits + Qiskit 2.6.3 V-Code)
@@ -662,7 +791,7 @@ def export_v2_posttrain(
                 raw_out: Optional[str] = None
                 if track_name == "track4_windowed_perturb":
                     rk = str(st.get("record_kind") or "")
-                    if rk == "window_slice":
+                    if rk in {"window_slice", "window_standalone"}:
                         raw_in = st.get("window_before")
                         raw_out = st.get("window_after")
                     elif rk == "window_patch":
@@ -691,7 +820,7 @@ def export_v2_posttrain(
                     raw_dsl=raw_in,
                     source_track=track_name,
                     source_id=str(rec.get("source_id") or track_name),
-                    record_id=str(rec.get("record_id") or ""),
+                    record_id=_resolve_rec_id(rec),
                     license_name=lic,
                     j_teacher=j_after,
                     raw_difficulty=st.get("difficulty_bucket"),
@@ -723,7 +852,7 @@ def export_v2_posttrain(
                 raw_dsl=dsl_str,
                 source_track="f1_circuits_alg",
                 source_id=str(rec.get("source_id") or "f1_circuits_alg"),
-                record_id=str(rec.get("record_id") or ""),
+                record_id=_resolve_rec_id(rec),
                 license_name=lic,
                 j_teacher=None,  # Unbounded teacher: verifier scores strict ΔJ > 0 online
                 raw_difficulty=None,
@@ -792,7 +921,7 @@ def export_v2_posttrain(
                     continue
                 w_code.write(
                     {
-                        "id": rec.get("record_id"),
+                        "id": _resolve_rec_id(rec, fallback=f"vcode_{code_rlvr_count + 1}"),
                         "source_track": "track5_crossmodal_zh",
                         "source_id": rec.get("source_id"),
                         "license": lic,
@@ -812,8 +941,11 @@ def export_v2_posttrain(
     # 3. Reports & Export Checksums
     # ------------------------------------------------------------------
     exported_files = [
+        sft_unified_path,
         sft_all_path,
         sft_qco_path,
+        sft_sdk_path,
+        sft_irred_path,
         p1_path,
         p2_path,
         p3_path,
@@ -828,6 +960,8 @@ def export_v2_posttrain(
 
     sft_total = sum(sft_by_track.values())
     sft_qco_total = sum(sft_qco_by_track.values())
+    sft_sdk_total = sum(sft_sdk_by_track.values())
+    sft_unified_total = sft_qco_total + sft_sdk_total
     policy_mode = "pure_research_unified" if include_tier2 else "tier1_permissive_only"
     sft_report: Dict[str, Any] = {
         "report_type": "ai4s_v2_stage4_sft_export",
@@ -836,14 +970,31 @@ def export_v2_posttrain(
         "generated_at": utc_now_iso(),
         "policy_mode": policy_mode,
         "include_tier2": include_tier2,
+        "whitebox_gate_config": {
+            "require_whitebox_cot": require_whitebox_cot,
+            "max_norm_lev": max_norm_lev,
+            "include_irreducible_in_qco": include_irreducible_in_qco,
+        },
         "eval_hashes_loaded": {"canonical": n_canon_hashes, "relabel": n_relabel_hashes},
         "totals": {
+            "unified_clean_records": sft_unified_total,
             "all_messages_records": sft_total,
             "qco_dsl_cot_records": sft_qco_total,
+            "sdk_non_qco_records": sft_sdk_total,
+            "qco_with_state_tags": sft_qco_with_state_tags,
+            "window_standalone_exported": sft_window_standalone_exported,
             "all_messages_irreducible_certificates": sft_irred_all,
             "qco_dsl_cot_irreducible_certificates": sft_irred_qco,
+            "irreducible_certificates_separated": sft_irred_separated,
             "qco_dsl_cot_irreducible_pct": round((sft_irred_qco / sft_qco_total * 100.0) if sft_qco_total else 0.0, 2),
+            "mean_qco_norm_lev": round((sft_norm_lev_sum / sft_qco_total) if sft_qco_total else 0.0, 4),
+            "max_qco_norm_lev": round(sft_norm_lev_max, 4),
             "cjk_records": sft_cjk_records,
+            "blocked_blackbox_zx": sft_blocked_blackbox_zx,
+            "blocked_metadata_only_steps": sft_blocked_metadata_only,
+            "blocked_non_reducing_qco": sft_blocked_non_reducing_qco,
+            "blocked_high_norm_lev": sft_blocked_high_norm_lev,
+            "rebuilt_openqasm3_mismatches": sft_rebuilt_openqasm3_mismatches,
             "skipped_train_pretrain_records": sft_skipped_non_sft,
             "skipped_license_tier_records": sft_skipped_license,
             "skipped_malformed_records": sft_skipped_malformed,
@@ -852,10 +1003,16 @@ def export_v2_posttrain(
         "by_license_tier": dict(sorted(sft_by_license_tier.items())),
         "by_track_all_messages": dict(sorted(sft_by_track.items())),
         "by_track_qco_dsl_cot": dict(sorted(sft_qco_by_track.items())),
+        "by_track_sdk_non_qco": dict(sorted(sft_sdk_by_track.items())),
         "by_track5_subtrack": dict(sorted(sft_track5_by_subtrack.items())),
         "by_phase_all_messages": dict(sorted(sft_by_phase.items())),
         "by_phase_qco_dsl_cot": dict(sorted(sft_qco_by_phase.items())),
         "files": {
+            "stage4_sft_unified_clean": {
+                "path": sft_unified_path.relative_to(v2_root).as_posix() if sft_unified_path.is_relative_to(v2_root) else str(sft_unified_path),
+                "bytes": sft_unified_path.stat().st_size,
+                "sha256": checksums[sft_unified_path.relative_to(exports_root).as_posix()],
+            },
             "stage4_sft_all_messages": {
                 "path": sft_all_path.relative_to(v2_root).as_posix() if sft_all_path.is_relative_to(v2_root) else str(sft_all_path),
                 "bytes": sft_all_path.stat().st_size,
@@ -865,6 +1022,16 @@ def export_v2_posttrain(
                 "path": sft_qco_path.relative_to(v2_root).as_posix() if sft_qco_path.is_relative_to(v2_root) else str(sft_qco_path),
                 "bytes": sft_qco_path.stat().st_size,
                 "sha256": checksums[sft_qco_path.relative_to(exports_root).as_posix()],
+            },
+            "stage4_sft_sdk_non_qco": {
+                "path": sft_sdk_path.relative_to(v2_root).as_posix() if sft_sdk_path.is_relative_to(v2_root) else str(sft_sdk_path),
+                "bytes": sft_sdk_path.stat().st_size,
+                "sha256": checksums[sft_sdk_path.relative_to(exports_root).as_posix()],
+            },
+            "stage4_sft_irreducible_certificates": {
+                "path": sft_irred_path.relative_to(v2_root).as_posix() if sft_irred_path.is_relative_to(v2_root) else str(sft_irred_path),
+                "bytes": sft_irred_path.stat().st_size,
+                "sha256": checksums[sft_irred_path.relative_to(exports_root).as_posix()],
             },
         },
     }
@@ -932,6 +1099,17 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Explicitly enable unified Tier-1+Tier-2 pure-research mode (now enabled by default unless --tier1-only is set).",
     )
+    p.add_argument(
+        "--max-norm-lev",
+        type=float,
+        default=MAX_WHITEBOX_NORM_LEV,
+        help="Maximum normalized Levenshtein edit distance for Stage-4 QCO CoT learnability gate (default: 0.55; <=0 disables).",
+    )
+    p.add_argument(
+        "--include-irreducible",
+        action="store_true",
+        help="Include irreducible fixed-point certificates inside default QCO SFT files (default: False; separated into stage4_sft_irreducible_certificates.jsonl).",
+    )
     return p
 
 
@@ -942,6 +1120,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         eval_hashes_path=args.eval_hashes,
         output_dir=args.output_dir,
         include_tier2=not args.tier1_only,
+        max_norm_lev=float(args.max_norm_lev),
+        include_irreducible_in_qco=bool(args.include_irreducible),
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0

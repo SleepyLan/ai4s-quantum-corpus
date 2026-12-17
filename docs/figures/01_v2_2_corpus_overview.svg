@@ -12,7 +12,7 @@
 </style>
 <rect x="0" y="0" width="1180" height="520" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
 <text x="24" y="32" class="title">AI4S Quantum Computing Corpus — Scale &amp; Composition Overview</text>
-<text x="24" y="51" class="subtitle">Exact Qwen3-1.7B tokenizer calibration | 469.21M trainable tokens (277.05M domain + 192.17M general replay) + 29.63M held-out eval</text>
+<text x="24" y="51" class="subtitle">Exact Qwen3-1.7B tokenizer calibration | 479.37M trainable tokens (287.20M domain + 192.17M general replay) + 29.63M held-out eval</text>
 <rect x="20" y="68" width="510" height="430" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
 <text x="34" y="92" class="panel-title">A. Corpus Categories (Exact Qwen3 Tokens)</text>
 <line x1="235.0" y1="108" x2="235.0" y2="462" stroke="#e2e8f0" stroke-width="1"/>
@@ -29,8 +29,8 @@
 <rect x="235" y="122.3" width="206.2" height="22.0" rx="3" fill="#4C78A8"/>
 <text x="447.2" y="137.3" class="val">192.17M</text>
 <text x="227" y="187.9" text-anchor="end" class="tick">Verified Synthetic Corpus</text>
-<rect x="235" y="172.9" width="79.1" height="22.0" rx="3" fill="#2E9E7A"/>
-<text x="320.1" y="187.9" class="val">73.72M</text>
+<rect x="235" y="172.9" width="90.0" height="22.0" rx="3" fill="#2E9E7A"/>
+<text x="331.0" y="187.9" class="val">83.88M</text>
 <text x="227" y="238.4" text-anchor="end" class="tick">Curated Real (Permissive)</text>
 <rect x="235" y="223.4" width="76.8" height="22.0" rx="3" fill="#1F4E79"/>
 <text x="317.8" y="238.4" class="val">71.57M</text>
@@ -68,24 +68,24 @@
 <text x="783" y="175.2" text-anchor="end" class="tick">Hamiltonians &amp; QAOA (Perm.)</text>
 <rect x="791" y="162.9" width="127.8" height="16.7" rx="3" fill="#1F4E79"/>
 <text x="924.8" y="175.2" class="val">32.57M</text>
-<text x="783" y="200.5" text-anchor="end" class="tick">Syn: Circuit Dialect Translation</text>
-<rect x="791" y="188.2" width="82.0" height="16.7" rx="3" fill="#2E9E7A"/>
-<text x="879.0" y="200.5" class="val">20.90M</text>
-<text x="783" y="225.8" text-anchor="end" class="tick">Syn: Local Window Slicing</text>
-<rect x="791" y="213.4" width="74.2" height="16.7" rx="3" fill="#2E9E7A"/>
-<text x="871.2" y="225.8" class="val">18.91M</text>
-<text x="783" y="251.1" text-anchor="end" class="tick">Compilers &amp; Quantum SDK Code</text>
-<rect x="791" y="238.7" width="63.0" height="16.7" rx="3" fill="#1F4E79"/>
-<text x="860.0" y="251.1" class="val">16.06M</text>
-<text x="783" y="276.4" text-anchor="end" class="tick">Syn: SDK Migr., NA &amp; EN-ZH Docs</text>
-<rect x="791" y="264.0" width="49.2" height="16.7" rx="3" fill="#2E9E7A"/>
-<text x="846.2" y="276.4" class="val">12.55M</text>
-<text x="783" y="301.6" text-anchor="end" class="tick">Syn: Compact CoT Optimization</text>
-<rect x="791" y="289.3" width="48.8" height="16.7" rx="3" fill="#2E9E7A"/>
-<text x="845.8" y="301.6" class="val">12.43M</text>
+<text x="783" y="200.5" text-anchor="end" class="tick">Syn: Local Window Slicing</text>
+<rect x="791" y="188.2" width="96.3" height="16.7" rx="3" fill="#2E9E7A"/>
+<text x="893.3" y="200.5" class="val">24.54M</text>
+<text x="783" y="225.8" text-anchor="end" class="tick">Syn: Circuit Dialect Translation</text>
+<rect x="791" y="213.4" width="82.0" height="16.7" rx="3" fill="#2E9E7A"/>
+<text x="879.0" y="225.8" class="val">20.90M</text>
+<text x="783" y="251.1" text-anchor="end" class="tick">Syn: Compact CoT Optimization</text>
+<rect x="791" y="238.7" width="63.3" height="16.7" rx="3" fill="#2E9E7A"/>
+<text x="860.3" y="251.1" class="val">16.13M</text>
+<text x="783" y="276.4" text-anchor="end" class="tick">Compilers &amp; Quantum SDK Code</text>
+<rect x="791" y="264.0" width="63.0" height="16.7" rx="3" fill="#1F4E79"/>
+<text x="860.0" y="276.4" class="val">16.06M</text>
+<text x="783" y="301.6" text-anchor="end" class="tick">Syn: SDK Migr., NA &amp; EN-ZH Docs</text>
+<rect x="791" y="289.3" width="49.2" height="16.7" rx="3" fill="#2E9E7A"/>
+<text x="846.2" y="301.6" class="val">12.55M</text>
 <text x="783" y="326.9" text-anchor="end" class="tick">Syn: Gate Algebra &amp; Debugging</text>
-<rect x="791" y="314.6" width="35.0" height="16.7" rx="3" fill="#2E9E7A"/>
-<text x="832.0" y="326.9" class="val">8.92M</text>
+<rect x="791" y="314.6" width="38.2" height="16.7" rx="3" fill="#2E9E7A"/>
+<text x="835.2" y="326.9" class="val">9.75M</text>
 <text x="783" y="352.2" text-anchor="end" class="tick">Quantum Algorithm Circuits</text>
 <rect x="791" y="339.9" width="22.6" height="16.7" rx="3" fill="#1F4E79"/>
 <text x="819.6" y="352.2" class="val">5.77M</text>

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-15T18:23:14Z",
+  "generated_at": "2026-12-17T00:23:57Z",
   "scale": "full",
   "seed": 20261215,
-  "workers": 16,
+  "workers": 8,
   "tracks_requested": [
     4
   ],
@@ -14,7 +14,7 @@
     "mqt_qcec": true,
     "pytket": true,
     "luwu": true,
-    "zstandard": false,
+    "zstandard": true,
     "zstd_cli": true
   },
   "anti_leakage_guard": {
@@ -34,31 +34,31 @@
     "track4": {
       "track": "track4",
       "output_file": "track4_windowed_slicing_perturb.jsonl.zst",
-      "file_sha256": "aa935298cb20cca2079e7658f998a4a2404c9d39331b2699a44a4dbed0f1a95b",
-      "byte_size": 9302109,
+      "file_sha256": "5afc027dfb44b7f222ebe3dedfdd83819de3ec0df3a9074b8937a245271e0ad5",
+      "byte_size": 10389581,
       "target_count": 12000,
-      "attempted": 12024,
+      "attempted": 12538,
       "verified_pass": 12000,
-      "rejected_equiv": 2,
-      "rejected_leakage": 22,
+      "rejected_equiv": 517,
+      "rejected_leakage": 21,
       "rejected_dup": 0,
-      "exact_qasm3_rate": 0.2774,
-      "cz_rate": 0.9553,
-      "avg_tokens": 880.33,
-      "total_est_tokens": 10563943,
+      "exact_qasm3_rate": 0.1313,
+      "cz_rate": 0.9316,
+      "avg_tokens": 1168.64,
+      "total_est_tokens": 14023658,
       "oracle_tiers": {
-        "V-L4": 4863,
-        "V-L1": 230,
-        "V-L2": 6907
+        "V-L4": 4552,
+        "V-L1": 185,
+        "V-L2": 7263
       },
-      "elapsed_s": 2038.912
+      "elapsed_s": 906.748
     }
   },
   "totals": {
     "verified_pass": 12000,
-    "total_est_tokens": 10563943,
-    "rejected_equiv": 2,
-    "rejected_leakage": 22,
-    "elapsed_s": 2408.607
+    "total_est_tokens": 14023658,
+    "rejected_equiv": 517,
+    "rejected_leakage": 21,
+    "elapsed_s": 1294.946
   }
 }

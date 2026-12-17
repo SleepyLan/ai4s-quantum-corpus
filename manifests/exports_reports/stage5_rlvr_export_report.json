@@ -1,8 +1,8 @@
 {
   "report_type": "ai4s_v2_stage5_rlvr_export",
-  "exporter_version": "2.2.0",
+  "exporter_version": "2.3.0",
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-16T06:09:51Z",
+  "generated_at": "2026-12-17T00:40:10Z",
   "policy_mode": "pure_research_unified",
   "include_tier2": true,
   "eval_hashes_loaded": {
@@ -10,51 +10,51 @@
     "relabel": 206
   },
   "totals": {
-    "reducible_circuit_prompts_total": 28313,
+    "reducible_circuit_prompts_total": 31142,
     "code_execution_qiskit2_prompts": 2381,
-    "excluded_irreducible_fixed_points": 835,
-    "excluded_non_improving_teacher": 620,
+    "excluded_irreducible_fixed_points": 794,
+    "excluded_non_improving_teacher": 619,
     "excluded_unparseable_or_over_64q": 0,
     "excluded_invalid_python_code_prompts": 0,
     "excluded_leaks": 10,
-    "dedup_collapsed": 392
+    "dedup_collapsed": 234
   },
   "by_curriculum_phase": {
-    "phase1_easy_20_60g": 12849,
-    "phase2_medium_60_120g": 9615,
-    "phase3_hard_xl_120g_plus": 5849
+    "phase1_easy_20_60g": 18785,
+    "phase2_medium_60_120g": 6839,
+    "phase3_hard_xl_120g_plus": 5518
   },
   "by_source_track": {
-    "f1_circuits_alg": 411,
-    "track2_algebra": 7310,
-    "track3_causal_cot": 11161,
-    "track4_windowed_perturb": 9431
+    "f1_circuits_alg": 445,
+    "track2_algebra": 7503,
+    "track3_causal_cot": 11199,
+    "track4_windowed_perturb": 11995
   },
   "files": {
     "phase1_easy_20_60g": {
       "path": "exports/stage5_rlvr/phase1_easy_20_60g.jsonl",
-      "bytes": 7436625,
-      "sha256": "072b557bceac14c5856db46b465d23df806586c9591cb51c58a82e3295a11ce5"
+      "bytes": 12773409,
+      "sha256": "56449343ee9d0be91c158d0ed8651837004d3f8ecca09998baa26ce16ae63d9e"
     },
     "phase2_medium_60_120g": {
       "path": "exports/stage5_rlvr/phase2_medium_60_120g.jsonl",
-      "bytes": 10130349,
-      "sha256": "abae16a748f13777969c0b98b19bd9a103c9c17d9ab0e405c82da4c35d36190e"
+      "bytes": 7684333,
+      "sha256": "775f85c657e165640f289d3bd718eb3c4513f4461bfdb9595396dec4e01594c0"
     },
     "phase3_hard_xl_120g_plus": {
       "path": "exports/stage5_rlvr/phase3_hard_xl_120g_plus.jsonl",
-      "bytes": 11711939,
-      "sha256": "f2d10d3a618b44cc7b9780e412ca3b9ff0127927f307d58a24c10ec42c967b55"
+      "bytes": 11279271,
+      "sha256": "1f324abaecea7dd8725fa9eaccedd168f31d2c9022f26824325ae5f562b2f8fb"
     },
     "rlvr_circuits_all_reducible": {
       "path": "exports/stage5_rlvr/rlvr_circuits_all_reducible.jsonl",
-      "bytes": 29278913,
-      "sha256": "b8dc359a6e2248a8538d6457a080aa96cff87e9b6ae9bf3dd2515786561a173a"
+      "bytes": 31737013,
+      "sha256": "c1807197d9e7e06d9a135d5e0476b9dd2413cd153fd5c31ccef674c7fe21c5e1"
     },
     "code_execution_qiskit2_prompts": {
       "path": "exports/stage5_rlvr/code_execution_qiskit2_prompts.jsonl",
-      "bytes": 4701935,
-      "sha256": "cc361a5f7a70eb7ec1a4a8d0974fb622bfca6330275fae80b48ede72ae3f882d"
+      "bytes": 4830361,
+      "sha256": "fdb98713f2dbe576bf7a0938950819902ff3d2bc6c9ae15bf7237125d9d5ed1b"
     }
   }
 }

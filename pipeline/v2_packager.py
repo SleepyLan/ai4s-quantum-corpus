@@ -53,7 +53,7 @@ from .common import (
     utc_now_iso,
 )
 
-V2_PACKAGER_VERSION = "2.2.0"
+V2_PACKAGER_VERSION = "2.3.0"
 
 VENDOR_MANIFEST_FILENAMES: Tuple[str, ...] = (
     "vendor_trillion_tier1_pure.json",
@@ -1011,9 +1011,13 @@ def _build_stage4_sft_manifest(
             "exclude_train_pretrain": True,
             "allow_tier2_research_sft": include_tier2,
             "recommended_exports_dir": "exports/stage4_sft",
+            "recommended_primary_export": "exports/stage4_sft/stage4_sft_unified_clean.jsonl.zst",
             "exports": {
-                "all_messages_zst": "exports/stage4_sft/stage4_sft_all_messages.jsonl.zst",
+                "unified_clean_zst": "exports/stage4_sft/stage4_sft_unified_clean.jsonl.zst",
                 "qco_dsl_cot_jsonl": "exports/stage4_sft/stage4_sft_qco_dsl_cot.jsonl",
+                "sdk_non_qco_zst": "exports/stage4_sft/stage4_sft_sdk_non_qco.jsonl.zst",
+                "all_messages_zst": "exports/stage4_sft/stage4_sft_all_messages.jsonl.zst",
+                "irreducible_certificates_optional_jsonl": "exports/stage4_sft/stage4_sft_irreducible_certificates.jsonl",
             },
         },
         "cot_envelope_policy": {
@@ -1021,7 +1025,11 @@ def _build_stage4_sft_manifest(
             "max_think_tokens": 1200,
             "zero_wait_loops": True,
             "require_formal_verifier_pass": True,
-            "include_irreducible_certificates_pct": 8,
+            "require_whitebox_gate_steps": True,
+            "forbid_blackbox_zx_without_state": True,
+            "max_norm_lev": 0.55,
+            "include_irreducible_certificates_pct": 0,
+            "irreducible_certificates_policy": "separated_optional_file",
         },
         "replay_slot": {
             "replay_ratio": replay_ratio,
@@ -1030,16 +1038,10 @@ def _build_stage4_sft_manifest(
             "chinese_general_replay_ratio": 0.0,
             "composition": [
                 {
-                    "name": "general_concise_reasoning_code_sft",
-                    "ratio": 0.10,
+                    "name": "general_code_math_ifeval_en_sft",
+                    "ratio": 0.15,
                     "path": "replay/sft/replay_sft_code_math_ifeval_en.jsonl.zst",
-                    "source_dataset": "allenai/tulu-3-sft-mixture (code/math/reasoning)",
-                },
-                {
-                    "name": "general_instruction_ifeval_guard_en",
-                    "ratio": 0.05,
-                    "path": "replay/sft/replay_sft_code_math_ifeval_en.jsonl.zst",
-                    "source_dataset": "allenai/tulu-3-sft-mixture (precise_if/general)",
+                    "source_dataset": "allenai/tulu-3-sft-mixture (40% code / 30% math_reasoning / 20% ifeval_guard / 10% general_en)",
                 },
             ],
             "anti_forgetting_targets": ["ifeval", "humaneval_plus", "livecodebench", "mmlu_pro"],

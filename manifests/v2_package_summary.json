@@ -1,9 +1,9 @@
 {
   "report_type": "ai4s_v2_package_summary",
   "schema_version": "1.0.0",
-  "v2_packager_version": "2.2.0",
-  "generated_at": "2026-12-16T06:05:00Z",
-  "v2_root": "/data/home/sczc457/run/yhj/ai4s_corpus_v2",
+  "v2_packager_version": "2.3.0",
+  "generated_at": "2026-12-17T00:34:19Z",
+  "v2_root": "/data/home/sczc457/run/yhj/ai4s_corpus_v2_3",
   "policy_mode": "pure_research_unified",
   "token_basis": "mixed_exact_and_estimated",
   "exact_qwen3_stats_source": "manifests/v2_exact_qwen3_stats.json",
@@ -75,26 +75,26 @@
     "synthetic_track2": {
       "shards": 1,
       "records": 22500,
-      "est_tokens": 6033158,
-      "exact_qwen3_est_tokens": 8398730,
-      "exact_qwen3_tokens": 8921755,
-      "bytes": 6298494
+      "est_tokens": 6592628,
+      "exact_qwen3_est_tokens": 9341368,
+      "exact_qwen3_tokens": 9748848,
+      "bytes": 6645307
     },
     "synthetic_track3": {
       "shards": 1,
       "records": 12000,
-      "est_tokens": 7559274,
-      "exact_qwen3_est_tokens": 12658921,
-      "exact_qwen3_tokens": 12434763,
-      "bytes": 7792971
+      "est_tokens": 9449422,
+      "exact_qwen3_est_tokens": 16301340,
+      "exact_qwen3_tokens": 16133719,
+      "bytes": 7501622
     },
     "synthetic_track4": {
       "shards": 1,
       "records": 12000,
-      "est_tokens": 10563943,
-      "exact_qwen3_est_tokens": 18660095,
-      "exact_qwen3_tokens": 18914833,
-      "bytes": 9302109
+      "est_tokens": 14023658,
+      "exact_qwen3_est_tokens": 23752281,
+      "exact_qwen3_tokens": 24543521,
+      "bytes": 10389581
     },
     "synthetic_track5": {
       "shards": 1,
@@ -114,11 +114,11 @@
     }
   },
   "cumulative_cpt_epoch_audit": {
-    "reference_total_domain_tokens": 295000004,
-    "cumulative_real_domain_pct": 52.44,
-    "cumulative_verified_syn_domain_pct": 47.56,
+    "reference_total_domain_tokens": 295000000,
+    "cumulative_real_domain_pct": 50.66,
+    "cumulative_verified_syn_domain_pct": 49.34,
     "cumulative_llm_syn_domain_pct": 0.0,
-    "max_cumulative_effective_epochs": 3.419,
+    "max_cumulative_effective_epochs": 3.215,
     "muennighoff_4x_guardrail_passed": true,
     "shards_over_4x_epochs": [],
     "per_shard": {
@@ -127,144 +127,144 @@
         "tier": "tier1_permissive",
         "bucket_id": "long_context_circuits",
         "exact_qwen3_tokens": 69411032,
-        "cumulative_tokens_read": 1895251,
+        "cumulative_tokens_read": 1698587,
         "stage_epochs": {
-          "stage3_cpt_anneal": 0.027
+          "stage3_cpt_anneal": 0.024
         },
-        "cumulative_effective_epochs": 0.027
+        "cumulative_effective_epochs": 0.024
       },
       "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst": {
         "path": "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "arxiv_quant_ph_ccby4",
         "exact_qwen3_tokens": 2034005,
-        "cumulative_tokens_read": 6443182,
+        "cumulative_tokens_read": 6199339,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.982,
-          "stage2_cpt_na_opt": 0.639,
-          "stage3_cpt_anneal": 0.546
+          "stage1_cpt_domain": 1.971,
+          "stage2_cpt_na_opt": 0.588,
+          "stage3_cpt_anneal": 0.489
         },
-        "cumulative_effective_epochs": 3.168
+        "cumulative_effective_epochs": 3.048
       },
       "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst": {
         "path": "base/train_tier1_permissive/f1_circuits_alg.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f1_circuits_alg",
         "exact_qwen3_tokens": 5771940,
-        "cumulative_tokens_read": 14939754,
+        "cumulative_tokens_read": 14478268,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.784,
-          "stage2_cpt_na_opt": 0.606,
-          "stage3_cpt_anneal": 0.199
+          "stage1_cpt_domain": 1.774,
+          "stage2_cpt_na_opt": 0.557,
+          "stage3_cpt_anneal": 0.178
         },
-        "cumulative_effective_epochs": 2.588
+        "cumulative_effective_epochs": 2.508
       },
       "base/train_tier1_permissive/f1_circuits_routing_qml.jsonl.zst": {
         "path": "base/train_tier1_permissive/f1_circuits_routing_qml.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f1_circuits_routing_qml",
         "exact_qwen3_tokens": 4304853,
-        "cumulative_tokens_read": 1422184,
+        "cumulative_tokens_read": 1413974,
         "stage_epochs": {
-          "stage1_cpt_domain": 0.33
+          "stage1_cpt_domain": 0.328
         },
-        "cumulative_effective_epochs": 0.33
+        "cumulative_effective_epochs": 0.328
       },
       "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst": {
         "path": "base/train_tier1_permissive/f1_hamiltonians_variational.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f1_hamiltonians_variational",
         "exact_qwen3_tokens": 32570830,
-        "cumulative_tokens_read": 25945508,
+        "cumulative_tokens_read": 25301180,
         "stage_epochs": {
-          "stage1_cpt_domain": 0.595,
-          "stage2_cpt_na_opt": 0.202
+          "stage1_cpt_domain": 0.591,
+          "stage2_cpt_na_opt": 0.186
         },
-        "cumulative_effective_epochs": 0.797
+        "cumulative_effective_epochs": 0.777
       },
       "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst": {
         "path": "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f2_compilers_sdk_code",
         "exact_qwen3_tokens": 16060561,
-        "cumulative_tokens_read": 47237318,
+        "cumulative_tokens_read": 45976780,
         "stage_epochs": {
-          "stage1_cpt_domain": 2.18,
-          "stage2_cpt_na_opt": 0.572,
-          "stage3_cpt_anneal": 0.189
+          "stage1_cpt_domain": 2.168,
+          "stage2_cpt_na_opt": 0.526,
+          "stage3_cpt_anneal": 0.169
         },
-        "cumulative_effective_epochs": 2.941
+        "cumulative_effective_epochs": 2.863
       },
       "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst": {
         "path": "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f3a_neutral_atom_core",
         "exact_qwen3_tokens": 3677603,
-        "cumulative_tokens_read": 12575070,
+        "cumulative_tokens_read": 11821729,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.123,
-          "stage2_cpt_na_opt": 1.75,
-          "stage3_cpt_anneal": 0.546
+          "stage1_cpt_domain": 1.117,
+          "stage2_cpt_na_opt": 1.608,
+          "stage3_cpt_anneal": 0.489
         },
-        "cumulative_effective_epochs": 3.419
+        "cumulative_effective_epochs": 3.215
       },
       "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst": {
         "path": "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f3b_neutral_atom_pulse",
         "exact_qwen3_tokens": 806943,
-        "cumulative_tokens_read": 2284433,
+        "cumulative_tokens_read": 2195689,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.586,
-          "stage2_cpt_na_opt": 1.245
+          "stage1_cpt_domain": 1.577,
+          "stage2_cpt_na_opt": 1.144
         },
-        "cumulative_effective_epochs": 2.831
+        "cumulative_effective_epochs": 2.721
       },
       "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst": {
         "path": "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f4_verifiers_simulators",
         "exact_qwen3_tokens": 2763481,
-        "cumulative_tokens_read": 8564248,
+        "cumulative_tokens_read": 8238058,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.85,
-          "stage2_cpt_na_opt": 0.976,
-          "stage3_cpt_anneal": 0.273
+          "stage1_cpt_domain": 1.839,
+          "stage2_cpt_na_opt": 0.897,
+          "stage3_cpt_anneal": 0.245
         },
-        "cumulative_effective_epochs": 3.099
+        "cumulative_effective_epochs": 2.981
       },
       "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst": {
         "path": "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "f5_docs_papers_formal",
         "exact_qwen3_tokens": 3579067,
-        "cumulative_tokens_read": 11670120,
+        "cumulative_tokens_read": 11168430,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.85,
-          "stage2_cpt_na_opt": 0.74,
-          "stage3_cpt_anneal": 0.67
+          "stage1_cpt_domain": 1.839,
+          "stage2_cpt_na_opt": 0.68,
+          "stage3_cpt_anneal": 0.601
         },
-        "cumulative_effective_epochs": 3.261
+        "cumulative_effective_epochs": 3.12
       },
       "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst": {
         "path": "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst",
         "tier": "tier2_research",
         "bucket_id": "arxiv_quant_ph_research",
         "exact_qwen3_tokens": 1695547,
-        "cumulative_tokens_read": 4963651,
+        "cumulative_tokens_read": 4779400,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.85,
-          "stage2_cpt_na_opt": 0.606,
-          "stage3_cpt_anneal": 0.472
+          "stage1_cpt_domain": 1.839,
+          "stage2_cpt_na_opt": 0.557,
+          "stage3_cpt_anneal": 0.423
         },
-        "cumulative_effective_epochs": 2.927
+        "cumulative_effective_epochs": 2.819
       },
       "base/train_tier2_research/f1_circuits_routing_qml.jsonl.zst": {
         "path": "base/train_tier2_research/f1_circuits_routing_qml.jsonl.zst",
         "tier": "tier2_research",
         "bucket_id": "f1_circuits_routing_qml",
         "exact_qwen3_tokens": 55253609,
-        "cumulative_tokens_read": 1606352,
+        "cumulative_tokens_read": 1597079,
         "stage_epochs": {
           "stage1_cpt_domain": 0.029
         },
@@ -275,88 +275,88 @@
         "tier": "tier2_research",
         "bucket_id": "f1_hamiltonians_variational",
         "exact_qwen3_tokens": 644966,
-        "cumulative_tokens_read": 1156186,
+        "cumulative_tokens_read": 1126660,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.321,
-          "stage2_cpt_na_opt": 0.471
+          "stage1_cpt_domain": 1.314,
+          "stage2_cpt_na_opt": 0.433
         },
-        "cumulative_effective_epochs": 1.793
+        "cumulative_effective_epochs": 1.747
       },
       "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst": {
         "path": "base/train_tier2_research/f5_docs_papers_formal.jsonl.zst",
         "tier": "tier2_research",
         "bucket_id": "f5_docs_papers_formal",
         "exact_qwen3_tokens": 4752152,
-        "cumulative_tokens_read": 13993609,
+        "cumulative_tokens_read": 13441585,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.784,
-          "stage2_cpt_na_opt": 0.639,
-          "stage3_cpt_anneal": 0.521
+          "stage1_cpt_domain": 1.774,
+          "stage2_cpt_na_opt": 0.588,
+          "stage3_cpt_anneal": 0.467
         },
-        "cumulative_effective_epochs": 2.945
+        "cumulative_effective_epochs": 2.829
       },
       "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst": {
         "path": "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "track1_rosetta",
         "exact_qwen3_tokens": 20897013,
-        "cumulative_tokens_read": 43518947,
+        "cumulative_tokens_read": 42220324,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.454,
-          "stage2_cpt_na_opt": 0.505,
-          "stage3_cpt_anneal": 0.124
+          "stage1_cpt_domain": 1.445,
+          "stage2_cpt_na_opt": 0.464,
+          "stage3_cpt_anneal": 0.111
         },
-        "cumulative_effective_epochs": 2.083
+        "cumulative_effective_epochs": 2.02
       },
       "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst": {
         "path": "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "track2_algebra",
-        "exact_qwen3_tokens": 8921755,
-        "cumulative_tokens_read": 23300627,
+        "exact_qwen3_tokens": 9748848,
+        "cumulative_tokens_read": 24101255,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.123,
-          "stage2_cpt_na_opt": 0.942,
-          "stage3_cpt_anneal": 0.546
+          "stage1_cpt_domain": 1.117,
+          "stage2_cpt_na_opt": 0.866,
+          "stage3_cpt_anneal": 0.489
         },
-        "cumulative_effective_epochs": 2.612
+        "cumulative_effective_epochs": 2.472
       },
       "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst": {
         "path": "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "track3_causal_cot",
-        "exact_qwen3_tokens": 12434763,
-        "cumulative_tokens_read": 20250226,
+        "exact_qwen3_tokens": 16133719,
+        "cumulative_tokens_read": 23881906,
         "stage_epochs": {
-          "stage2_cpt_na_opt": 0.909,
-          "stage3_cpt_anneal": 0.72
+          "stage2_cpt_na_opt": 0.835,
+          "stage3_cpt_anneal": 0.645
         },
-        "cumulative_effective_epochs": 1.629
+        "cumulative_effective_epochs": 1.48
       },
       "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst": {
         "path": "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "track4_windowed_perturb",
-        "exact_qwen3_tokens": 18914833,
-        "cumulative_tokens_read": 19773991,
+        "exact_qwen3_tokens": 24543521,
+        "cumulative_tokens_read": 23372504,
         "stage_epochs": {
-          "stage2_cpt_na_opt": 0.673,
-          "stage3_cpt_anneal": 0.372
+          "stage2_cpt_na_opt": 0.619,
+          "stage3_cpt_anneal": 0.334
         },
-        "cumulative_effective_epochs": 1.045
+        "cumulative_effective_epochs": 0.952
       },
       "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst": {
         "path": "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst",
         "tier": "tier1_permissive",
         "bucket_id": "track5_crossmodal_zh",
         "exact_qwen3_tokens": 12552094,
-        "cumulative_tokens_read": 33459347,
+        "cumulative_tokens_read": 31987253,
         "stage_epochs": {
-          "stage1_cpt_domain": 1.454,
-          "stage2_cpt_na_opt": 0.74,
-          "stage3_cpt_anneal": 0.472
+          "stage1_cpt_domain": 1.445,
+          "stage2_cpt_na_opt": 0.68,
+          "stage3_cpt_anneal": 0.423
         },
-        "cumulative_effective_epochs": 2.666
+        "cumulative_effective_epochs": 2.548
       }
     }
   },
@@ -386,50 +386,50 @@
     "stage1_cpt_domain": {
       "shard_count": 16,
       "total_records": 83421,
-      "total_est_tokens": 110717964,
-      "total_exact_qwen3_est_tokens": 173807932,
-      "total_exact_qwen3_tokens": 176286419,
-      "domain_weight_sum": 0.700001,
-      "max_reference_stage_epochs": 2.18,
+      "total_est_tokens": 111277434,
+      "total_exact_qwen3_est_tokens": 174750570,
+      "total_exact_qwen3_tokens": 177113512,
+      "domain_weight_sum": 0.7,
+      "max_reference_stage_epochs": 2.168,
       "missing_optional_synthetic_tracks": []
     },
     "stage2_cpt_na_opt": {
       "shard_count": 16,
       "total_records": 104673,
-      "total_est_tokens": 107412117,
-      "total_exact_qwen3_est_tokens": 162782854,
-      "total_exact_qwen3_tokens": 148077553,
+      "total_est_tokens": 113321450,
+      "total_exact_qwen3_est_tokens": 172460097,
+      "total_exact_qwen3_tokens": 158232290,
       "domain_weight_sum": 0.749999,
-      "max_reference_stage_epochs": 1.75,
+      "max_reference_stage_epochs": 1.608,
       "missing_optional_synthetic_tracks": []
     },
     "stage3_cpt_anneal": {
       "shard_count": 14,
       "total_records": 98088,
-      "total_est_tokens": 130485171,
-      "total_exact_qwen3_est_tokens": 208906161,
-      "total_exact_qwen3_tokens": 183465846,
+      "total_est_tokens": 136394504,
+      "total_exact_qwen3_est_tokens": 218583404,
+      "total_exact_qwen3_tokens": 193620583,
       "domain_weight_sum": 0.75,
-      "max_reference_stage_epochs": 0.72,
+      "max_reference_stage_epochs": 0.645,
       "missing_optional_synthetic_tracks": []
     },
     "stage4_sft_cot": {
       "shard_count": 5,
       "total_records": 75691,
-      "explicit_train_sft_records": 35283,
-      "total_est_tokens": 47154861,
-      "total_exact_qwen3_est_tokens": 75147199,
-      "total_exact_qwen3_tokens": 73720458,
+      "explicit_train_sft_records": 34976,
+      "total_est_tokens": 53064194,
+      "total_exact_qwen3_est_tokens": 84824442,
+      "total_exact_qwen3_tokens": 83875195,
       "domain_weight_sum": 0.85,
       "missing_optional_synthetic_tracks": []
     },
     "stage5_rlvr_prompts": {
       "shard_count": 5,
       "total_pool_records": 62738,
-      "total_est_tokens": 36750315,
-      "total_exact_qwen3_est_tokens": 59301233,
-      "total_exact_qwen3_tokens": 58595385,
-      "irreducible_certificates_excluded": 835,
+      "total_est_tokens": 42659648,
+      "total_exact_qwen3_est_tokens": 68978476,
+      "total_exact_qwen3_tokens": 68750122,
+      "irreducible_certificates_excluded": 794,
       "missing_optional_synthetic_tracks": []
     },
     "ablation_track6_llm_prose": {
