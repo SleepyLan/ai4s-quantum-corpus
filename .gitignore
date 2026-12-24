@@ -29,6 +29,9 @@ Thumbs.db
 !benchmarks/hamsim_vqe/hamsim_vqe_eval.jsonl
 !benchmarks/rosetta_na/rosetta_na_eval.jsonl
 !benchmarks/zh_qiskit_exec/zh_qiskit_exec.jsonl
+!benchmarks/v3_cpt/quantum_matrix_40.jsonl
+!benchmarks/v3_cpt/qasm3_stim_fim_150.jsonl
+!benchmarks/v3_cpt/qcore_cpt_bench.jsonl
 *.jsonl.zst
 *.jsonl.gz
 *.parquet
