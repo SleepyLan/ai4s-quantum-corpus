@@ -1,0 +1,197 @@
+{
+  "dataset": "l1b_textbooks_specs",
+  "rounds": [
+    {
+      "round": 1,
+      "timestamp_utc": "2026-12-24T03:07:33Z",
+      "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+      "outputs": {
+        "l1b_textbooks_specs_t1.jsonl.zst": {
+          "docs": 9115,
+          "utf8_mb": 86.08,
+          "zst_mb": 21.86
+        },
+        "l1b_textbooks_specs_t2.jsonl.zst": {
+          "docs": 8471,
+          "utf8_mb": 65.7,
+          "zst_mb": 19.35
+        }
+      },
+      "total_docs": 17586,
+      "total_utf8_mb": 151.79,
+      "compliance_exclusions": {
+        "thosgood/qubit.guide": "HARD-BLOCKED: live-verified CC-BY-NC-ND 4.0 in README.md",
+        "quantum.country": "HARD-BLOCKED: live-verified CC-BY-NC 3.0 Unported in page footer",
+        "preskill_watrous_pdfs": "Excluded from web_lectures_nlab_quantiki (handled cleanly via GPU visual OCR by @ocr-theses)",
+        "nist_fips_203_204_205_and_lipics_eptcs_pdfs": "Pure PDFs strictly NOT extracted with pdftotext per §7.2.7 (arXiv-hosted QPL/TQC papers captured via L1-A .tex)"
+      },
+      "source_counts": {
+        "openqasm_spec": 39,
+        "qir_spec": 13,
+        "hugr_spec": 14,
+        "cudaq_spec": 77,
+        "catalyst_mlir_docs": 48,
+        "microsoft_quantum_docs": 151,
+        "qiskit_textbook_legacy_tagged": 97,
+        "mindquantum_zh_docs": 232,
+        "paddlequantum_zh_docs": 101,
+        "quantum_algorithm_zoo": 1,
+        "github_quantum_courses_books": 2603,
+        "eczoo_data": 1128,
+        "cp_libretexts_phys_math": 8469,
+        "cp_doab_phys_math": 210,
+        "cp_pressbooks_phys_math": 113,
+        "cp_oercommons_phys_math": 3,
+        "cp_wikimedia_phys_math": 4241,
+        "web_lectures_nlab_quantiki": 46
+      },
+      "tier_counts": {
+        "Tier-L1-QCompilation": 323,
+        "Tier-L1-QComputing": 3114,
+        "Tier-L1-Quantum": 14149
+      },
+      "drops": {
+        "dup_content": 67,
+        "decontam:L3:norm_qasm_seq:pyseq1:a6e52cc56212249b989d388cee47b52d": 2,
+        "decontam:L2:anchor80_hit:a80:2ccbcb04451434fb": 1,
+        "decontam:L2:shingle_13gram_hits>=2": 3,
+        "decontam:L2:anchor80_hit:a80:6193312e96693091": 3,
+        "decontam:L2:anchor80_hit:a80:a5f7fc193ccbf8ae": 1,
+        "decontam:L2:anchor80_hit:a80:63aa4b418bfab304": 1,
+        "deferred_pure_pdf_to_ocr_theses": 202
+      },
+      "elapsed_s": 290.2,
+      "notes": "Round-1 L1-B non-PDF open textbooks, specs, zoos & Chinese framework docs: OpenQASM 3.0, QIR Spec, HUGR, CUDA-Q Quake, Catalyst MLIR, TensorNetwork.org, MicrosoftDocs/quantum-docs (CC-BY-4.0), Qiskit/textbook (legacy 0.x tagged), MindQuantum/QPanda-2/PaddleQuantum ZH docs, Quantum Algorithm Zoo, Complexity Zoo + verified v3 non-PDF carryover (excluding Preskill/Watrous pure-PDFs for @ocr-theses and excluding live-verified NC sources qubit.guide [CC-BY-NC-ND] & quantum.country [CC-BY-NC])."
+    },
+    {
+      "round": 2,
+      "timestamp_utc": "2026-12-24T03:16:35Z",
+      "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+      "outputs": {
+        "l1b_textbooks_specs_t1.jsonl.zst": {
+          "docs": 9137,
+          "utf8_mb": 86.39,
+          "zst_mb": 21.97
+        },
+        "l1b_textbooks_specs_t2.jsonl.zst": {
+          "docs": 8475,
+          "utf8_mb": 65.71,
+          "zst_mb": 19.35
+        }
+      },
+      "total_docs": 17612,
+      "total_utf8_mb": 152.1,
+      "compliance_exclusions": {
+        "thosgood/qubit.guide": "HARD-BLOCKED: live-verified CC-BY-NC-ND 4.0 in README.md",
+        "quantum.country": "HARD-BLOCKED: live-verified CC-BY-NC 3.0 Unported in page footer",
+        "preskill_watrous_pdfs": "Excluded from web_lectures_nlab_quantiki (handled cleanly via GPU visual OCR by @ocr-theses)",
+        "nist_fips_203_204_205_and_lipics_eptcs_pdfs": "Pure PDFs strictly NOT extracted with pdftotext per §7.2.7 (arXiv-hosted QPL/TQC papers captured via L1-A .tex)"
+      },
+      "source_counts": {
+        "openqasm_spec": 37,
+        "qir_spec": 13,
+        "hugr_spec": 14,
+        "cudaq_spec": 73,
+        "catalyst_mlir_docs": 45,
+        "tensornetwork_org": 43,
+        "microsoft_quantum_docs": 150,
+        "qiskit_textbook_legacy_tagged": 96,
+        "mindquantum_zh_docs": 224,
+        "qpanda2_zh_docs": 2,
+        "paddlequantum_zh_docs": 97,
+        "quantum_algorithm_zoo": 5,
+        "github_quantum_courses_books": 2603,
+        "eczoo_data": 1128,
+        "cp_libretexts_phys_math": 8469,
+        "cp_doab_phys_math": 210,
+        "cp_pressbooks_phys_math": 113,
+        "cp_oercommons_phys_math": 3,
+        "cp_wikimedia_phys_math": 4241,
+        "web_lectures_nlab_quantiki": 46
+      },
+      "tier_counts": {
+        "Tier-L1-QCompilation": 316,
+        "Tier-L1-Quantum": 14196,
+        "Tier-L1-QComputing": 3100
+      },
+      "drops": {
+        "dup_content": 66,
+        "decontam:L3:norm_qasm_seq:pyseq1:a6e52cc56212249b989d388cee47b52d": 2,
+        "decontam:L2:anchor80_hit:a80:160ed4e2a019662f": 1,
+        "decontam:L2:shingle_13gram_hits>=2": 3,
+        "decontam:L2:anchor80_hit:a80:e105dbb3901a8bfe": 1,
+        "decontam:L2:anchor80_hit:a80:6193312e96693091": 2,
+        "decontam:L2:anchor80_hit:a80:a5f7fc193ccbf8ae": 1,
+        "decontam:L2:anchor80_hit:a80:63aa4b418bfab304": 1,
+        "deferred_pure_pdf_to_ocr_theses": 202
+      },
+      "elapsed_s": 250.1,
+      "notes": "Round-2 L1-B polish: added tensornetwork.org/src/, QPanda-2 README(CN), fixed Quantum Algorithm Zoo (all 5 algorithm categories, dropped Acknowledgments) & Complexity Zoo (all quantum/core classes), stripped raw HTML outside code blocks (57->0), stripped RST .. _label anchors & automodule stubs, tagged Qiskit 0.x in both .md and .ipynb (3->0), verified against 5-level decontam_v4_5level.json."
+    }
+  ],
+  "latest": {
+    "round": 2,
+    "timestamp_utc": "2026-12-24T03:16:35Z",
+    "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+    "outputs": {
+      "l1b_textbooks_specs_t1.jsonl.zst": {
+        "docs": 9137,
+        "utf8_mb": 86.39,
+        "zst_mb": 21.97
+      },
+      "l1b_textbooks_specs_t2.jsonl.zst": {
+        "docs": 8475,
+        "utf8_mb": 65.71,
+        "zst_mb": 19.35
+      }
+    },
+    "total_docs": 17612,
+    "total_utf8_mb": 152.1,
+    "compliance_exclusions": {
+      "thosgood/qubit.guide": "HARD-BLOCKED: live-verified CC-BY-NC-ND 4.0 in README.md",
+      "quantum.country": "HARD-BLOCKED: live-verified CC-BY-NC 3.0 Unported in page footer",
+      "preskill_watrous_pdfs": "Excluded from web_lectures_nlab_quantiki (handled cleanly via GPU visual OCR by @ocr-theses)",
+      "nist_fips_203_204_205_and_lipics_eptcs_pdfs": "Pure PDFs strictly NOT extracted with pdftotext per §7.2.7 (arXiv-hosted QPL/TQC papers captured via L1-A .tex)"
+    },
+    "source_counts": {
+      "openqasm_spec": 37,
+      "qir_spec": 13,
+      "hugr_spec": 14,
+      "cudaq_spec": 73,
+      "catalyst_mlir_docs": 45,
+      "tensornetwork_org": 43,
+      "microsoft_quantum_docs": 150,
+      "qiskit_textbook_legacy_tagged": 96,
+      "mindquantum_zh_docs": 224,
+      "qpanda2_zh_docs": 2,
+      "paddlequantum_zh_docs": 97,
+      "quantum_algorithm_zoo": 5,
+      "github_quantum_courses_books": 2603,
+      "eczoo_data": 1128,
+      "cp_libretexts_phys_math": 8469,
+      "cp_doab_phys_math": 210,
+      "cp_pressbooks_phys_math": 113,
+      "cp_oercommons_phys_math": 3,
+      "cp_wikimedia_phys_math": 4241,
+      "web_lectures_nlab_quantiki": 46
+    },
+    "tier_counts": {
+      "Tier-L1-QCompilation": 316,
+      "Tier-L1-Quantum": 14196,
+      "Tier-L1-QComputing": 3100
+    },
+    "drops": {
+      "dup_content": 66,
+      "decontam:L3:norm_qasm_seq:pyseq1:a6e52cc56212249b989d388cee47b52d": 2,
+      "decontam:L2:anchor80_hit:a80:160ed4e2a019662f": 1,
+      "decontam:L2:shingle_13gram_hits>=2": 3,
+      "decontam:L2:anchor80_hit:a80:e105dbb3901a8bfe": 1,
+      "decontam:L2:anchor80_hit:a80:6193312e96693091": 2,
+      "decontam:L2:anchor80_hit:a80:a5f7fc193ccbf8ae": 1,
+      "decontam:L2:anchor80_hit:a80:63aa4b418bfab304": 1,
+      "deferred_pure_pdf_to_ocr_theses": 202
+    },
+    "elapsed_s": 250.1,
+    "notes": "Round-2 L1-B polish: added tensornetwork.org/src/, QPanda-2 README(CN), fixed Quantum Algorithm Zoo (all 5 algorithm categories, dropped Acknowledgments) & Complexity Zoo (all quantum/core classes), stripped raw HTML outside code blocks (57->0), stripped RST .. _label anchors & automodule stubs, tagged Qiskit 0.x in both .md and .ipynb (3->0), verified against 5-level decontam_v4_5level.json."
+  }
+}

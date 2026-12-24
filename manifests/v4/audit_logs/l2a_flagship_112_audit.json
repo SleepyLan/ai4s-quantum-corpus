@@ -1,0 +1,1947 @@
+{
+  "dataset": "l2a_flagship_112",
+  "outputs": {
+    "tier1_permissive": "/Users/sleepylan/.gemini/antigravity/brain/d9569147-365d-4251-baee-cd5f6b7cda27/scratch/l2_out/l2a_flagship_112_t1.jsonl.zst",
+    "tier2_research_sa": "/Users/sleepylan/.gemini/antigravity/brain/d9569147-365d-4251-baee-cd5f6b7cda27/scratch/l2_out/l2a_flagship_112_t2.jsonl.zst"
+  },
+  "stats": {
+    "flagship_target_repos": 112,
+    "flagship_repos_covered": 112,
+    "missing_stage_repos": [],
+    "tier1_packed_docs": 4500,
+    "tier1_constituent_files": 40334,
+    "tier1_utf8_mb": 347.66,
+    "tier1_compressed_mb": 62.37,
+    "tier2_packed_docs": 100,
+    "tier2_constituent_files": 879,
+    "tier2_utf8_mb": 7.63,
+    "tier2_compressed_mb": 1.64,
+    "python_files_ast_verified": 22063,
+    "python_ast_parse_rate_pct": 100.0,
+    "sdk_generation_files": {
+      "modern": 41620,
+      "legacy": 11
+    },
+    "files_with_15plus_digit_floats_preserved": 1806,
+    "float_truncation_applied": false,
+    "secrets_scrubbed_total": 6,
+    "ext_distribution": {
+      ".md": 1923,
+      ".py": 22063,
+      ".rs": 2290,
+      ".h": 1883,
+      ".rst": 1811,
+      ".inc": 25,
+      ".qasm": 1170,
+      ".c": 275,
+      ".ipynb": 1231,
+      ".hpp": 1527,
+      ".cpp": 3640,
+      ".mlir": 494,
+      ".td": 137,
+      ".cc": 718,
+      ".g4": 6,
+      ".stim": 146,
+      ".jl": 766,
+      ".lisp": 260,
+      ".qc": 18,
+      ".hs": 43,
+      ".pxd": 38,
+      ".pyx": 53,
+      ".qs": 966,
+      ".qmod": 148
+    },
+    "drop_reasons": {
+      "length_out_of_range": 4182,
+      "autogen_fixture_or_admin_file": 649,
+      "trivial_stub_lt5_lines": 846,
+      "giant_numeric_array": 353,
+      "decontam:L2:anchor80_hit": 2,
+      "trivial_init_stub": 338,
+      "minhash_near_dup": 624,
+      "decontam:L2:shingle_13gram_hits>=2": 79,
+      "vendored_or_fixture_dir": 5,
+      "decontam:L3:norm_qasm_seq": 7,
+      "legacy_qiskit_0x_low_quality_tutorial": 125,
+      "autogen_header": 109,
+      "exact_dup": 516,
+      "packed_decontam:L2": 60,
+      "ipynb_unhandled_traceback": 22,
+      "trivial_setup_or_version": 5,
+      "decontam:L3:qasm_16gate_window": 22,
+      "file_header_forbidden_license": 15,
+      "na_compbench_forbidden_file": 46,
+      "feynman_ood_eval_stem": 403,
+      "decontam:L4:legacy_circuit_hash_hit": 6,
+      "decontam:L5:eigen_spectrum": 231,
+      "decontam:L5:heisenberg_layered_cone": 4,
+      "minified_or_long_line_gt2000": 9,
+      "ipynb_python_syntax_corrupt": 10,
+      "numeric_data_dump": 2,
+      "replacement_char": 24,
+      "na_compbench_h01_qwalk": 1,
+      "decontam:L2:raw_sha256_hit": 5,
+      "decontam:L5:heisenberg_lightcone": 6,
+      "decontam:L4:wl_dag_isomorphism": 2,
+      "python_ast_syntax_error": 2,
+      "decontam:L2:code_ast_hit": 1
+    },
+    "elapsed_s": 543.8
+  },
+  "per_repo": {
+    "Qiskit/qiskit": {
+      "idx": 1,
+      "canonical_repo": "Qiskit/qiskit",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1734,
+      "modern_files": 1538,
+      "legacy_files": 0,
+      "packed_docs": 230,
+      "utf8_mb": 17.743
+    },
+    "Qiskit/qiskit-qasm3-import": {
+      "idx": 2,
+      "canonical_repo": "Qiskit/qiskit-qasm3-import",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 19,
+      "modern_files": 12,
+      "legacy_files": 0,
+      "packed_docs": 2,
+      "utf8_mb": 0.135
+    },
+    "Qiskit/rustworkx": {
+      "idx": 3,
+      "canonical_repo": "Qiskit/rustworkx",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 361,
+      "modern_files": 319,
+      "legacy_files": 0,
+      "packed_docs": 37,
+      "utf8_mb": 2.849
+    },
+    "Qiskit/qiskit-ibm-runtime": {
+      "idx": 5,
+      "canonical_repo": "Qiskit/qiskit-ibm-runtime",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 672,
+      "modern_files": 481,
+      "legacy_files": 0,
+      "packed_docs": 33,
+      "utf8_mb": 2.623
+    },
+    "CQCL/tket": {
+      "idx": 6,
+      "canonical_repo": "Quantinuum/tket",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 925,
+      "modern_files": 838,
+      "legacy_files": 0,
+      "packed_docs": 85,
+      "utf8_mb": 6.604
+    },
+    "CQCL/tket2": {
+      "idx": 7,
+      "canonical_repo": "Quantinuum/tket2",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 483,
+      "modern_files": 435,
+      "legacy_files": 0,
+      "packed_docs": 52,
+      "utf8_mb": 3.864
+    },
+    "CQCL/hugr": {
+      "idx": 8,
+      "canonical_repo": "Quantinuum/hugr",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 370,
+      "modern_files": 338,
+      "legacy_files": 0,
+      "packed_docs": 52,
+      "utf8_mb": 3.975
+    },
+    "CQCL/pytket-qiskit": {
+      "idx": 9,
+      "canonical_repo": "Quantinuum/pytket-qiskit",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 25,
+      "modern_files": 20,
+      "legacy_files": 0,
+      "packed_docs": 4,
+      "utf8_mb": 0.255
+    },
+    "quantumlib/Cirq": {
+      "idx": 11,
+      "canonical_repo": "quantumlib/Cirq",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1315,
+      "modern_files": 1199,
+      "legacy_files": 0,
+      "packed_docs": 133,
+      "utf8_mb": 10.636
+    },
+    "BQSKit/bqskit": {
+      "idx": 13,
+      "canonical_repo": "BQSKit/bqskit",
+      "license_spdx": "BSD-3-Clause-LBNL",
+      "license_tier": "tier1_permissive",
+      "raw_files": 526,
+      "modern_files": 475,
+      "legacy_files": 1,
+      "packed_docs": 28,
+      "utf8_mb": 2.07
+    },
+    "PennyLaneAI/pennylane": {
+      "idx": 14,
+      "canonical_repo": "PennyLaneAI/pennylane",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1559,
+      "modern_files": 1417,
+      "legacy_files": 0,
+      "packed_docs": 263,
+      "utf8_mb": 20.452
+    },
+    "PennyLaneAI/catalyst": {
+      "idx": 15,
+      "canonical_repo": "PennyLaneAI/catalyst",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1365,
+      "modern_files": 1185,
+      "legacy_files": 0,
+      "packed_docs": 153,
+      "utf8_mb": 11.849
+    },
+    "NVIDIA/cuda-quantum": {
+      "idx": 17,
+      "canonical_repo": "NVIDIA/cuda-quantum",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 3300,
+      "modern_files": 2888,
+      "legacy_files": 0,
+      "packed_docs": 292,
+      "utf8_mb": 22.744
+    },
+    "openqasm/openqasm": {
+      "idx": 18,
+      "canonical_repo": "openqasm/openqasm",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 90,
+      "modern_files": 73,
+      "legacy_files": 0,
+      "packed_docs": 7,
+      "utf8_mb": 0.563
+    },
+    "openqasm/oqpy": {
+      "idx": 19,
+      "canonical_repo": "openqasm/oqpy",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 18,
+      "modern_files": 13,
+      "legacy_files": 0,
+      "packed_docs": 3,
+      "utf8_mb": 0.192
+    },
+    "qir-alliance/pyqir": {
+      "idx": 20,
+      "canonical_repo": "qir-alliance/pyqir",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 82,
+      "modern_files": 75,
+      "legacy_files": 0,
+      "packed_docs": 5,
+      "utf8_mb": 0.396
+    },
+    "staq/staq": {
+      "idx": 23,
+      "canonical_repo": "softwareQinc/staq",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 233,
+      "modern_files": 178,
+      "legacy_files": 0,
+      "packed_docs": 23,
+      "utf8_mb": 1.669
+    },
+    "QuEraComputing/bloqade-python": {
+      "idx": 28,
+      "canonical_repo": "QuEraComputing/bloqade-analog",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 203,
+      "modern_files": 192,
+      "legacy_files": 0,
+      "packed_docs": 14,
+      "utf8_mb": 1.107
+    },
+    "QuEraComputing/bloqade": {
+      "idx": 29,
+      "canonical_repo": "QuEraComputing/bloqade",
+      "license_spdx": "Apache-2.0-WITH-LLVM-exception",
+      "license_tier": "tier1_permissive",
+      "raw_files": 229,
+      "modern_files": 203,
+      "legacy_files": 0,
+      "packed_docs": 19,
+      "utf8_mb": 1.476
+    },
+    "QuEraComputing/bloqade-circuit": {
+      "idx": 30,
+      "canonical_repo": "QuEraComputing/bloqade-circuit",
+      "license_spdx": "Apache-2.0-WITH-LLVM-exception",
+      "license_tier": "tier1_permissive",
+      "raw_files": 548,
+      "modern_files": 461,
+      "legacy_files": 0,
+      "packed_docs": 26,
+      "utf8_mb": 2.026
+    },
+    "QuEraComputing/bloqade-lanes": {
+      "idx": 31,
+      "canonical_repo": "QuEraComputing/bloqade-lanes",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 538,
+      "modern_files": 509,
+      "legacy_files": 0,
+      "packed_docs": 78,
+      "utf8_mb": 6.08
+    },
+    "QuEraComputing/kirin": {
+      "idx": 32,
+      "canonical_repo": "QuEraComputing/kirin",
+      "license_spdx": "Apache-2.0-WITH-LLVM-exception",
+      "license_tier": "tier1_permissive",
+      "raw_files": 462,
+      "modern_files": 440,
+      "legacy_files": 0,
+      "packed_docs": 19,
+      "utf8_mb": 1.532
+    },
+    "pasqal-io/Pulser": {
+      "idx": 34,
+      "canonical_repo": "pasqal-io/Pulser",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 196,
+      "modern_files": 177,
+      "legacy_files": 0,
+      "packed_docs": 24,
+      "utf8_mb": 1.879
+    },
+    "munich-quantum-toolkit/qmap": {
+      "idx": 36,
+      "canonical_repo": "munich-quantum-toolkit/qmap",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 488,
+      "modern_files": 354,
+      "legacy_files": 0,
+      "packed_docs": 40,
+      "utf8_mb": 3.108
+    },
+    "UCLA-VAST/ZAC": {
+      "idx": 37,
+      "canonical_repo": "UCLA-VAST/ZAC",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 34,
+      "modern_files": 32,
+      "legacy_files": 0,
+      "packed_docs": 2,
+      "utf8_mb": 0.173
+    },
+    "UCLA-VAST/Enola": {
+      "idx": 38,
+      "canonical_repo": "UCLA-VAST/Enola",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 17,
+      "modern_files": 17,
+      "legacy_files": 0,
+      "packed_docs": 3,
+      "utf8_mb": 0.197
+    },
+    "UCLA-VAST/OLSQ2": {
+      "idx": 39,
+      "canonical_repo": "UCLA-VAST/OLSQ2",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 39,
+      "modern_files": 33,
+      "legacy_files": 0,
+      "packed_docs": 3,
+      "utf8_mb": 0.202
+    },
+    "UCLA-VAST/FPQA-C": {
+      "idx": 40,
+      "canonical_repo": "UCLA-VAST/DPQA",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 4,
+      "modern_files": 4,
+      "legacy_files": 0,
+      "packed_docs": 2,
+      "utf8_mb": 0.129
+    },
+    "CQCL/guppylang": {
+      "idx": 42,
+      "canonical_repo": "Quantinuum/guppylang",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1306,
+      "modern_files": 948,
+      "legacy_files": 0,
+      "packed_docs": 34,
+      "utf8_mb": 2.67
+    },
+    "CQCL/pytket-quantinuum": {
+      "idx": 43,
+      "canonical_repo": "Quantinuum/pytket-quantinuum",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 22,
+      "modern_files": 17,
+      "legacy_files": 0,
+      "packed_docs": 2,
+      "utf8_mb": 0.135
+    },
+    "munich-quantum-toolkit/ionshuttler": {
+      "idx": 44,
+      "canonical_repo": "munich-quantum-toolkit/ionshuttler",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 202,
+      "modern_files": 179,
+      "legacy_files": 0,
+      "packed_docs": 28,
+      "utf8_mb": 2.156
+    },
+    "OpenQuantumDesign/oqd-core": {
+      "idx": 45,
+      "canonical_repo": "OpenQuantumDesign/oqd-core",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 66,
+      "modern_files": 56,
+      "legacy_files": 0,
+      "packed_docs": 4,
+      "utf8_mb": 0.275
+    },
+    "iqm-finland/iqm-pulla": {
+      "idx": 49,
+      "canonical_repo": "iqm-finland/iqm-pulla",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 31,
+      "modern_files": 28,
+      "legacy_files": 0,
+      "packed_docs": 8,
+      "utf8_mb": 0.552
+    },
+    "rigetti/quilc": {
+      "idx": 52,
+      "canonical_repo": "rigetti/quilc",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 288,
+      "modern_files": 276,
+      "legacy_files": 0,
+      "packed_docs": 34,
+      "utf8_mb": 2.668
+    },
+    "TeamGraphix/graphix": {
+      "idx": 60,
+      "canonical_repo": "TeamGraphix/graphix",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 178,
+      "modern_files": 124,
+      "legacy_files": 0,
+      "packed_docs": 20,
+      "utf8_mb": 1.587
+    },
+    "zxcalc/pyzx": {
+      "idx": 62,
+      "canonical_repo": "zxcalc/pyzx",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 341,
+      "modern_files": 220,
+      "legacy_files": 0,
+      "packed_docs": 33,
+      "utf8_mb": 2.362
+    },
+    "zxcalc/quizx": {
+      "idx": 63,
+      "canonical_repo": "zxcalc/quizx",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 127,
+      "modern_files": 81,
+      "legacy_files": 0,
+      "packed_docs": 9,
+      "utf8_mb": 0.69
+    },
+    "munich-quantum-toolkit/core": {
+      "idx": 64,
+      "canonical_repo": "munich-quantum-toolkit/core",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 800,
+      "modern_files": 734,
+      "legacy_files": 0,
+      "packed_docs": 111,
+      "utf8_mb": 8.223
+    },
+    "munich-quantum-toolkit/qcec": {
+      "idx": 65,
+      "canonical_repo": "munich-quantum-toolkit/qcec",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 200,
+      "modern_files": 170,
+      "legacy_files": 0,
+      "packed_docs": 11,
+      "utf8_mb": 0.835
+    },
+    "munich-quantum-toolkit/syrec": {
+      "idx": 67,
+      "canonical_repo": "munich-quantum-toolkit/syrec",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 163,
+      "modern_files": 150,
+      "legacy_files": 0,
+      "packed_docs": 25,
+      "utf8_mb": 1.925
+    },
+    "mingkuanxu/Quartz": {
+      "idx": 70,
+      "canonical_repo": "quantum-compiler/quartz",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 2594,
+      "modern_files": 677,
+      "legacy_files": 1,
+      "packed_docs": 64,
+      "utf8_mb": 4.868
+    },
+    "meamy/feynman": {
+      "idx": 71,
+      "canonical_repo": "meamy/feynman",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 142,
+      "modern_files": 74,
+      "legacy_files": 0,
+      "packed_docs": 11,
+      "utf8_mb": 0.777
+    },
+    "quantumlib/Stim": {
+      "idx": 72,
+      "canonical_repo": "quantumlib/Stim",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 691,
+      "modern_files": 613,
+      "legacy_files": 0,
+      "packed_docs": 69,
+      "utf8_mb": 5.365
+    },
+    "oscarhiggott/PyMatching": {
+      "idx": 73,
+      "canonical_repo": "oscarhiggott/PyMatching",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 150,
+      "modern_files": 110,
+      "legacy_files": 0,
+      "packed_docs": 12,
+      "utf8_mb": 0.901
+    },
+    "quantumlib/Chromobius": {
+      "idx": 74,
+      "canonical_repo": "quantumlib/Chromobius",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 187,
+      "modern_files": 162,
+      "legacy_files": 0,
+      "packed_docs": 10,
+      "utf8_mb": 0.802
+    },
+    "joschka/ldpc": {
+      "idx": 75,
+      "canonical_repo": "qec-codes/ldpc",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 141,
+      "modern_files": 128,
+      "legacy_files": 0,
+      "packed_docs": 14,
+      "utf8_mb": 1.086
+    },
+    "munich-quantum-toolkit/qecc": {
+      "idx": 76,
+      "canonical_repo": "munich-quantum-toolkit/qecc",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 825,
+      "modern_files": 432,
+      "legacy_files": 0,
+      "packed_docs": 37,
+      "utf8_mb": 2.882
+    },
+    "tqec/tqec": {
+      "idx": 77,
+      "canonical_repo": "tqec/tqec",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 290,
+      "modern_files": 269,
+      "legacy_files": 0,
+      "packed_docs": 24,
+      "utf8_mb": 1.89
+    },
+    "entropicalabs/el-loom": {
+      "idx": 78,
+      "canonical_repo": "entropicalabs/el-loom",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 309,
+      "modern_files": 271,
+      "legacy_files": 0,
+      "packed_docs": 38,
+      "utf8_mb": 2.926
+    },
+    "quantumlib/Qualtran": {
+      "idx": 82,
+      "canonical_repo": "quantumlib/Qualtran",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1336,
+      "modern_files": 1228,
+      "legacy_files": 0,
+      "packed_docs": 101,
+      "utf8_mb": 7.984
+    },
+    "microsoft/qsharp": {
+      "idx": 84,
+      "canonical_repo": "microsoft/qdk",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 3281,
+      "modern_files": 2657,
+      "legacy_files": 0,
+      "packed_docs": 319,
+      "utf8_mb": 24.401
+    },
+    "Qiskit/qiskit-addon-obp": {
+      "idx": 89,
+      "canonical_repo": "Qiskit/qiskit-obp",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 40,
+      "modern_files": 32,
+      "legacy_files": 0,
+      "packed_docs": 3,
+      "utf8_mb": 0.226
+    },
+    "Qiskit/qiskit-addon-mpf": {
+      "idx": 90,
+      "canonical_repo": "Qiskit/qiskit-mpf",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 77,
+      "modern_files": 59,
+      "legacy_files": 0,
+      "packed_docs": 3,
+      "utf8_mb": 0.248
+    },
+    "Qiskit/qiskit-aer": {
+      "idx": 4,
+      "canonical_repo": "Qiskit/qiskit-aer",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 378,
+      "modern_files": 339,
+      "legacy_files": 0,
+      "packed_docs": 53,
+      "utf8_mb": 3.962
+    },
+    "CQCL/pytket-cirq": {
+      "idx": 10,
+      "canonical_repo": "Quantinuum/pytket-cirq",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 12,
+      "modern_files": 9,
+      "legacy_files": 0,
+      "packed_docs": 1,
+      "utf8_mb": 0.056
+    },
+    "quantumlib/qsim": {
+      "idx": 12,
+      "canonical_repo": "quantumlib/qsim",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 179,
+      "modern_files": 158,
+      "legacy_files": 0,
+      "packed_docs": 20,
+      "utf8_mb": 1.461
+    },
+    "PennyLaneAI/pennylane-lightning": {
+      "idx": 16,
+      "canonical_repo": "PennyLaneAI/pennylane-lightning",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 469,
+      "modern_files": 388,
+      "legacy_files": 0,
+      "packed_docs": 65,
+      "utf8_mb": 4.716
+    },
+    "qir-alliance/qat": {
+      "idx": 21,
+      "canonical_repo": "qir-alliance/qat",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 361,
+      "modern_files": 303,
+      "legacy_files": 0,
+      "packed_docs": 13,
+      "utf8_mb": 1.041
+    },
+    "QuTech-Delft/OpenQL": {
+      "idx": 24,
+      "canonical_repo": "QuTech-Delft/OpenQL",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 511,
+      "modern_files": 490,
+      "legacy_files": 0,
+      "packed_docs": 42,
+      "utf8_mb": 3.238
+    },
+    "qulacs/qulacs": {
+      "idx": 25,
+      "canonical_repo": "qulacs/qulacs",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 268,
+      "modern_files": 242,
+      "legacy_files": 0,
+      "packed_docs": 32,
+      "utf8_mb": 2.496
+    },
+    "OriginQ/QPanda-2": {
+      "idx": 26,
+      "canonical_repo": "OriginQ/QPanda-2",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 737,
+      "modern_files": 672,
+      "legacy_files": 1,
+      "packed_docs": 81,
+      "utf8_mb": 6.271
+    },
+    "mindspore-ai/mindquantum": {
+      "idx": 27,
+      "canonical_repo": "mindspore-ai/mindquantum",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 951,
+      "modern_files": 860,
+      "legacy_files": 0,
+      "packed_docs": 58,
+      "utf8_mb": 4.931
+    },
+    "QuEraComputing/Bloqade.jl": {
+      "idx": 33,
+      "canonical_repo": "QuEraComputing/Bloqade.jl",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 283,
+      "modern_files": 271,
+      "legacy_files": 0,
+      "packed_docs": 13,
+      "utf8_mb": 1.019
+    },
+    "pasqal-io/qadence": {
+      "idx": 35,
+      "canonical_repo": "pasqal-io/qadence",
+      "license_spdx": "MIT-Pasqal",
+      "license_tier": "tier1_permissive",
+      "raw_files": 289,
+      "modern_files": 260,
+      "legacy_files": 0,
+      "packed_docs": 24,
+      "utf8_mb": 1.891
+    },
+    "rydiquule/Rydiquule": {
+      "idx": 41,
+      "canonical_repo": "QTC-UMD/rydiqule",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 74,
+      "modern_files": 64,
+      "legacy_files": 0,
+      "packed_docs": 10,
+      "utf8_mb": 0.734
+    },
+    "duke-artiq/dax": {
+      "idx": 46,
+      "canonical_repo": "duke-artiq/dax",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 185,
+      "modern_files": 173,
+      "legacy_files": 0,
+      "packed_docs": 23,
+      "utf8_mb": 1.779
+    },
+    "Quantum-Machines/qua-libs": {
+      "idx": 47,
+      "canonical_repo": "qua-platform/qua-libs",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1218,
+      "modern_files": 1145,
+      "legacy_files": 0,
+      "packed_docs": 114,
+      "utf8_mb": 9.101
+    },
+    "Qiskit-Community/qiskit-dynamics": {
+      "idx": 48,
+      "canonical_repo": "qiskit-community/qiskit-dynamics",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 142,
+      "modern_files": 118,
+      "legacy_files": 0,
+      "packed_docs": 18,
+      "utf8_mb": 1.325
+    },
+    "iqm-finland/iqm-client": {
+      "idx": 50,
+      "canonical_repo": "iqm-finland/iqm-client",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 29,
+      "modern_files": 23,
+      "legacy_files": 0,
+      "packed_docs": 4,
+      "utf8_mb": 0.314
+    },
+    "rigetti/pyquil": {
+      "idx": 51,
+      "canonical_repo": "rigetti/pyquil",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 154,
+      "modern_files": 141,
+      "legacy_files": 0,
+      "packed_docs": 27,
+      "utf8_mb": 2.014
+    },
+    "qiboteam/qibo": {
+      "idx": 53,
+      "canonical_repo": "qiboteam/qibo",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 397,
+      "modern_files": 379,
+      "legacy_files": 0,
+      "packed_docs": 61,
+      "utf8_mb": 4.812
+    },
+    "qiboteam/qibolab": {
+      "idx": 54,
+      "canonical_repo": "qiboteam/qibolab",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 201,
+      "modern_files": 169,
+      "legacy_files": 0,
+      "packed_docs": 12,
+      "utf8_mb": 0.934
+    },
+    "aws/amazon-braket-sdk-python": {
+      "idx": 55,
+      "canonical_repo": "amazon-braket/amazon-braket-sdk-python",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 376,
+      "modern_files": 333,
+      "legacy_files": 0,
+      "packed_docs": 35,
+      "utf8_mb": 2.649
+    },
+    "XanaduAI/mrmustard": {
+      "idx": 58,
+      "canonical_repo": "XanaduAI/MrMustard",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 279,
+      "modern_files": 255,
+      "legacy_files": 0,
+      "packed_docs": 24,
+      "utf8_mb": 1.871
+    },
+    "Quandela/Perceval": {
+      "idx": 59,
+      "canonical_repo": "Quandela/Perceval",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 495,
+      "modern_files": 450,
+      "legacy_files": 0,
+      "packed_docs": 31,
+      "utf8_mb": 2.513
+    },
+    "munich-quantum-toolkit/ddsim": {
+      "idx": 66,
+      "canonical_repo": "munich-quantum-toolkit/ddsim",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 28,
+      "modern_files": 17,
+      "legacy_files": 0,
+      "packed_docs": 1,
+      "utf8_mb": 0.065
+    },
+    "boschmitt/tweedledum": {
+      "idx": 68,
+      "canonical_repo": "boschmitt/tweedledum",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 426,
+      "modern_files": 265,
+      "legacy_files": 0,
+      "packed_docs": 19,
+      "utf8_mb": 1.407
+    },
+    "lsils/mockturtle": {
+      "idx": 69,
+      "canonical_repo": "lsils/mockturtle",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 771,
+      "modern_files": 701,
+      "legacy_files": 0,
+      "packed_docs": 109,
+      "utf8_mb": 8.3
+    },
+    "XanaduAI/flamingpy": {
+      "idx": 79,
+      "canonical_repo": "XanaduAI/flamingpy",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 85,
+      "modern_files": 68,
+      "legacy_files": 0,
+      "packed_docs": 5,
+      "utf8_mb": 0.368
+    },
+    "panqec/panqec": {
+      "idx": 80,
+      "canonical_repo": "panqec/panqec",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 123,
+      "modern_files": 106,
+      "legacy_files": 0,
+      "packed_docs": 10,
+      "utf8_mb": 0.745
+    },
+    "quantumlib/ReCirq": {
+      "idx": 83,
+      "canonical_repo": "quantumlib/ReCirq",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 297,
+      "modern_files": 271,
+      "legacy_files": 0,
+      "packed_docs": 27,
+      "utf8_mb": 2.129
+    },
+    "quantumlib/OpenFermion": {
+      "idx": 85,
+      "canonical_repo": "quantumlib/OpenFermion",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 379,
+      "modern_files": 348,
+      "legacy_files": 0,
+      "packed_docs": 37,
+      "utf8_mb": 2.753
+    },
+    "qiskit-community/qiskit-algorithms": {
+      "idx": 87,
+      "canonical_repo": "qiskit-community/qiskit-algorithms",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 252,
+      "modern_files": 201,
+      "legacy_files": 0,
+      "packed_docs": 17,
+      "utf8_mb": 1.377
+    },
+    "qiskit-community/qiskit-nature": {
+      "idx": 88,
+      "canonical_repo": "qiskit-community/qiskit-nature",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 404,
+      "modern_files": 319,
+      "legacy_files": 0,
+      "packed_docs": 27,
+      "utf8_mb": 2.073
+    },
+    "Classiq/classiq-library": {
+      "idx": 94,
+      "canonical_repo": "Classiq/classiq-library",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 923,
+      "modern_files": 763,
+      "legacy_files": 0,
+      "packed_docs": 67,
+      "utf8_mb": 5.218
+    },
+    "qutip/qutip": {
+      "idx": 96,
+      "canonical_repo": "qutip/qutip",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 401,
+      "modern_files": 380,
+      "legacy_files": 0,
+      "packed_docs": 55,
+      "utf8_mb": 4.207
+    },
+    "qutip/qutip-qip": {
+      "idx": 97,
+      "canonical_repo": "qutip/qutip-qip",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 161,
+      "modern_files": 137,
+      "legacy_files": 0,
+      "packed_docs": 12,
+      "utf8_mb": 0.985
+    },
+    "dynamiqs/dynamiqs": {
+      "idx": 98,
+      "canonical_repo": "dynamiqs/dynamiqs",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 195,
+      "modern_files": 178,
+      "legacy_files": 0,
+      "packed_docs": 19,
+      "utf8_mb": 1.489
+    },
+    "jcmgray/quimb": {
+      "idx": 100,
+      "canonical_repo": "jcmgray/quimb",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 233,
+      "modern_files": 208,
+      "legacy_files": 0,
+      "packed_docs": 45,
+      "utf8_mb": 3.406
+    },
+    "jcmgray/cotengra": {
+      "idx": 101,
+      "canonical_repo": "jcmgray/cotengra",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 88,
+      "modern_files": 80,
+      "legacy_files": 0,
+      "packed_docs": 12,
+      "utf8_mb": 0.97
+    },
+    "ITensor/ITensors.jl": {
+      "idx": 103,
+      "canonical_repo": "ITensor/ITensors.jl",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 336,
+      "modern_files": 301,
+      "legacy_files": 0,
+      "packed_docs": 17,
+      "utf8_mb": 1.404
+    },
+    "NetKet/NetKet": {
+      "idx": 104,
+      "canonical_repo": "netket/netket",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 709,
+      "modern_files": 657,
+      "legacy_files": 0,
+      "packed_docs": 56,
+      "utf8_mb": 4.402
+    },
+    "QuantumBFS/Yao.jl": {
+      "idx": 105,
+      "canonical_repo": "QuantumBFS/Yao.jl",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 290,
+      "modern_files": 273,
+      "legacy_files": 0,
+      "packed_docs": 15,
+      "utf8_mb": 1.203
+    },
+    "Infleqtion/client-superstaq": {
+      "idx": 109,
+      "canonical_repo": "Infleqtion/client-superstaq",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 203,
+      "modern_files": 187,
+      "legacy_files": 0,
+      "packed_docs": 24,
+      "utf8_mb": 1.811
+    },
+    "microsoft/QuantumKatas": {
+      "idx": 111,
+      "canonical_repo": "microsoft/QuantumKatas",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 217,
+      "modern_files": 194,
+      "legacy_files": 0,
+      "packed_docs": 30,
+      "utf8_mb": 2.338
+    },
+    "ProjectQ-Framework/ProjectQ": {
+      "idx": 22,
+      "canonical_repo": "ProjectQ-Framework/ProjectQ",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 278,
+      "modern_files": 255,
+      "legacy_files": 0,
+      "packed_docs": 20,
+      "utf8_mb": 1.593
+    },
+    "XanaduAI/strawberryfields": {
+      "idx": 56,
+      "canonical_repo": "XanaduAI/strawberryfields",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 220,
+      "modern_files": 191,
+      "legacy_files": 0,
+      "packed_docs": 27,
+      "utf8_mb": 2.028
+    },
+    "XanaduAI/thewalrus": {
+      "idx": 57,
+      "canonical_repo": "XanaduAI/thewalrus",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 88,
+      "modern_files": 76,
+      "legacy_files": 0,
+      "packed_docs": 9,
+      "utf8_mb": 0.629
+    },
+    "dwavesystems/dimod": {
+      "idx": 61,
+      "canonical_repo": "dwavesystems/dimod",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 196,
+      "modern_files": 170,
+      "legacy_files": 0,
+      "packed_docs": 21,
+      "utf8_mb": 1.692
+    },
+    "qeclab/qecsim": {
+      "idx": 81,
+      "canonical_repo": "qecsim/qecsim",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 130,
+      "modern_files": 115,
+      "legacy_files": 0,
+      "packed_docs": 15,
+      "utf8_mb": 1.113
+    },
+    "goodchemistryco/Tangelo": {
+      "idx": 86,
+      "canonical_repo": "sandbox-quantum/Tangelo",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 278,
+      "modern_files": 231,
+      "legacy_files": 0,
+      "packed_docs": 22,
+      "utf8_mb": 1.699
+    },
+    "pyscf/pyscf": {
+      "idx": 91,
+      "canonical_repo": "pyscf/pyscf",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 1810,
+      "modern_files": 1718,
+      "legacy_files": 0,
+      "packed_docs": 218,
+      "utf8_mb": 16.524
+    },
+    "PaddlePaddle/Quantum": {
+      "idx": 93,
+      "canonical_repo": "PaddlePaddle/Quantum",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 484,
+      "modern_files": 396,
+      "legacy_files": 0,
+      "packed_docs": 46,
+      "utf8_mb": 4.058
+    },
+    "Daniil-A-B/QAOAKit": {
+      "idx": 95,
+      "canonical_repo": "QAOAKit/QAOAKit",
+      "license_spdx": "BSD-2-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 23,
+      "modern_files": 20,
+      "legacy_files": 2,
+      "packed_docs": 3,
+      "utf8_mb": 0.154
+    },
+    "qucontrol/krotov": {
+      "idx": 99,
+      "canonical_repo": "qucontrol/krotov",
+      "license_spdx": "BSD-3-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 61,
+      "modern_files": 53,
+      "legacy_files": 0,
+      "packed_docs": 9,
+      "utf8_mb": 0.642
+    },
+    "tenpy/tenpy": {
+      "idx": 102,
+      "canonical_repo": "tenpy/tenpy",
+      "license_spdx": "Apache-2.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 244,
+      "modern_files": 223,
+      "legacy_files": 0,
+      "packed_docs": 29,
+      "utf8_mb": 2.283
+    },
+    "munich-quantum-toolkit/bench": {
+      "idx": 106,
+      "canonical_repo": "munich-quantum-toolkit/bench",
+      "license_spdx": "MIT",
+      "license_tier": "tier1_permissive",
+      "raw_files": 95,
+      "modern_files": 84,
+      "legacy_files": 0,
+      "packed_docs": 6,
+      "utf8_mb": 0.483
+    },
+    "pnnl/QASMBench": {
+      "idx": 107,
+      "canonical_repo": "pnnl/QASMBench",
+      "license_spdx": "BSD-2-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 364,
+      "modern_files": 296,
+      "legacy_files": 0,
+      "packed_docs": 20,
+      "utf8_mb": 1.47
+    },
+    "pnnl/NWQBench": {
+      "idx": 108,
+      "canonical_repo": "pnnl/nwqbench",
+      "license_spdx": "BSD-2-Clause",
+      "license_tier": "tier1_permissive",
+      "raw_files": 441,
+      "modern_files": 365,
+      "legacy_files": 6,
+      "packed_docs": 32,
+      "utf8_mb": 2.378
+    },
+    "QuSpect/arxiv-circuits": {
+      "idx": 110,
+      "canonical_repo": "QuSpect/arxiv-circuits",
+      "license_spdx": "CC-BY-4.0",
+      "license_tier": "tier1_permissive",
+      "raw_files": 77,
+      "modern_files": 51,
+      "legacy_files": 0,
+      "packed_docs": 2,
+      "utf8_mb": 0.17
+    },
+    "Eclipse-Qrisp/Qrisp": {
+      "idx": 112,
+      "canonical_repo": "eclipse-qrisp/Qrisp",
+      "license_spdx": "EPL-2.0",
+      "license_tier": "tier2_research_sa",
+      "raw_files": 1256,
+      "modern_files": 776,
+      "legacy_files": 0,
+      "packed_docs": 92,
+      "utf8_mb": 7.006
+    },
+    "OpenQuantumComputing/QAOA": {
+      "idx": 92,
+      "canonical_repo": "OpenQuantumComputing/QAOA",
+      "license_spdx": "GPL-3.0",
+      "license_tier": "tier2_research_sa",
+      "raw_files": 106,
+      "modern_files": 103,
+      "legacy_files": 0,
+      "packed_docs": 8,
+      "utf8_mb": 0.627
+    }
+  },
+  "inspected_samples_t1": [
+    {
+      "id": "l2a_flagship_112:pyscf/pyscf:pack_0076",
+      "repo": "pyscf/pyscf",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pyscf",
+      "packed_files": [
+        "pyscf/grad/tduks.py",
+        "pyscf/grad/uccsd.py",
+        "pyscf/grad/uccsd_t.py",
+        "pyscf/grad/ucisd.py",
+        "pyscf/grad/uhf.py",
+        "pyscf/grad/rohf.py",
+        "pyscf/grad/uks.py",
+        "pyscf/grad/gks.py"
+      ],
+      "est_tokens": 26106,
+      "preview": "# [Repo: pyscf/pyscf | SDK: pyscf | Weight: 1.5x | PackedFiles: 12 | Order: import-topo]\n\n# === File: pyscf/grad/tduks.py ===\n#!/usr/bin/env python\nfrom functools import reduce\nimport numpy\nfrom pyscf import lib\nfrom pyscf.lib import logger\nfrom pyscf.dft import numint\nfrom pyscf.grad import tdrhf as tdrhf_grad\nfrom pyscf.grad import tdrks as tdrks_grad\nfrom pyscf.scf import ucphf\n\n\n#\n# Given Y = 0, TDHF gradients (XAX+XBY+YBX+YAY)^1 turn to TDA gradients (XAX)^1\n#\ndef grad_elec(td_grad, x_y, at"
+    },
+    {
+      "id": "l2a_flagship_112:Infleqtion/client-superstaq:pack_0010",
+      "repo": "Infleqtion/client-superstaq",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "superstaq",
+      "packed_files": [
+        "qiskit-superstaq/qiskit_superstaq/compiler_output.py",
+        "qiskit-superstaq/qiskit_superstaq/custom_gates.py",
+        "qiskit-superstaq/qiskit_superstaq/serialization.py",
+        "qiskit-superstaq/qiskit_superstaq/superstaq_job.py"
+      ],
+      "est_tokens": 25113,
+      "preview": "# [Repo: Infleqtion/client-superstaq | SDK: superstaq | Weight: 2.0x | PackedFiles: 4 | Order: import-topo]\n\n# === File: qiskit-superstaq/qiskit_superstaq/compiler_output.py ===\nfrom __future__ import annotations\n\nimport importlib.util\nimport json\nimport warnings\nfrom collections.abc import Mapping\nfrom typing import Any\n\nimport general_superstaq as gss\nimport qiskit\n\nimport qiskit_superstaq as qss\n\ntry:\n    import qtrl.sequence_utils.readout\nexcept ModuleNotFoundError:\n    pass\n\n\ndef active_qub"
+    },
+    {
+      "id": "l2a_flagship_112:PennyLaneAI/pennylane:pack_0020",
+      "repo": "PennyLaneAI/pennylane",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pennylane>=0.40",
+      "packed_files": [
+        "tests/core/operator/test_core_operator.py"
+      ],
+      "est_tokens": 20348,
+      "preview": "# [Repo: PennyLaneAI/pennylane | SDK: pennylane>=0.40 | Weight: 2.5x | PackedFiles: 1 | Order: import-topo]\n\n# === File: tests/core/operator/test_core_operator.py ===\n\"\"\"\nUnit tests for :mod:`pennylane2.operation`.\n\"\"\"\n\n# pylint: disable=too-few-public-methods\n\nimport copy\n\nimport numpy as np\nimport pytest\nfrom gate_data import CNOT, I, Toffoli, X\n\nimport pennylane2 as qp\nfrom pennylane2.core.operator import Operation, Operator, Operator1, Operator2, StatePrepBase\nfrom pennylane2.exceptions impo"
+    },
+    {
+      "id": "l2a_flagship_112:NVIDIA/cuda-quantum:pack_0129",
+      "repo": "NVIDIA/cuda-quantum",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "cuda-quantum/quake",
+      "packed_files": [
+        "preview/logical/python/tests/cudaq/logical/test_pbc_api.py",
+        "preview/logical/python/tests/cudaq/logical/test_protocol_patch_types.py",
+        "preview/logical/python/tests/cudaq/logical/test_qec_fail_fast.py",
+        "preview/logical/python/tests/cudaq/logical/test_qec_lowering_dependencies.py",
+        "preview/logical/python/tests/cudaq/logical/test_quake_import.py",
+        "preview/logical/python/tests/cudaq/logical/test_retry_success_profile.py",
+        "preview/logical/python/tests/cudaq/logical/test_rotation_synthesis.py"
+      ],
+      "est_tokens": 17692,
+      "preview": "# [Repo: NVIDIA/cuda-quantum | SDK: cuda-quantum/quake | Weight: 2.5x | PackedFiles: 7 | Order: import-topo]\n\n# === File: preview/logical/python/tests/cudaq/logical/test_pbc_api.py ===\n\"\"\"Public immutable P0 Pauli-based-computation transform.\"\"\"\n\nfrom __future__ import annotations\n\nimport pytest\n\nimport cudaq.logical as qlx\nimport cudaq.mlir.ir as mlir_ir\n\n\n@qlx.program\ndef exact_quarter_turns() -> tuple[bool, bool]:\n    qubits = qlx.allocate(2)\n    qubits[0] = qlx.h(qubits[0])\n    qubits[0], qu"
+    },
+    {
+      "id": "l2a_flagship_112:microsoft/qdk:pack_0013",
+      "repo": "microsoft/qdk",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qsharp/qdk",
+      "packed_files": [
+        "source/allocator/mimalloc-sys/mimalloc/src/init.c",
+        "source/allocator/mimalloc-sys/mimalloc/src/libc.c",
+        "source/allocator/mimalloc-sys/mimalloc/src/options.c"
+      ],
+      "est_tokens": 18702,
+      "preview": "# [Repo: microsoft/qdk | SDK: qsharp/qdk | Weight: 2.5x | PackedFiles: 3 | Order: import-topo]\n\n# === File: source/allocator/mimalloc-sys/mimalloc/src/init.c ===\n#include \"mimalloc.h\"\n#include \"mimalloc/internal.h\"\n#include \"mimalloc/prim.h\"\n\n#include <string.h>  // memcpy, memset\n#include <stdlib.h>  // atexit\n\n\n// Empty page used to initialize the small free pages array\nconst mi_page_t _mi_page_empty = {\n  0,\n  false, false, false, false,\n  0,       // capacity\n  0,       // reserved capacity\n"
+    },
+    {
+      "id": "l2a_flagship_112:Quantinuum/hugr:pack_0026",
+      "repo": "Quantinuum/hugr",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "hugr",
+      "packed_files": [
+        "hugr-core/src/std_extensions/collections/array/array_conversion.rs",
+        "hugr-core/src/std_extensions/collections/array/array_discard.rs",
+        "hugr-core/src/std_extensions/collections/array/array_kind.rs",
+        "hugr-core/src/std_extensions/collections/array/array_op.rs",
+        "hugr-core/src/std_extensions/collections/array/array_repeat.rs",
+        "hugr-core/src/std_extensions/collections/array/array_scan.rs",
+        "hugr-core/src/std_extensions/collections/array/array_value.rs",
+        "hugr-core/src/std_extensions/collections/array/op_builder.rs"
+      ],
+      "est_tokens": 23236,
+      "preview": "# [Repo: Quantinuum/hugr | SDK: hugr | Weight: 2.5x | PackedFiles: 8 | Order: import-topo]\n\n# === File: hugr-core/src/std_extensions/collections/array/array_conversion.rs ===\n//! Operations for converting between the different array extensions\n\nuse std::marker::PhantomData;\nuse std::str::FromStr;\nuse std::sync::{Arc, Weak};\n\nuse crate::Extension;\nuse crate::extension::simple_op::{\n    HasConcrete, HasDef, MakeExtensionOp, MakeOpDef, MakeRegisteredOp, OpLoadError,\n};\nuse crate::extension::{Extens"
+    },
+    {
+      "id": "l2a_flagship_112:microsoft/qdk:pack_0057",
+      "repo": "microsoft/qdk",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qsharp/qdk",
+      "packed_files": [
+        "source/compiler/qsc_passes/src/index_assignment/tests.rs",
+        "source/compiler/qsc_passes/src/logic_sep/tests.rs",
+        "source/compiler/qsc_passes/src/loop_control/tests.rs"
+      ],
+      "est_tokens": 14386,
+      "preview": "# [Repo: microsoft/qdk | SDK: qsharp/qdk | Weight: 2.5x | PackedFiles: 3 | Order: import-topo]\n\n# === File: source/compiler/qsc_passes/src/index_assignment/tests.rs ===\n#![allow(clippy::too_many_lines)]\n\nuse expect_test::{Expect, expect};\nuse indoc::indoc;\nuse qsc_data_structures::{\n    language_features::LanguageFeatures, source::SourceMap, target::TargetCapabilityFlags,\n};\nuse qsc_frontend::compile::{self, PackageStore, compile};\nuse qsc_hir::{mut_visit::MutVisitor, validate::Validator, visit:"
+    },
+    {
+      "id": "l2a_flagship_112:dynamiqs/dynamiqs:pack_0015",
+      "repo": "dynamiqs/dynamiqs",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "dynamiqs/jax",
+      "packed_files": [
+        "dynamiqs/stochastic_helpers.py",
+        "tests/core/test_stochastic_helpers.py",
+        "tests/dsmesolve/test_batching.py",
+        "tests/dssesolve/test_batching.py",
+        "tests/floquet/test_batching.py",
+        "tests/jssesolve/test_batching.py",
+        "tests/mesolve/test_batching.py",
+        "tests/qarrays/test_dense_qarray.py"
+      ],
+      "est_tokens": 22765,
+      "preview": "# [Repo: dynamiqs/dynamiqs | SDK: dynamiqs/jax | Weight: 2.0x | PackedFiles: 16 | Order: import-topo]\n\n# === File: dynamiqs/stochastic_helpers.py ===\nimport jax\nimport jax.numpy as jnp\nfrom jax import Array\nfrom jaxtyping import ArrayLike, PRNGKeyArray\n\n__all__ = ['clicktimes_sse_to_sme', 'measurements_sse_to_sme']\n\n\ndef clicktimes_sse_to_sme(\n    clicktimes: ArrayLike,\n    tsave: ArrayLike,\n    thetas: ArrayLike,\n    etas: ArrayLike,\n    key: PRNGKeyArray,\n) -> Array:\n    r\"\"\"Post-process click"
+    },
+    {
+      "id": "l2a_flagship_112:Qiskit/qiskit:pack_0179",
+      "repo": "Qiskit/qiskit",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qiskit>=2.0",
+      "packed_files": [
+        "test/python/quantum_info/test_qubit_sparse_pauli.py",
+        "test/python/quantum_info/test_sparse_z2_symmetries.py"
+      ],
+      "est_tokens": 19118,
+      "preview": "# [Repo: Qiskit/qiskit | SDK: qiskit>=2.0 | Weight: 2.5x | PackedFiles: 2 | Order: import-topo]\n\n# === File: test/python/quantum_info/test_qubit_sparse_pauli.py ===\nimport copy\nimport pickle\nimport itertools\nimport random\n\nimport ddt\nimport numpy as np\n\nfrom qiskit import transpile\nfrom qiskit.circuit import Measure, Parameter, library, QuantumCircuit\nfrom qiskit.quantum_info import QubitSparsePauli, QubitSparsePauliList, Pauli, PauliList\nfrom qiskit.transpiler import Target\n\nfrom test import Qi"
+    },
+    {
+      "id": "l2a_flagship_112:pyscf/pyscf:pack_0212",
+      "repo": "pyscf/pyscf",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pyscf",
+      "packed_files": [
+        "pyscf/lib/vhf/nr_sr_vhf.c",
+        "pyscf/lib/vhf/optimizer.c",
+        "pyscf/lib/vhf/r_direct_dot.c"
+      ],
+      "est_tokens": 25450,
+      "preview": "# [Repo: pyscf/pyscf | SDK: pyscf | Weight: 1.5x | PackedFiles: 3 | Order: import-topo]\n\n# === File: pyscf/lib/vhf/nr_sr_vhf.c ===\n#include <stdlib.h>\n#include <stdio.h>\n#include <assert.h>\n#include <math.h>\n//#include <omp.h>\n#include \"config.h\"\n#include \"cint.h\"\n#include \"cint_funcs.h\"\n#include \"vhf/nr_direct.h\"\n#include \"np_helper/np_helper.h\"\n#include \"gto/gto.h\"\n#include \"pbc/pbc.h\"\n\n#define DBLMIN  1e-200\n\nvoid NPfcondense(float (*op)(float *, int, int, int), float *out, float *a,\n        "
+    },
+    {
+      "id": "l2a_flagship_112:PennyLaneAI/catalyst:pack_0093",
+      "repo": "PennyLaneAI/catalyst",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "catalyst/mlir",
+      "packed_files": [
+        "frontend/catalyst/python_interface/transforms/quantum/wrap_qnode.py",
+        "frontend/catalyst/python_interface/xdsl_extras/constraints.py",
+        "frontend/catalyst/python_interface/xdsl_extras/traits.py",
+        "frontend/catalyst/python_interface/xdsl_extras/__init__.py",
+        "frontend/test/pytest/python_interface/xdsl_extras/test_constraints.py",
+        "frontend/test/pytest/python_interface/xdsl_extras/test_traits.py",
+        "frontend/catalyst/python_interface/xdsl_universe.py",
+        "frontend/test/pytest/python_interface/test_xdsl_universe.py"
+      ],
+      "est_tokens": 24730,
+      "preview": "# [Repo: PennyLaneAI/catalyst | SDK: catalyst/mlir | Weight: 2.5x | PackedFiles: 10 | Order: import-topo]\n\n# === File: frontend/catalyst/python_interface/transforms/quantum/wrap_qnode.py ===\n\"\"\"This module contains a Pattern for wrapping the QNode in a classical function that\ncalls the QNode, so that post-processing can be injected after the QNode call.\n\"\"\"\n\nfrom dataclasses import dataclass\n\nfrom pennylane2.exceptions import CompileError\nfrom xdsl import context, passes, pattern_rewriter\nfrom x"
+    },
+    {
+      "id": "l2a_flagship_112:jcmgray/quimb:pack_0012",
+      "repo": "jcmgray/quimb",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "quimb",
+      "packed_files": [
+        "quimb/operator/models.py",
+        "quimb/operator/__init__.py",
+        "quimb/operator/pepobuilder.py",
+        "quimb/tensor/array_ops.py",
+        "quimb/tensor/circuit/gates.py",
+        "quimb/tensor/contraction.py"
+      ],
+      "est_tokens": 26201,
+      "preview": "# [Repo: jcmgray/quimb | SDK: quimb | Weight: 2.0x | PackedFiles: 6 | Order: import-topo]\n\n# === File: quimb/operator/models.py ===\n\"\"\"Predefined hamiltonians for various models:\n\n- Heisenberg model\n- Fermi-Hubbard model\n- Spinless Fermi-Hubbard model\n- Random operators\n\n\"\"\"\n\nfrom .builder import SparseOperatorBuilder\nfrom .hilbertspace import HilbertSpace, parse_edges_to_unique\n\n\ndef make_edge_factory(coeff):\n    \"\"\"Ensure `coeff` is a function that takes two sites and returns an edge\n    coeff"
+    },
+    {
+      "id": "l2a_flagship_112:Quantinuum/tket:pack_0052",
+      "repo": "Quantinuum/tket",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pytket>=2.0",
+      "packed_files": [
+        "tket/test/src/Circuit/test_Symbolic.cpp",
+        "tket/test/src/Circuit/test_ThreeQubitConversion.cpp",
+        "tket/test/src/Circuit/test_ToffoliBox.cpp",
+        "tket/src/Clifford/ChoiMixTableau.cpp",
+        "tket/src/Clifford/SymplecticTableau.cpp"
+      ],
+      "est_tokens": 24660,
+      "preview": "# [Repo: Quantinuum/tket | SDK: pytket>=2.0 | Weight: 2.5x | PackedFiles: 5 | Order: import-topo]\n\n# === File: tket/test/src/Circuit/test_Symbolic.cpp ===\n#include <catch2/catch_test_macros.hpp>\n#include <tket/Circuit/Circuit.hpp>\n#include <tket/Ops/ClassicalOps.hpp>\n#include <tket/Transformations/BasicOptimisation.hpp>\n#include <tket/Transformations/CliffordOptimisation.hpp>\n#include <tket/Transformations/OptimisationPass.hpp>\n#include <tket/Transformations/PQPSquash.hpp>\n#include <vector>\n\n#in"
+    },
+    {
+      "id": "l2a_flagship_112:microsoft/qdk:pack_0213",
+      "repo": "microsoft/qdk",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qsharp/qdk",
+      "packed_files": [
+        "source/qdk_package/tests/test_simulators_gates_noisy.py",
+        "source/qdk_package/tests/test_sparse_simulator.py",
+        "source/qdk_package/tests/test_stim.py",
+        "source/qdk_package/tests-integration/devices/test_atom_e2e.py",
+        "source/qdk_package/tests-integration/interop_cirq/test_neutral_atom.py"
+      ],
+      "est_tokens": 21287,
+      "preview": "# [Repo: microsoft/qdk | SDK: qsharp/qdk | Weight: 2.5x | PackedFiles: 5 | Order: import-topo]\n\n# === File: source/qdk_package/tests/test_simulators_gates_noisy.py ===\nfrom collections import Counter\nimport os\nimport pytest\nfrom qdk import qsharp\nfrom qdk._interpreter import compile\nfrom qdk import Result, TargetProfile\nfrom qdk.simulation import run_qir as _run_qir, NoiseConfig, LossPolicy\nfrom qdk.simulation._simulation import try_create_gpu_adapter\nfrom typing import Literal, List, Optional, "
+    },
+    {
+      "id": "l2a_flagship_112:microsoft/qdk:pack_0162",
+      "repo": "microsoft/qdk",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qsharp/qdk",
+      "packed_files": [
+        "source/qdk_openqasm/src/parser/stmt/tests/gate_call.rs",
+        "source/qdk_openqasm/src/parser/stmt/tests/gate_def.rs",
+        "source/qdk_openqasm/src/parser/stmt/tests/gphase.rs",
+        "source/qdk_openqasm/src/parser/stmt/tests/if_stmt.rs",
+        "source/qdk_openqasm/src/parser/stmt/tests/include.rs",
+        "source/qdk_openqasm/src/parser/stmt/tests/io_decl.rs",
+        "source/qdk_openqasm/src/parser/stmt/tests/measure.rs",
+        "source/qdk_openqasm/src/parser/stmt/tests/old_style_decl.rs"
+      ],
+      "est_tokens": 25626,
+      "preview": "# [Repo: microsoft/qdk | SDK: qsharp/qdk | Weight: 2.5x | PackedFiles: 15 | Order: import-topo]\n\n# === File: source/qdk_openqasm/src/parser/stmt/tests/gate_call.rs ===\nuse crate::parser::stmt::parse;\nuse crate::parser::tests::check;\nuse expect_test::expect;\n\n#[test]\nfn gate_call() {\n    check(\n        parse,\n        \"H q0;\",\n        &expect![[r#\"\n            Stmt [0-5]:\n                annotations: <empty>\n                kind: GateCall [0-5]:\n                    modifiers: <empty>\n             "
+    },
+    {
+      "id": "l2a_flagship_112:microsoft/qdk:pack_0265",
+      "repo": "microsoft/qdk",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qsharp/qdk",
+      "packed_files": [
+        "source/compiler/qsc_openqasm_compiler/src/tests.rs",
+        "source/compiler/qsc_openqasm_compiler/src/types.rs"
+      ],
+      "est_tokens": 7192,
+      "preview": "# [Repo: microsoft/qdk | SDK: qsharp/qdk | Weight: 2.5x | PackedFiles: 2 | Order: import-topo]\n\n# === File: source/compiler/qsc_openqasm_compiler/src/tests.rs ===\nuse crate::compiler::{PragmaConfig, parse_and_compile_to_qsharp_ast_with_config};\nuse crate::{\n    CompilerConfig, OutputSemantics, ProgramType, QasmCompileUnit, QubitSemantics,\n    get_errors_from_analysis_result, parser_types::to_qsharp_source_map,\n};\nuse expect_test::Expect;\nuse miette::Report;\nuse qdk_openqasm::io::{InMemorySourceR"
+    },
+    {
+      "id": "l2a_flagship_112:quantumlib/Cirq:pack_0056",
+      "repo": "quantumlib/Cirq",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "cirq>=1.4",
+      "packed_files": [
+        "cirq-core/cirq/qis/clifford_tableau_test.py",
+        "cirq-core/cirq/qis/measures_test.py",
+        "cirq-core/cirq/qis/noise_utils_test.py",
+        "cirq-core/cirq/sim/classical_simulator_test.py",
+        "cirq-core/cirq/sim/density_matrix_simulation_state_test.py",
+        "cirq-core/cirq/sim/mux_test.py",
+        "cirq-core/cirq/sim/simulation_product_state_test.py"
+      ],
+      "est_tokens": 22323,
+      "preview": "# [Repo: quantumlib/Cirq | SDK: cirq>=1.4 | Weight: 2.5x | PackedFiles: 7 | Order: import-topo]\n\n# === File: cirq-core/cirq/qis/clifford_tableau_test.py ===\n\"\"\"Tests for Clifford tableau.\"\"\"\n\nfrom __future__ import annotations\n\nimport numpy as np\nimport pytest\n\nimport cirq\n\n\ndef _X(table, q):\n    table.rs[:] ^= table.zs[:, q]\n\n\ndef _Z(table, q):\n    table.rs[:] ^= table.xs[:, q]\n\n\ndef _S(table, q):\n    table.rs[:] ^= table.xs[:, q] & table.zs[:, q]\n    table.zs[:, q] ^= table.xs[:, q]\n\n\ndef _H(t"
+    },
+    {
+      "id": "l2a_flagship_112:quantumlib/Qualtran:pack_0018",
+      "repo": "quantumlib/Qualtran",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qualtran",
+      "packed_files": [
+        "qualtran/bloqs/qsp/generalized_qsp.py",
+        "qualtran/bloqs/state_preparation/prepare_uniform_superposition.py",
+        "qualtran/bloqs/chemistry/hubbard_model/qubitization/prepare_hubbard.py",
+        "qualtran/bloqs/chemistry/trotter/grid_ham/qvr.py",
+        "qualtran/bloqs/chemistry/trotter/grid_ham/kinetic.py",
+        "qualtran/bloqs/arithmetic/addition_test.py",
+        "qualtran/bloqs/arithmetic/bitwise_test.py",
+        "qualtran/bloqs/arithmetic/hamming_weight_test.py"
+      ],
+      "est_tokens": 25907,
+      "preview": "# [Repo: quantumlib/Qualtran | SDK: qualtran | Weight: 2.5x | PackedFiles: 21 | Order: import-topo]\n\n# === File: qualtran/bloqs/qsp/generalized_qsp.py ===\nfrom collections import Counter\nfrom functools import cached_property\nfrom typing import Iterable, Iterator, Sequence, Tuple, TYPE_CHECKING, Union\n\nimport numpy as np\nfrom attrs import field, frozen\nfrom numpy.polynomial import Polynomial\nfrom numpy.typing import NDArray\n\nfrom qualtran import (\n    Bloq,\n    bloq_example,\n    BloqDocSpec,\n    "
+    },
+    {
+      "id": "l2a_flagship_112:quantumlib/Qualtran:pack_0079",
+      "repo": "quantumlib/Qualtran",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qualtran",
+      "packed_files": [
+        "kickmix/src/kickmix/util/mod_int.test.cc",
+        "kickmix/src/kickmix/util/mod_rand.cc",
+        "kickmix/src/kickmix/util/mod_rand.perf.cc",
+        "kickmix/src/kickmix/util/mod_rand.test.cc",
+        "kickmix/src/kickmix/util/pop_counter.perf.cc",
+        "kickmix/src/kickmix/util/pop_counter.test.cc",
+        "kickmix/src/kickmix/util/word_ops.test.cc",
+        "kickmix/src/kickmix/gen/adders/gen_iadd.cc"
+      ],
+      "est_tokens": 26066,
+      "preview": "# [Repo: quantumlib/Qualtran | SDK: qualtran | Weight: 2.5x | PackedFiles: 19 | Order: import-topo]\n\n# === File: kickmix/src/kickmix/util/mod_int.test.cc ===\n#include \"mod_int.h\"\n\n#include \"gtest/gtest.h\"\n\n#include \"test.test.h\"\n\nusing namespace kickmix;\n\nTEST(mod_int, fixed_val_move_constructor) {\n    std::shared_ptr<FixedWidthInt> mod = std::make_shared<FixedWidthInt>(\"503770467140461526195448602895\");\n\n    {\n        ModInt v(\"267758050305935043618143975821\", mod);\n        ASSERT_EQ(v.value, F"
+    },
+    {
+      "id": "l2a_flagship_112:PennyLaneAI/pennylane:pack_0072",
+      "repo": "PennyLaneAI/pennylane",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pennylane>=0.40",
+      "packed_files": [
+        "tests/ops/op_math/test_prod.py",
+        "tests/ops/op_math/test_prod2.py"
+      ],
+      "est_tokens": 25636,
+      "preview": "# [Repo: PennyLaneAI/pennylane | SDK: pennylane>=0.40 | Weight: 2.5x | PackedFiles: 2 | Order: import-topo]\n\n# === File: tests/ops/op_math/test_prod.py ===\n\"\"\"\nUnit tests for the Prod arithmetic class of qubit operations\n\"\"\"\n\n# pylint: disable=protected-access,unused-argument\n\n\nfrom functools import reduce\n\nimport gate_data as gd  # a file containing matrix rep of each gate\nimport jax.numpy as jnp\nimport numpy as np\nimport pytest\n\nimport pennylane2 as qp\nfrom pennylane2 import math\nfrom pennylan"
+    },
+    {
+      "id": "l2a_flagship_112:pyscf/pyscf:pack_0082",
+      "repo": "pyscf/pyscf",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pyscf",
+      "packed_files": [
+        "pyscf/grad/test/test_casscf.py",
+        "pyscf/grad/test/test_cmspdft.py",
+        "pyscf/grad/test/test_lpdft.py",
+        "pyscf/grad/test/test_mcpdft.py",
+        "pyscf/grad/test/test_mspdft.py",
+        "pyscf/grad/ucasci.py",
+        "pyscf/grad/ukscasci.py"
+      ],
+      "est_tokens": 22554,
+      "preview": "# [Repo: pyscf/pyscf | SDK: pyscf | Weight: 1.5x | PackedFiles: 7 | Order: import-topo]\n\n# === File: pyscf/grad/test/test_casscf.py ===\n#!/usr/bin/env python\n#\n# Author: Qiming Sun <osirpt.sun@gmail.com>\n#\n\n\nfrom functools import reduce\nimport unittest\nimport numpy\nfrom pyscf import lib\nfrom pyscf import gto\nfrom pyscf import scf\nfrom pyscf import mcscf\nfrom pyscf import ao2mo\nfrom pyscf import fci\nfrom pyscf.tools import molden\nfrom pyscf.grad import rhf as rhf_grad\nfrom pyscf.grad import cassc"
+    },
+    {
+      "id": "l2a_flagship_112:PennyLaneAI/pennylane:pack_0234",
+      "repo": "PennyLaneAI/pennylane",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pennylane>=0.40",
+      "packed_files": [
+        "tests/workflow/test_qnode_legacy.py",
+        "tests/workflow/test_resolve_diff_method.py",
+        "tests/workflow/test_resolve_execution_config.py",
+        "tests/workflow/test_resolve_interface.py",
+        "tests/workflow/test_resolve_mcm_config.py",
+        "tests/workflow/test_setup_transform_program.py"
+      ],
+      "est_tokens": 19328,
+      "preview": "# [Repo: PennyLaneAI/pennylane | SDK: pennylane>=0.40 | Weight: 2.5x | PackedFiles: 6 | Order: import-topo]\n\n# === File: tests/workflow/test_qnode_legacy.py ===\n\"\"\"Unit tests for the QNode\"\"\"\n\nimport copy\nimport warnings\nfrom functools import partial\n\nimport numpy as np\nimport pytest\nfrom default_qubit_legacy import DefaultQubitLegacy\nfrom scipy.sparse import csr_matrix\n\nimport pennylane2 as qp\nfrom pennylane2 import QNode, qnode\nfrom pennylane2.core.qscript import QuantumScript, QuantumScriptBa"
+    },
+    {
+      "id": "l2a_flagship_112:qua-platform/qua-libs:pack_0037",
+      "repo": "qua-platform/qua-libs",
+      "license_raw": "BSD-3-Clause",
+      "sdk_tag": "qua-libs",
+      "packed_files": [
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/13a_readout_frequency_optimization.py",
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/13b_readout_amplitude_optimization.py",
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/13c_readout_duration_optimization.py",
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/13d_readout_weight_optimization.py",
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/14_T1.py",
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/15_ramsey_chevron.py",
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/16_Ramsey.py",
+        "Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/17_allxy.py"
+      ],
+      "est_tokens": 23011,
+      "preview": "# [Repo: qua-platform/qua-libs | SDK: qua-libs | Weight: 2.0x | PackedFiles: 8 | Order: import-topo]\n\n# === File: Quantum-Control-Applications/Superconducting/Two-Flux-Tunable-Coupled-Transmons/Standard Configuration/13a_readout_frequency_optimization.py ===\n\"\"\"\n        READOUT OPTIMISATION: FREQUENCY\nThis sequence involves measuring the state of the resonator in two scenarios: first, after thermalization\n(with the qubit in the |g> state) and then after applying a pi pulse to the qubit (transiti"
+    },
+    {
+      "id": "l2a_flagship_112:QuEraComputing/bloqade-lanes:pack_0004",
+      "repo": "QuEraComputing/bloqade-lanes",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "bloqade-lanes",
+      "packed_files": [
+        "python/benchmarks/ranking.py",
+        "python/tests/benchmarks/test_cli.py",
+        "python/tests/benchmarks/test_compare.py",
+        "python/tests/benchmarks/test_matrix.py",
+        "python/tests/benchmarks/test_output.py",
+        "python/tests/benchmarks/test_registry.py",
+        "python/tests/benchmarks/test_runner.py",
+        "python/benchmarks/harness/models.py"
+      ],
+      "est_tokens": 25020,
+      "preview": "# [Repo: QuEraComputing/bloqade-lanes | SDK: bloqade-lanes | Weight: 2.5x | PackedFiles: 8 | Order: import-topo]\n\n# === File: python/benchmarks/ranking.py ===\n\"\"\"Epic 4, phase 1: does ranking CZ-stage candidates by a Push-and-Rotate plan\nbeat today's pick?\n\nFor every CZ stage the physical benchmark kernels produce along today's own\ncompile trajectory, route each candidate target placement twice -- with the\npipeline's own router, to cost it, and with Push and Rotate, to rank it -- and\ncompare tod"
+    },
+    {
+      "id": "l2a_flagship_112:Quantinuum/hugr:pack_0006",
+      "repo": "Quantinuum/hugr",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "hugr",
+      "packed_files": [
+        "hugr-core/src/import.rs"
+      ],
+      "est_tokens": 30252,
+      "preview": "# [Repo: Quantinuum/hugr | SDK: hugr | Weight: 2.5x | PackedFiles: 1 | Order: import-topo]\n\n# === File: hugr-core/src/import.rs ===\n//! Importing HUGR graphs from their `hugr-model` representation.\n//!\n//! **Warning**: This module is still under development and is expected to change.\n//! It is included in the library to allow for early experimentation, and for\n//! the core and model to converge incrementally.\nuse std::sync::Arc;\n\nuse crate::envelope::description::{ExtensionDesc, GeneratorDesc, M"
+    },
+    {
+      "id": "l2a_flagship_112:Quantinuum/pytket-qiskit:pack_0003",
+      "repo": "Quantinuum/pytket-qiskit",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "pytket,qiskit>=2.0",
+      "packed_files": [
+        "pytket/extensions/qiskit/backends/aer.py",
+        "pytket/extensions/qiskit/backends/ibm.py",
+        "pytket/extensions/qiskit/backends/ibmq_emulator.py",
+        "pytket/extensions/qiskit/backends/__init__.py",
+        "pytket/extensions/qiskit/__init__.py",
+        "pytket/extensions/qiskit/tket_pass.py",
+        "pytket/extensions/qiskit/tket_backend.py"
+      ],
+      "est_tokens": 25538,
+      "preview": "# [Repo: Quantinuum/pytket-qiskit | SDK: pytket,qiskit>=2.0 | Weight: 2.5x | PackedFiles: 7 | Order: import-topo]\n\n# === File: pytket/extensions/qiskit/backends/aer.py ===\nimport itertools\nimport json\nimport warnings\nfrom collections import defaultdict\nfrom collections.abc import Sequence\nfrom dataclasses import dataclass\nfrom logging import warning\nfrom typing import TYPE_CHECKING, Any, cast\n\nimport numpy as np\nfrom qiskit_aer import Aer  # type: ignore\nfrom qiskit_aer.noise import NoiseModel  "
+    },
+    {
+      "id": "l2a_flagship_112:QuTech-Delft/OpenQL:pack_0042",
+      "repo": "QuTech-Delft/OpenQL",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "openql",
+      "packed_files": [
+        "docs/old/passes/scheduling.rst",
+        "docs/old/platform.rst",
+        "docs/old/program.rst",
+        "docs/old/quantum_gate.rst",
+        "docs/reference/cpp.rst",
+        "docs/reference/python.rst",
+        "python/manylinux/README.md",
+        "res/v1x/notebooks/ccLightClassicalDemo.ipynb"
+      ],
+      "est_tokens": 21537,
+      "preview": "# [Repo: QuTech-Delft/OpenQL | SDK: openql | Weight: 2.0x | PackedFiles: 14 | Order: import-topo]\n\n# === File: docs/old/passes/scheduling.rst ===\n.. _scheduling:\n\nScheduling\n----------\n\nOf each kernel's circuit the gates are scheduled at a particular cycle starting from 0\n(by filling in the gate's ``cycle`` attribute) that matches the gates' dependences, their duration,\nthe constraints imposed by their resource use, the buffer values defined for the platform, and\nthe latency value defined for ea"
+    },
+    {
+      "id": "l2a_flagship_112:quantumlib/Cirq:pack_0007",
+      "repo": "quantumlib/Cirq",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "cirq>=1.4",
+      "packed_files": [
+        "cirq-core/cirq/protocols/unitary_protocol.py",
+        "cirq-core/cirq/qis/__init__.py",
+        "cirq-core/cirq/circuits/moment.py",
+        "cirq-core/cirq/devices/superconducting_qubits_noise_properties.py",
+        "cirq-core/cirq/protocols/apply_unitary_protocol.py",
+        "cirq-core/cirq/protocols/has_unitary_protocol.py"
+      ],
+      "est_tokens": 25770,
+      "preview": "# [Repo: quantumlib/Cirq | SDK: cirq>=1.4 | Weight: 2.5x | PackedFiles: 6 | Order: import-topo]\n\n# === File: cirq-core/cirq/protocols/unitary_protocol.py ===\nfrom __future__ import annotations\n\nfrom types import NotImplementedType\nfrom typing import Any, Protocol, TypeVar\n\nimport numpy as np\n\nfrom cirq._doc import doc_private\nfrom cirq.protocols import qid_shape_protocol\nfrom cirq.protocols.apply_unitary_protocol import apply_unitaries, ApplyUnitaryArgs\nfrom cirq.protocols.decompose_protocol imp"
+    },
+    {
+      "id": "l2a_flagship_112:microsoft/qdk:pack_0193",
+      "repo": "microsoft/qdk",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "qsharp/qdk",
+      "packed_files": [
+        "source/qdk_package/src/generic_estimator/counts.rs",
+        "source/qdk_package/src/generic_estimator/factory.rs",
+        "source/qdk_package/tests/test_generic_estimator.py",
+        "source/qdk_package/src/interop.rs",
+        "source/qdk_package/tests/qre/test_interop.py",
+        "source/qdk_package/src/lib.rs"
+      ],
+      "est_tokens": 23524,
+      "preview": "# [Repo: microsoft/qdk | SDK: qsharp/qdk | Weight: 2.5x | PackedFiles: 6 | Order: import-topo]\n\n# === File: source/qdk_package/src/generic_estimator/counts.rs ===\nuse pyo3::{\n    Bound, PyAny, PyResult,\n    types::{PyAnyMethods, PyDict},\n};\nuse resource_estimator::estimates::{ErrorBudget, ErrorBudgetStrategy, Overhead};\n\nuse crate::generic_estimator::utils::maybe_extract_and_check_method;\n\nuse super::utils::extract_and_check_method;\n\n/// A wrapper around a Python instance to compute post-layout "
+    },
+    {
+      "id": "l2a_flagship_112:quantumlib/Cirq:pack_0097",
+      "repo": "quantumlib/Cirq",
+      "license_raw": "Apache-2.0",
+      "sdk_tag": "cirq>=1.4",
+      "packed_files": [
+        "cirq-ionq/cirq_ionq/ionq_gateset.py",
+        "cirq-ionq/cirq_ionq/ionq_devices.py",
+        "cirq-ionq/cirq_ionq/ionq_native_gates.py",
+        "cirq-ionq/cirq_ionq/ionq_native_target_gateset.py",
+        "cirq-ionq/cirq_ionq/json_resolver_cache.py",
+        "cirq-ionq/cirq_ionq/results.py",
+        "cirq-ionq/cirq_ionq/job.py",
+        "cirq-ionq/cirq_ionq/sampler.py"
+      ],
+      "est_tokens": 22495,
+      "preview": "# [Repo: quantumlib/Cirq | SDK: cirq>=1.4 | Weight: 2.5x | PackedFiles: 9 | Order: import-topo]\n\n# === File: cirq-ionq/cirq_ionq/ionq_gateset.py ===\n\"\"\"Target gateset used for compiling circuits to IonQ device.\"\"\"\n\nfrom __future__ import annotations\n\nfrom collections.abc import Iterator\nfrom typing import Any\n\nimport cirq\n\n\nclass IonQTargetGateset(cirq.TwoQubitCompilationTargetGateset):\n    \"\"\"Target gateset for compiling circuits to IonQ devices.\n\n    The gate families accepted by this gateset "
+    }
+  ],
+  "inspected_samples_t2": [
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0076",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "src/qrisp/simulator/preprocessing/circuit_reordering.py",
+        "src/qrisp/simulator/preprocessing/disentangling.py",
+        "src/qrisp/simulator/preprocessing/gate_grouping.py",
+        "src/qrisp/simulator/preprocessing/circuit_preprocessing.py",
+        "src/qrisp/simulator/preprocessing/measurement_handling.py"
+      ],
+      "est_tokens": 22917,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 5 | Order: import-topo]\n\n# === File: src/qrisp/simulator/preprocessing/circuit_reordering.py ===\n\"\"\"Reorder QuantumCircuit operations based on their causal dependencies.\n\nCircuit Reordering\n==================\n\nThe functions in this module reorder circuits so that measurements, resets,\nand disentanglers are performed as early as possible.\n\nThe benefit is the width of the tensor factors the simulator carries. A factor\nspanning"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0018",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "tests/jax_tests/test_jasp_modulus.py",
+        "tests/jax_tests/test_jasp_q_switch.py",
+        "tests/jax_tests/test_jasp_qite.py",
+        "tests/jax_tests/test_jasp_quantum_array.py",
+        "tests/jax_tests/test_jasp_quantum_counting.py",
+        "tests/jax_tests/test_jaspify.py"
+      ],
+      "est_tokens": 25441,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 6 | Order: import-topo]\n\n# === File: tests/jax_tests/test_jasp_modulus.py ===\n\"\"\"Tests QuantumModulus and BigInteger arithmetic, including Montgomery multiplication, under Jasp tracing.\"\"\"\n\nimport math\nimport random\n\nimport jax\nimport jax.numpy as jnp\nimport numpy as np\nimport pytest\n\nfrom qrisp import (\n    BigInteger,\n    QuantumArray,\n    QuantumBool,\n    QuantumFloat,\n    QuantumModulus,\n    QuantumVariable,\n    boolean_"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0019",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "tests/jax_tests/test_mlir.py",
+        "tests/jax_tests/test_mlir_rewrites.py",
+        "tests/jax_tests/test_mlir_roundtrip.py",
+        "tests/jax_tests/test_montgomery.py"
+      ],
+      "est_tokens": 18743,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 4 | Order: import-topo]\n\n# === File: tests/jax_tests/test_mlir.py ===\n\"\"\"Tests Jaspr-to-MLIR generation via to_mlir, covering StableHLO lowering and the JASP dialect.\"\"\"\n\nimport re\n\nimport jax.numpy as jnp\nimport pytest\nfrom jax import lax\n\nfrom qrisp import *\nfrom qrisp.operators import a\n\n# StableHLO ops that stablehlo-legalize-to-linalg does NOT lower\n# These require specialized lowering patterns not in the standard pass\n"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0089",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "documentation/source/reference/Backend Interface/index.rst",
+        "documentation/source/reference/Block Encodings/BlockEncoding.rst",
+        "documentation/source/reference/Block Encodings/applications.rst",
+        "documentation/source/reference/Block Encodings/index.rst",
+        "documentation/source/reference/Block Encodings/methods/create_ancillas.rst",
+        "documentation/source/reference/Block Encodings/methods/expectation_value.rst",
+        "documentation/source/reference/Block Encodings/methods/from_foqcs_lcu_operator.rst",
+        "documentation/source/reference/Block Encodings/methods/from_foqcs_lcu_prep.rst"
+      ],
+      "est_tokens": 21790,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 26 | Order: import-topo]\n\n# === File: documentation/source/reference/Backend Interface/index.rst ===\n.. _BackendInterface:\n\nBackend Interface\n=================\n\n.. toctree::\n   :maxdepth: 2\n   :hidden:\n\n   Hardware Backends/index\n   Simulator Backends/index\n   Abstract Backend Interface/index\n   BatchedBackend\n   VirtualBackend\n\nThe backend interface provides a minimal, hardware-agnostic abstraction for executing quantum cir"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0005",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "tests/circuit_tests/operation_tests/test_u3_gate.py",
+        "tests/circuit_tests/passes/test_arrange_swaps.py",
+        "tests/circuit_tests/passes/test_cancel_zero_controls.py",
+        "tests/circuit_tests/passes/test_circuit_pass.py",
+        "tests/circuit_tests/passes/test_combine_single_qubit_gates.py",
+        "tests/circuit_tests/passes/test_commute_swaps.py",
+        "tests/circuit_tests/passes/test_convert_to_cx.py",
+        "tests/circuit_tests/passes/test_convert_to_cz.py"
+      ],
+      "est_tokens": 25771,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 8 | Order: import-topo]\n\n# === File: tests/circuit_tests/operation_tests/test_u3_gate.py ===\n\"\"\"Tests for U3Gate and its named variants in qrisp.circuit.standard_operations.\"\"\"\n\nimport numpy as np\nimport pytest\nimport sympy\nfrom numpy.linalg import norm\n\nfrom qrisp.circuit import (\n    ControlledOperation,\n    PTControlledOperation,\n    QuantumCircuit,\n    U3Gate,\n    transpile,\n)\nfrom qrisp.circuit.operation import PauliGat"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0046",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "src/qrisp/block_encodings/transformations/inv.py",
+        "src/qrisp/block_encodings/transformations/poly.py",
+        "src/qrisp/block_encodings/transformations/pseudo_inv.py",
+        "src/qrisp/block_encodings/transformations/sim.py",
+        "src/qrisp/block_encodings/transformations/svt.py",
+        "src/qrisp/block_encodings/constructors/foqcs_lcu/from_foqcs_lcu_prep.py",
+        "src/qrisp/block_encodings/constructors/foqcs_lcu/from_foqcs_lcu_operator.py",
+        "src/qrisp/block_encodings/constructors/foqcs_lcu/__init__.py"
+      ],
+      "est_tokens": 25969,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 17 | Order: import-topo]\n\n# === File: src/qrisp/block_encodings/transformations/inv.py ===\n\"\"\"Implements matrix inversion of a block-encoded operator via QET, QSVT, or GQSVT.\"\"\"\n\nfrom typing import Literal\n\nfrom qrisp.block_encodings.block_encoding_base import BlockEncoding\nfrom qrisp.environments import invert\n\n\ndef apply_inv(self, eps: float, kappa: float, method: Literal[\"QET\", \"QSVT\", \"GQSVT\"] = \"QSVT\") -> BlockEncoding:"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0084",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "documentation/source/general/tutorial/Jasp.ipynb",
+        "documentation/source/general/tutorial/JaspQAOAtutorial.ipynb",
+        "documentation/source/general/tutorial/QAOAtutorial/ConstrainedMixers.ipynb",
+        "documentation/source/general/tutorial/QAOAtutorial/MaxCut.ipynb"
+      ],
+      "est_tokens": 21813,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 4 | Order: import-topo]\n\n# === File: documentation/source/general/tutorial/Jasp.ipynb ===\n# How to think in Jasp\n\n## What is Jasp and why do we need it?\n\nJasp is a submodule of Qrisp that allows you to scale up your Qrisp code to to practically relevant problem sizes. The fundamental problem that many Python based quantum frameworks face is that the Python interpreter is slow compared to what is possible with compiled langua"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0071",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "src/qrisp/operators/qubit/qubit_operator.py"
+      ],
+      "est_tokens": 28935,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 1 | Order: import-topo]\n\n# === File: src/qrisp/operators/qubit/qubit_operator.py ===\n\"\"\"Implements the QubitOperator class for Pauli/ladder operators, measurement, and trotterization.\"\"\"\n\nfrom __future__ import annotations\n\nimport warnings\nfrom collections.abc import Callable\nfrom itertools import product\nfrom typing import TYPE_CHECKING, Any, Literal\n\nimport jax\nimport jax.numpy as jnp\nimport numpy as np\nimport numpy.typing"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0023",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "tests/jax_tests/resource_estimation_tests/test_depth.py",
+        "tests/jax_tests/resource_estimation_tests/test_num_qubits.py",
+        "tests/jax_tests/resource_estimation_tests/test_shared_behavior.py",
+        "tests/jax_tests/resource_estimation_tests/test_textbook_circuits.py",
+        "tests/operators_tests/test_VQE.py"
+      ],
+      "est_tokens": 25877,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 5 | Order: import-topo]\n\n# === File: tests/jax_tests/resource_estimation_tests/test_depth.py ===\n\"\"\"Tests the depth profiling decorator that computes circuit depth for Jasp programs.\"\"\"\n\nimport pytest\n\nfrom qrisp import (\n    BigInteger,\n    QuantumCircuit,\n    QuantumFloat,\n    QuantumModulus,\n    QuantumVariable,\n    control,\n    cx,\n    depth,\n    h,\n    measure,\n    parity,\n    rx,\n    rz,\n    u3,\n)\nfrom qrisp.jasp impor"
+    },
+    {
+      "id": "l2a_flagship_112:eclipse-qrisp/Qrisp:pack_0090",
+      "repo": "eclipse-qrisp/Qrisp",
+      "license_raw": "EPL-2.0",
+      "packed_files": [
+        "documentation/source/reference/Core/Uncomputation.rst",
+        "documentation/source/reference/Core/index.rst",
+        "documentation/source/reference/Development Guide/code_quality.rst",
+        "documentation/source/reference/Development Guide/documentation.rst",
+        "documentation/source/reference/Development Guide/getting_started.rst",
+        "documentation/source/reference/Development Guide/index.rst",
+        "documentation/source/reference/Development Guide/issues_pull_requests.rst",
+        "documentation/source/reference/Development Guide/issues_to_tackle.rst"
+      ],
+      "est_tokens": 25727,
+      "preview": "# [Repo: eclipse-qrisp/Qrisp | SDK: qrisp | Weight: 1.5x | PackedFiles: 21 | Order: import-topo]\n\n# === File: documentation/source/reference/Core/Uncomputation.rst ===\n.. _uncomputation:\n\nUncomputation\n===============\n\nWhy uncomputation?\n------------------\n\nUncomputation is an important aspect of quantum information processing because it allows for the efficient use of quantum resources. In classical computing this can be achieved by deleting information and reusing the deleted bits for other pu"
+    }
+  ]
+}

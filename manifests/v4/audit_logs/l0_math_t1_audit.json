@@ -1,0 +1,287 @@
+{
+  "dataset": "l0_math_t1",
+  "output_path": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/L0_replay/l0_math_t1.jsonl.zst",
+  "output_sha256": "68986f6df155f8b5",
+  "domain_exclusion_index_sha256": "00e4cc9d890adb19",
+  "in_docs": 372804,
+  "kept_docs": 351774,
+  "utf8_mb": 1202.07,
+  "compressed_mb": 374.87,
+  "qwen3_tokens_est": 334908156,
+  "long_8k_plus_docs": 2032,
+  "long_8k_plus_token_pct": 7.34,
+  "subsource_docs": {
+    "l0_math_finemath4p": 69319,
+    "l0_math_infiwebmath4p": 59105,
+    "l0_math_megamath_web_pro": 134390,
+    "l0_math_megamath_text_code_block": 88963
+  },
+  "subsource_utf8_mb": {
+    "l0_math_finemath4p": 317.14,
+    "l0_math_infiwebmath4p": 280.55,
+    "l0_math_megamath_web_pro": 412.14,
+    "l0_math_megamath_text_code_block": 192.27
+  },
+  "drops": {
+    "domain_idx:domain_first:l1_title_hash": 3610,
+    "math_locked_stub": 176,
+    "domain_idx:domain_first:minhash_lsh_hits=2": 4,
+    "global_lsh_near_dup": 156,
+    "domain_idx:domain_first:stim_qec_syntax": 10,
+    "domain_idx:domain_first:minhash_lsh_hits=3": 2,
+    "domain_idx:domain_first:minhash_lsh_hits=14": 2,
+    "domain_idx:domain_first:minhash_lsh_hits=5": 1,
+    "prose_nc_body": 1,
+    "domain_idx:domain_first:minhash_lsh_hits=4": 2,
+    "domain_idx:domain_first:minhash_lsh_hits=9": 3,
+    "domain_idx:domain_first:minhash_lsh_hits=8": 2,
+    "domain_idx:domain_first:minhash_lsh_hits=7": 1,
+    "global_prefix250_dup": 6685,
+    "global_exact_or_url_dup": 10372,
+    "prose_all_rights": 3
+  },
+  "decontam_hits_remaining": 0,
+  "elapsed_s": 1009.5,
+  "inspected_samples": [
+    {
+      "id": "l0_math:infiwebmath4p:https://gis.stackexchange.com/questions/362183/find-longitude-intersection-of-given-latitude-at-z-0-for-a-globe",
+      "source": "l0_math_infiwebmath4p",
+      "license_raw": "odc-by",
+      "chars": 3055,
+      "preview_head": "# Find longitude intersection of given latitude at z=0 for a globe\n\nI have a globe image that is centered at lat,lon. At this lat,lon, by definition x=0, y=0, z=1.\n\nA line of latitude drawn on this map can either be completely visible (in which case it would be drawn as an oval like the 60°S line in the image below), o",
+      "preview_tail": ". May 19, 2020 at 5:39\n• That's true, but at the level I am using, the non-spherical earth is not important - it's close enough to a sphere to make this work. May 19, 2020 at 13:12"
+    },
+    {
+      "id": "l0_math:megamath_text-code-block:000_00001_198505",
+      "source": "l0_math_megamath_text_code_block",
+      "license_raw": "odc-by",
+      "chars": 2385,
+      "preview_head": "Calculating the time discrepancy between the present time of change in the surroundings and the start of the response\n\n1. The time of change in the surroundings is known.\n2. The start of the response is known.\n\n$t_{reaction} = t_{present} - t_{start}$\n\nresult: The reaction time is the time discrepancy between the prese",
+      "preview_tail": "l constant\nG = 6.674 * (10**-11)\n\n# Define the speed of light\nc = 299792458\n\n# Calculate the time dilation\nt = np.sqrt(1 - (2 * G * M) / (c**2 * r))\n\nprint(\"Time dilation:\", t)\n```"
+    },
+    {
+      "id": "l0_math:megamath_text-code-block:000_00000_181861",
+      "source": "l0_math_megamath_text_code_block",
+      "license_raw": "odc-by",
+      "chars": 1235,
+      "preview_head": "1. The equation x = 4 + 3 + 2 + 1 * 0 needs to be evaluated.\n\n$x = 4 + 3 + 2 + 1 * 0$\n\nresult: $x = 10$\n\n```python\nx = 4 + 3 + 2 + 1 * 0\nprint(x)\n```\n\n1. The number of prime numbers between 1 and 25 needs to be counted.\n\n$2, 3, 5, 7, 11, 13, 17, 19, 23$\n\nresult: 9\n\n```python\ndef count_primes(n):\n    primes = []\n    for",
+      "preview_tail": "thon\nprint(1 * 20)\n```\n\n1. The number of feet ascended in Naismith's rule needs to be calculated.\n\n$1 \\text{ hour} = 2,000 \\text{ ft}$\n\nresult: 2,000\n\n```python\nprint(1 * 2000)\n```"
+    },
+    {
+      "id": "l0_math:finemath4p:https://brilliant.org/daily-problems/number-intersection/",
+      "source": "l0_math_finemath4p",
+      "license_raw": "odc-by",
+      "chars": 1472,
+      "preview_head": "Back\n\n## Getting Lines Crossed\n\nIf this pattern continued, how many more lines of numbers would we need to add to see two lines intersect on a circled number?\n\nKeep reading to find out, or jump ahead to the challenge for a tougher question.\n\nTo answer this question, we need to unravel any patterns in the figure. Breaki",
+      "preview_tail": "his pattern continued up to the number $500,$ how many times would lines intersect on circled numbers?\n\nWe are sunsetting our community features by July 2, 2021. Learn more here.\n×"
+    },
+    {
+      "id": "l0_math:finemath4p:https://justaaa.com/finance/138489-2-suppose-you-borrow-20000-at-an-18-percent",
+      "source": "l0_math_finemath4p",
+      "license_raw": "odc-by",
+      "chars": 1949,
+      "preview_head": "Question\n\n# 2. Suppose you borrow \\$20,000 at an 18 percent simple interest but must repay your loan...\n\n2. Suppose you borrow \\$20,000 at an 18 percent simple interest but must repay your loan in 12 equal monthly payments.\n\na. Find the APR for this loan.\n\nb. What is the corresponding EAR?\n\n3. Suppose you deposit \\$20,",
+      "preview_tail": "al principal payments over the 12 years = 260,592\n(4) Amount of your total interest payments over the 12 years = 495,400\n\n#### Earn Coins\n\nCoins can be redeemed for fabulous gifts."
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://nerdutella.com/q534-C-program-to-calculate-the-mean-variance-and-standard-deviation-of-real-numbers",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 2432,
+      "preview_head": "To calculate the mean, variance, and standard deviation of real numbers, we start by creating an array of real numbers. The mean is the average of the numbers, calculated by adding up all the numbers and then dividing by the total number of elements.\n\nThe formula for the mean is straightforward: sum of all numbers divi",
+      "preview_tail": " elements: 8.40\nStandard deviation: 2.90\n```\nThis program demonstrates how to calculate and print the mean, variance, and standard deviation of a given set of real numbers using C."
+    },
+    {
+      "id": "l0_math:infiwebmath4p:https://sts-math.com/post_184.html",
+      "source": "l0_math_infiwebmath4p",
+      "license_raw": "odc-by",
+      "chars": 662,
+      "preview_head": "Best Method using system of equations\n\nx=4y+8\n2x-8y=-3\n\nIn this case, since one equation is in the form of x=, substitution would be best for this problem. Simply plug in 4y + 8 in place of x in the second equation, solve for y, then plug that value into the first equation to find x.\n\nX=4y+8\n2x-8y=-3\n\nlets use the subs",
+      "preview_tail": "2x-8y=-3\n\nmultiply the 1st equation to remove x\n2x-8y=8\n2x-8y=-3\n0 is not equal to 11\n\ntherefore we cannot solve using both equations so te question’s answer is undefined\n\nRELATED:"
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://cmp.felk.cvut.cz/rpz/html_export/kmeans/index.html",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 3308,
+      "preview_head": "# K-means Algorithm\n## Introduction\nThe K-means algorithm is an unsupervised clustering method that operates on unlabeled observations. Its objective is to infer properties of a probability distribution. In low-dimensional spaces, direct estimation of the probability density is feasible, but in higher dimensions, techn",
+      "preview_tail": "entroids = centroids\n\n    return best_cluster_labels, best_centroids\n```\nThis function performs the K-means algorithm multiple times and selects the solution with the minimum WCSS."
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://theee.ai/tools/math-question-check-2OToJT3N6A",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 2683,
+      "preview_head": "# Math Question Check: AI-Powered Math Solution Verification\n\nMath Question Check is an advanced tool designed to ensure the accuracy and correctness of mathematical problem-solving. It serves as a quality control mechanism, checking for errors in calculation, logic, and problem formulation. This service is particularl",
+      "preview_tail": " educational purposes?\n\nYes, it's ideal for students, teachers, and tutors who need to ensure the accuracy of math solutions and improve understanding of problem-solving processes."
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://smart-answers.com/mathematics/question13813643",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 1634,
+      "preview_head": "**Problem 1: Domain and Range**\nGiven the domain -2, 1, 5, find the range for the equation 4x + y = 3.\n\n**Problem 2: Average Rate of Change**\nConsider three functions over the interval [1, 2]. Which statement is true about the functions?\na) Function 3 has the highest average rate of change.\nb) Function 2 and Function 3",
+      "preview_tail": "pany produces x units of an item at $35 apiece. The function C = 35x represents the:\na) Total revenue\nb) Total production costs\nc) Profit\nd) Loss\n\nAnswer: b) Total production costs"
+    },
+    {
+      "id": "l0_math:megamath_text-code-block:000_00000_120578",
+      "source": "l0_math_megamath_text_code_block",
+      "license_raw": "odc-by",
+      "chars": 2604,
+      "preview_head": "Adding Fractions\n\n1. The fractions to be added must have the same denominator.\n2. The fractions to be added must be in the form of a/b.\n\n$\\frac{a}{b} + \\frac{c}{d} = \\frac{ad + bc}{bd}$\n\nresult: The result is a new fraction with the sum of the numerators and the product of the denominators.\n\n```python\ndef add_fractions",
+      "preview_tail": "denominator.\n\n```python\nimport math\n\ndef gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\na = 12\nb = 18\ngcd_value = gcd(a, b)\nprint(f\"The GCD is {gcd_value}\")\n```"
+    },
+    {
+      "id": "l0_math:infiwebmath4p:https://socratic.org/questions/how-do-you-use-the-pythagorean-theorem-to-determine-if-the-three-sides-are-a-rig-1",
+      "source": "l0_math_infiwebmath4p",
+      "license_raw": "odc-by",
+      "chars": 749,
+      "preview_head": "How do you use the Pythagorean Theorem to determine if the three sides are a right triangle: 9 in, 12 in, 15 in?\n\nJun 5, 2015\n\nThe three sides 9 in, 12 in, and 15 in do represent a right triangle.\n\nThe hypotenuse is the greatest length. So using the Pythagorean theorem, which states ${c}^{2} = {a}^{2} + {b}^{2}$, where",
+      "preview_tail": "2} = {9}^{2} + {12}^{2}$ =\n\n$225 = 81 + 144$ =\n\n$225 = 225$\n\nSince the square of the hypotenuse is equal to the sum of the squares of the other two sides, this is a right triangle."
+    },
+    {
+      "id": "l0_math:megamath_web-pro:http://nrich.maths.org/471/solution",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 1145,
+      "preview_head": "There are $^{10}C_4=210$ possible chess teams.\n\nTo find the number of teams containing both brothers, we calculate the number of ways to choose the other 2 team members from the remaining 8 people, which is $^8C_2=28$. The probability is $28/210=2/15$.\n\nTo find the number of teams containing neither brother, we calcula",
+      "preview_tail": "he total. There is only 1 team containing 0 men, and $4\\times$ $^6C_1=24$ teams containing 1 man. The probability is $1-\\frac{1}{210}-\\frac{24}{210}=\\frac{185}{210}=\\frac{37}{42}$."
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://averyjsmith.com/learning/probability/",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 742,
+      "preview_head": "# Probability\n\n## Odds\n\nOdds express the likelihood of an event occurring, often written as X to Y, X:Y, or X/Y. In gambling, odds represent the probability of an event not happening. For example, 10:1 odds mean betting $1 to win $10 plus the original $1.\n\nIn standard odds, a 2:1 ratio indicates the event is twice as l",
+      "preview_tail": " probability} = \\frac{Events Happening / Subjects}{Events Not Happening / Subjects} \\]\n\nConversely, probability can be calculated from odds:\n\\[ Probability = \\frac{odds}{1+odds} \\]"
+    },
+    {
+      "id": "l0_math:finemath4p:http://stackoverflow.com/questions/15217268/proof-by-cases-using-coq?answertab=active",
+      "source": "l0_math_finemath4p",
+      "license_raw": "odc-by",
+      "chars": 4382,
+      "preview_head": "# Proof by cases using Coq\n\nI have a simple theorem that I want to prove using proof by cases. An example is given below.\n\n```Goal forall a b : Set, a = b \\/ a <> b.\nProof\nintros a b.\n...\n```\n\nHow would I go about solving this. And, exactly how would I define a proof by cases using the two possible values of an equalit",
+      "preview_tail": "ply use the proof that the procedure is decidable. If it doesn't, one has to resort to classical logic; the default logic of Coq is intuitionistic. – Robin Green Mar 5 '13 at 19:19"
+    },
+    {
+      "id": "l0_math:finemath4p:https://math.libretexts.org/TextMaps/Calculus_TextMaps/Map%3A_Calculus_(Apex)/2%3A_Derivatives/2.7%3A_Derivatives_of_Inverse_Functions",
+      "source": "l0_math_finemath4p",
+      "license_raw": "odc-by",
+      "chars": 11777,
+      "preview_head": "# 2.7: Derivatives of Inverse Functions\n\nRecall that a function $$y=f(x)$$ is said to be one to one if it passes the horizontal line test; that is, for two different $$x$$ values $$x_1$$ and $$x_2$$, we do not have $$f(x_1)=f(x_2)$$. In some cases the domain of $$f$$ must be restricted so that it is one to one. For ins",
+      "preview_tail": "ig(\\sec^{-1}x\\big) = \\frac{1}{|x|\\sqrt{x^2-1}}$\\addtocounter{enumi}{1} \\item \\(\\frac{d}{dx}\\big(\\cot^{-1}x\\big) = -\\frac{1}{1+x^2}$\n\n\\end{enumerate}\n\n\\normalsize\n\n\\end{minipage}\n\n}"
+    },
+    {
+      "id": "l0_math:megamath_web-pro:http://harbourfronttechnologies.weebly.com/home/pricing-convertible-bonds-and-preferred-shares",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 2109,
+      "preview_head": "A convertible bond is a hybrid security that combines debt and equity, with its valuation derived from both interest rates and the underlying equity price. Several modeling approaches are available to value these complex securities, including the Binomial Tree, Partial Differential Equation, and Monte Carlo simulation.",
+      "preview_tail": "of the method and examples, references are provided: \"Valuing Convertible Bonds as Derivatives\" by Goldman Sachs (1994) and \"Pricing Convertible Bonds\" by Kevin B. Connolly (1998)."
+    },
+    {
+      "id": "l0_math:megamath_text-code-block:000_00000_225539",
+      "source": "l0_math_megamath_text_code_block",
+      "license_raw": "odc-by",
+      "chars": 809,
+      "preview_head": "Finding the equation of a least-squares regression line\n\n1. A set of data points (x, y)\n2. A linear model (y = mx + b)\n\n$y = \\frac{\\sum_{i=1}^{n} (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum_{i=1}^{n} (x_i - \\bar{x})^2}x + \\bar{y} - \\frac{\\sum_{i=1}^{n} (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum_{i=1}^{n} (x_i - \\bar{x})^2}\\bar{x}$\n",
+      "preview_tail": "minator\n    b = y_mean - m * x_mean\n    return m, b\n\nx = np.array([1, 2, 3, 4, 5])\ny = np.array([2, 3, 5, 7, 11])\nm, b = least_squares_regression(x, y)\nprint(f\"y = {m}x + {b}\")\n```"
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://www.stochiki.com/index.php?title=guide:E6e46fa887&mrevlink=17",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 4619,
+      "preview_head": "# Covariance\n\n**Covariance** is a measure of how much two random variables change together. If the greater values of one variable mainly correspond with the greater values of the other variable, and the same holds for the lesser values, the covariance is positive. For example, as a balloon is blown up, it gets larger i",
+      "preview_tail": "bution\n\nThe conditional distribution of X_1 given X_2 is:\n\nX_1 | X_2 ~ N(μ_X + ρ(σ_X / σ_Y)(X_2 - μ_Y), (1 - ρ^2)σ_X^2)\n\nwhere ρ is the correlation coefficient between X_1 and X_2."
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://loonylabs.org/2021/03/13/the-anova-in-statistics/",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 3749,
+      "preview_head": "## The ANOVA in Statistics\n\nThe ANOVA (Analysis of Variance) is a statistical test used to determine if there are significant differences between the means of two or more samples. In this explanation, we will focus on the one-way ANOVA, which is used when there is one independent variable.\n\nA one-way ANOVA is used to c",
+      "preview_tail": "statistical tests.\n* 95%: the typical confidence level for statistical tests.\n* 73.5%: the confidence level after performing six tests, assuming an initial confidence level of 95%."
+    },
+    {
+      "id": "l0_math:infiwebmath4p:https://www.free-hosting.biz/division/1-divided-3.html",
+      "source": "l0_math_infiwebmath4p",
+      "license_raw": "odc-by",
+      "chars": 2419,
+      "preview_head": "# 1 divided by 3\n\n### Answer to How much is 1 divided by 3 using long division ?\n\nMath answers to fraction 1 divided by 3 can be calculated as follows.\n\n1/3 math problems division = 0.333333333333. Therefore 0.333333333333 to 2 decimal places= 0.33\n\n1/3 divided by 2 » (1/3) ÷ 2 » 0.333333333333 ÷ 2 = 0.166666666667 . C",
+      "preview_tail": "ermine the % is easy .\n\nIf you spot an error on this site, we would be grateful if you could report it to us by using the contact email provided. send email to contact on our site."
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://encyclopediaofmath.org/wiki/Chebyshev_pseudo-spectral_method",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 2919,
+      "preview_head": "# Chebyshev Pseudo-Spectral Method\n\nThe Chebyshev pseudo-spectral method is a type of trigonometric pseudo-spectral method. It is defined using Chebyshev polynomials, which are given by $T_n(x) = \\cos(n\\cos^{-1}x)$. This method is particularly useful for problems with non-periodic boundary conditions due to the nice ch",
+      "preview_tail": "ation of spectral methods\", SIAM (1984)\n- [a5] B. Fornberg, \"A practical guide to pseudospectral methods\", Cambridge Monographs Appl. Comput. Math., 1, Cambridge Univ. Press (1996)"
+    },
+    {
+      "id": "l0_math:finemath4p:https://www.univerkov.com/calculate-the-acute-angle-at-which-the-parabola-y-x-2-4-intersects-the-abscissa-axis/",
+      "source": "l0_math_finemath4p",
+      "license_raw": "odc-by",
+      "chars": 1046,
+      "preview_head": "# Calculate the acute angle at which the parabola y = x ^ 2-4 intersects the abscissa axis.\n\nFind the point of intersection of the parabola with the abscissa, for this we equate its equation to 0:\n\nx ^ 2 – 4 = 0;\n\nx ^ 2 = 4;\n\nx1 = -2 and x2 = 2.\n\nThe intersection points were found 2. The tangent of the angle of inclina",
+      "preview_tail": "ls and abilities necessary for life in society. A person today needs to study almost all his life, mastering everything new and new, acquiring the necessary professional qualities."
+    },
+    {
+      "id": "l0_math:megamath_text-code-block:000_00000_217951",
+      "source": "l0_math_megamath_text_code_block",
+      "license_raw": "odc-by",
+      "chars": 2574,
+      "preview_head": "Entropy of a System in Thermodynamic Equilibrium\n\n1. The system is in thermodynamic equilibrium.\n2. The temperature, pressure, volume, and other relevant parameters are unchanging.\n3. No energy or matter is flowing through the system.\n\n$S = \\frac{Q}{T}$\n\nresult: The entropy of the system has a definite numerical value.",
+      "preview_tail": "entropy(p):\n    return -sum(p_i * math.log(p_i) for p_i in p)\n\np = [0.5, 0.5]  # probabilities of finding energy E\nS = calculate_shannon_entropy(p)\nprint(\"Shannon Entropy:\", S)\n```"
+    },
+    {
+      "id": "l0_math:megamath_web-pro:http://docplayer.net/21504576-Chapter-17-orthogonal-matrices-and-symmetries-of-space.html",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 2218,
+      "preview_head": "## Step 1: Introduction to Orthogonal Matrices\nAn orthogonal matrix is a square matrix whose columns and rows are orthonormal vectors, meaning they have a length of 1 and are perpendicular to each other. This results in the matrix having a number of useful properties.\n\n## Step 2: Definition of Orthogonal Matrix\nA matri",
+      "preview_tail": "ields such as computer graphics, robotics, and engineering for tasks like rotating objects, reflecting light, and preserving distances and angles.\n\nThe final answer is: $\\boxed{1}$"
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://www.myopenmath.com/course/public.php?cid=10962&folder=0-9",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 1728,
+      "preview_head": "# Experience 4 - Discrete Probability Distributions\n\n**Discrete Probability Distributions**\n\nProbabilities are assigned to different events to understand their likelihoods. A probability distribution, which can be a table or graph, shows all possible likelihoods for every event. This distribution helps identify pattern",
+      "preview_tail": "examples\n- Avoid repetition and correct others using strike-through\n- Use your own words and correct symbols or formulas\n- Contribute in the right place, using the provided outline"
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://nrich.maths.org/public/topic.php?code=71&cl=3&cldcmpid=343",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 4470,
+      "preview_head": "**Geometry and Spatial Reasoning**\n\n* Constructing triangles in the incircle of the previous triangle: What happens?\n* A circle has centre O and angle POR = angle QOR. Construct tangents at P and Q meeting at T. Draw a circle with diameter OT. Do P and Q lie inside, or on, or outside this circle?\n* Find the area of the",
+      "preview_tail": "actors.\n* A paradox is a statement that seems to be both untrue and true at the same time. This article looks at a few examples and challenges you to investigate them for yourself."
+    },
+    {
+      "id": "l0_math:megamath_text-code-block:000_00000_237875",
+      "source": "l0_math_megamath_text_code_block",
+      "license_raw": "odc-by",
+      "chars": 2118,
+      "preview_head": "Calculating Escape Velocity\n\n1. The mass of the balloon\n2. The distance from the planet (diameter of orbit)\n3. The gravitational constant (G)\n\n$V_{escape} = \\sqrt{\\frac{2GM}{r}}$\n\nresult: The escape velocity of the spacecraft, the velocity at which the gravity between the objects can no longer hold them together.\n\n```p",
+      "preview_tail": "10**-11)  # gravitational constant in m^3 kg^-1 s^-2\n\ngravity_force = calculate_gravity_force(mass_object, mass_planet, distance, G)\nprint(\"Gravity force:\", gravity_force, \"N\")\n```"
+    },
+    {
+      "id": "l0_math:megamath_text-code-block:000_00000_3833",
+      "source": "l0_math_megamath_text_code_block",
+      "license_raw": "odc-by",
+      "chars": 776,
+      "preview_head": "1. The student has collected data for the variables.\n2. The student has chosen a significance level (e.g. 0.05).\n\n$\\rho = \\frac{\\sum_{i=1}^n (x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum_{i=1}^n (x_i - \\bar{x})^2 \\sum_{i=1}^n (y_i - \\bar{y})^2}}$\n\nresult: The correlation coefficient.\n\n```python\nimport numpy as np\n\n# Assum",
+      "preview_tail": "p.mean(Y))**2))\ncorrelation_coefficient = numerator / denominator\n\n# Print the correlation coefficient\nprint(\"Correlation coefficient = {:.4f}\".format(correlation_coefficient))\n```"
+    },
+    {
+      "id": "l0_math:megamath_web-pro:https://edurev.in/course/quiz/attempt/-1_Test-Complex-Variables/b2420fce-00c0-4583-a355-e062b1312166",
+      "source": "l0_math_megamath_web_pro",
+      "license_raw": "odc-by",
+      "chars": 1849,
+      "preview_head": "This mock test for GATE entrance exams features 15 multiple-choice questions on Complex Variables, along with solutions, to help students prepare for the exam. The questions cover a range of topics, including integration, analytic functions, and series expansions.\n\n**Question 1**\nThe integration of f(z) = x^2 + ixy fro",
+      "preview_tail": "grating Complex Functions\" and \"The Complex Numbers,\" as well as practice tests like \"Test: Complex Variables\" and \"Test: Fourier Series, Numerical Methods & Complex Variables- 2.\""
+    }
+  ]
+}

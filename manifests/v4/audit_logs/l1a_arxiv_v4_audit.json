@@ -1,0 +1,134 @@
+{
+  "dataset": "l1a_arxiv_v4",
+  "rounds": [
+    {
+      "round": 2,
+      "timestamp_utc": "2026-12-24T03:37:33Z",
+      "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+      "time_blind_cutoff": "2026-11-01",
+      "v3_arxiv_live_2612_excluded": true,
+      "total_unique_arxiv_papers": 24070,
+      "cross_bucket_arxiv_collisions": 0,
+      "postcutoff_stats": {
+        "chunks:Tier-L1-QCompilation:tier1_permissive": 1091,
+        "papers_total": 4314,
+        "papers:Tier-L1-QCompilation": 600,
+        "papers_lic:tier1_permissive": 4043,
+        "chunks:Tier-L1-QComputing:tier1_permissive": 10832,
+        "papers:Tier-L1-QComputing": 3304,
+        "chunks:Tier-L1-QCompilation:tier2_research_sa": 859,
+        "papers_lic:tier2_research_sa": 271,
+        "chunks:Tier-L1-QComputing:tier2_research_sa": 5,
+        "chunks:Tier-L1-Quantum:tier1_permissive": 1222,
+        "papers:Tier-L1-Quantum": 410
+      },
+      "files": {
+        "l1a_qcompilation_t1.jsonl.zst": {
+          "docs": 1240,
+          "utf8_mb": 31.72,
+          "zst_mb": 9.46
+        },
+        "l1a_qcompilation_t2.jsonl.zst": {
+          "docs": 859,
+          "utf8_mb": 23.0,
+          "zst_mb": 6.86
+        },
+        "l1a_qcomputing_t1.jsonl.zst": {
+          "docs": 17817,
+          "utf8_mb": 428.52,
+          "zst_mb": 128.58
+        },
+        "l1a_qcomputing_t2.jsonl.zst": {
+          "docs": 245,
+          "utf8_mb": 4.87,
+          "zst_mb": 1.42
+        },
+        "l1a_quantum_t1.jsonl.zst": {
+          "docs": 43054,
+          "utf8_mb": 850.47,
+          "zst_mb": 255.43
+        },
+        "l1a_quantum_t2.jsonl.zst": {
+          "docs": 2384,
+          "utf8_mb": 47.04,
+          "zst_mb": 13.58
+        }
+      },
+      "total_docs": 65599,
+      "total_utf8_mb": 1385.63,
+      "drops": {
+        "blocked_forbidden_arxiv_id": 11,
+        "decontam:L2:shingle_13gram_hits>=2": 41,
+        "decontam:L2:anchor80_hit:a80:7559cf14c671a246": 1,
+        "decontam:L2:anchor80_hit:a80:cd8fda86df391594": 1
+      },
+      "exports": {
+        "l1a_arxiv_dedup_index": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/L1_literature/l1a_arxiv_dedup_index.json",
+        "l1a_discovered_github_urls": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/L1_literature/l1a_discovered_github_urls.json",
+        "discovered_github_urls_count": 813
+      },
+      "elapsed_s": 587.3,
+      "notes": "Round-2 full build: 4326 Post-Cutoff 2025.05-2026.10 macro-expanded .tex (post_clean_tex_body: body newcommand/RevTeX frontmatter/standalone subfiles/AI-use stripped, canonical YYMM Year, quantikz+17-digit floats+compact Refs preserved) + 51618 v3 cp_arxiv carryover; 5-level decontam_v4 (1b9cf822cf58c933), strict <2026-11-01 (<2611) cutoff, v3 arxiv_live 2612.* strictly excluded"
+    },
+    {
+      "round": 3,
+      "timestamp_utc": "2026-12-24T03:51:26Z",
+      "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+      "dropped_short_stub_chunks": [
+        [
+          "l1a_qcomputing_t1.jsonl.zst",
+          "l1a_tex:2610.06402#chunk4",
+          166
+        ],
+        [
+          "l1a_quantum_t1.jsonl.zst",
+          "l1a_tex:2609.06957#chunk8",
+          228
+        ]
+      ],
+      "updated_files": {
+        "l1a_qcomputing_t1.jsonl.zst": {
+          "docs": 17816,
+          "utf8_mb": 428.52,
+          "zst_mb": 128.58
+        },
+        "l1a_quantum_t1.jsonl.zst": {
+          "docs": 43053,
+          "utf8_mb": 850.47,
+          "zst_mb": 255.43
+        }
+      },
+      "notes": "Round-3 polish: dropped 2 heading-only tail stub chunks (<400 chars) from l1a_qcomputing_t1 and l1a_quantum_t1 (parent papers retain full chunk1..N); verified 0 hits on 5-level decontam_v4_5level.json (1b9cf822cf58c933), 0 cross-layer arXiv collisions, 0 PUA, 0 NC, 0 >=2611 cutoff leaks."
+    }
+  ],
+  "latest": {
+    "round": 3,
+    "timestamp_utc": "2026-12-24T03:51:26Z",
+    "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+    "dropped_short_stub_chunks": [
+      [
+        "l1a_qcomputing_t1.jsonl.zst",
+        "l1a_tex:2610.06402#chunk4",
+        166
+      ],
+      [
+        "l1a_quantum_t1.jsonl.zst",
+        "l1a_tex:2609.06957#chunk8",
+        228
+      ]
+    ],
+    "updated_files": {
+      "l1a_qcomputing_t1.jsonl.zst": {
+        "docs": 17816,
+        "utf8_mb": 428.52,
+        "zst_mb": 128.58
+      },
+      "l1a_quantum_t1.jsonl.zst": {
+        "docs": 43053,
+        "utf8_mb": 850.47,
+        "zst_mb": 255.43
+      }
+    },
+    "notes": "Round-3 polish: dropped 2 heading-only tail stub chunks (<400 chars) from l1a_qcomputing_t1 and l1a_quantum_t1 (parent papers retain full chunk1..N); verified 0 hits on 5-level decontam_v4_5level.json (1b9cf822cf58c933), 0 cross-layer arXiv collisions, 0 PUA, 0 NC, 0 >=2611 cutoff leaks."
+  }
+}

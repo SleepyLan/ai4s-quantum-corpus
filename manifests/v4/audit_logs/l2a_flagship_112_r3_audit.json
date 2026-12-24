@@ -1,0 +1,381 @@
+{
+  "input": "/Users/sleepylan/.gemini/antigravity/brain/d9569147-365d-4251-baee-cd5f6b7cda27/scratch/r3_fix/l2a_flagship_112_t1.jsonl.zst",
+  "output": "/Users/sleepylan/.gemini/antigravity/brain/d9569147-365d-4251-baee-cd5f6b7cda27/scratch/r3_fix/l2a_flagship_112_t1_r3.jsonl.zst",
+  "round": 3,
+  "stats": {
+    "unique_repos_kept": 110,
+    "repos_unchanged": 101,
+    "repos_repacked": 9,
+    "repos_dropped_archived_0x": 0,
+    "files_moved_to_legacy_03x": 20,
+    "files_dropped_legacy_tutorials": 1,
+    "kept_packed_docs": 4502,
+    "constituent_files": 40333,
+    "utf8_mb": 347.66,
+    "compressed_mb": 62.38,
+    "sdk_generation_packs": {
+      "modern": 4490,
+      "legacy": 12
+    },
+    "by_channel": {},
+    "drop_reasons": {
+      "legacy_qiskit_0x_low_quality_tutorial": 1
+    },
+    "float_truncation_applied": false,
+    "elapsed_s": 43.5
+  },
+  "inspected_samples": [
+    {
+      "id": "l2a_flagship_112:pyscf/pyscf:pack_0140",
+      "repo": "pyscf/pyscf",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.5,
+      "packed_files": [
+        "pyscf/pbc/df/aft_jk.py",
+        "pyscf/pbc/df/df.py",
+        "pyscf/pbc/df/test/test_legacy_cderi.py"
+      ],
+      "preview": "# [Repo: pyscf/pyscf | SDK: pyscf | Weight: 1.5x | PackedFiles: 3 | Order: import-topo]\n\n# === File: pyscf/pbc/df/aft_jk.py ===\n#!/usr/bin/env python\n'''\nJK with analytic Fourier transformation\n'''\n\n\nimport ctypes\nimport numpy\nimport numpy as np\nfrom pyscf import lib\nfrom pyscf import gto\nfrom pyscf.lib import logger\nfrom pyscf.lib import zdotNN, zdotCN, zdotNC\nfrom pyscf.pbc import gto as pbcgto\nfrom pyscf.gto.ft_ao import ft_aopair\nfrom pyscf.p"
+    },
+    {
+      "id": "l2a_flagship_112:entropicalabs/el-loom:pack_0011",
+      "repo": "entropicalabs/el-loom",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "src/loom/interpreter/interpretation_step.py",
+        "src/loom/interpreter/applicator/base_applicator.py",
+        "src/loom/interpreter/applicator/conditional_logical_pauli.py",
+        "src/loom/interpreter/applicator/generate_detectors.py",
+        "src/loom/interpreter/applicator/generate_syndromes.py",
+        "src/loom/interpreter/applicator/logical_pauli.py"
+      ],
+      "preview": "# [Repo: entropicalabs/el-loom | SDK: el-loom | Weight: 2.5x | PackedFiles: 8 | Order: import-topo]\n\n# === File: src/loom/interpreter/interpretation_step.py ===\n\"\"\"\nCopyright 2024 Entropica Labs Pte Ltd\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    http://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicabl"
+    },
+    {
+      "id": "l2a_flagship_112:jcmgray/quimb:pack_0001",
+      "repo": "jcmgray/quimb",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.0,
+      "packed_files": [
+        "tests/test_utils.py",
+        "docs/examples/ex_mpi_expm_evo.py",
+        "quimb/gates.py",
+        "quimb/schematic.py"
+      ],
+      "preview": "# [Repo: jcmgray/quimb | SDK: quimb | Weight: 2.0x | PackedFiles: 4 | Order: import-topo]\n\n# === File: tests/test_utils.py ===\nimport time\n\nimport pytest\n\nfrom quimb.utils import (\n    Every,\n    deprecated,\n    load_from_disk,\n    oset,\n    parse_time_spec,\n    raise_cant_find_library_function,\n    save_to_disk,\n)\n\n\nclass TestLibraryFinding:\n    def test_raise_cant_find_library_function(self):\n        fn = raise_cant_find_library_function(\n     "
+    },
+    {
+      "id": "l2a_flagship_112:sandbox-quantum/Tangelo:pack_0021",
+      "repo": "sandbox-quantum/Tangelo",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.5,
+      "packed_files": [
+        "tangelo/problem_decomposition/incremental/incremental_helper.py",
+        "tangelo/toolboxes/post_processing/extrapolation.py",
+        "tangelo/toolboxes/post_processing/tests/test_extrapolation.py",
+        "dev_tools/test_conformance.py",
+        "tangelo/linq/tests/data/H2_UCCSD.qasm",
+        "tangelo/linq/tests/data/H4_UCCSD.qasm"
+      ],
+      "preview": "# [Repo: sandbox-quantum/Tangelo | SDK: tangelo | Weight: 1.5x | PackedFiles: 11 | Order: import-topo]\n\n# === File: tangelo/problem_decomposition/incremental/incremental_helper.py ===\n\"\"\"This file provides helpers in order to import data coming from an incremental\njob (MIFNO or iFCI) run on QEMIST Cloud, providing the users with both fragment\ninformation as well as reference results obtained by the classical solvers in\nQEMIST Cloud. The fragments"
+    },
+    {
+      "id": "l2a_flagship_112:QuEraComputing/kirin:pack_0008",
+      "repo": "QuEraComputing/kirin",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "src/kirin/dialects/vmath/interp.py",
+        "src/kirin/dialects/ilist/_julia.py",
+        "src/kirin/dialects/ilist/_wrapper.py",
+        "src/kirin/dialects/ilist/constprop.py",
+        "src/kirin/dialects/ilist/interp.py",
+        "src/kirin/dialects/ilist/lowering.py"
+      ],
+      "preview": "# [Repo: QuEraComputing/kirin | SDK: kirin/mlir-py | Weight: 2.5x | PackedFiles: 21 | Order: import-topo]\n\n# === File: src/kirin/dialects/vmath/interp.py ===\nimport numpy as np\nfrom scipy import special  # type: ignore[reportMissingImports]  # optional dependency\n\nfrom kirin import types\nfrom kirin.interp import Frame, MethodTable, impl\nfrom kirin.dialects import ilist\n\nfrom . import stmts\nfrom ._dialect import dialect\n\n\n@dialect.register\nclass M"
+    },
+    {
+      "id": "l2a_flagship_112:quantumlib/ReCirq:pack_0017",
+      "repo": "quantumlib/ReCirq",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.0,
+      "packed_files": [
+        "recirq/lattice_gauge/lattice_gauge_experiment.py",
+        "recirq/lattice_gauge/lattice_gauge_experiment_test.py",
+        "recirq/lattice_gauge/lattice_gauge_grid_test.py",
+        "recirq/lattice_gauge/settings.py",
+        "recirq/otoc/utils.py",
+        "recirq/otoc/parallel_xeb.py"
+      ],
+      "preview": "# [Repo: quantumlib/ReCirq | SDK: recirq/cirq | Weight: 2.0x | PackedFiles: 6 | Order: import-topo]\n\n# === File: recirq/lattice_gauge/lattice_gauge_experiment.py ===\nfrom collections.abc import Sequence\nfrom typing import Any\n\nimport cirq\nfrom matplotlib import colormaps\nimport matplotlib.patches as mpatches\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport sympy\n\nfrom recirq.lattice_gauge.lattice_gauge_grid import QubitNeighbor, LGTGrid\n"
+    },
+    {
+      "id": "l2a_flagship_112:Classiq/classiq-library:pack_0054",
+      "repo": "Classiq/classiq-library",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.0,
+      "packed_files": [
+        "benchmarking/README.md",
+        "benchmarking/benchmarks/benchmark_adder.ipynb",
+        "benchmarking/benchmarks/benchmark_dynamical_localization.ipynb",
+        "benchmarking/benchmarks/benchmark_ghz.ipynb",
+        "benchmarking/benchmarks/benchmark_grover.ipynb",
+        "benchmarking/benchmarks/benchmark_qft.ipynb"
+      ],
+      "preview": "# [Repo: Classiq/classiq-library | SDK: classiq/qmod | Weight: 2.0x | PackedFiles: 15 | Order: import-topo]\n\n# === File: benchmarking/README.md ===\n# Benchmarking\n\nThis directory contains a framework for benchmarking quantum programs across multiple backends, collecting the results into CSV files, and optionally generating a single summary PDF report.\n\nThe framework is designed around a simple workflow: define a benchmarked quantum task, define o"
+    },
+    {
+      "id": "l2a_flagship_112:microsoft/qdk:pack_0283",
+      "repo": "microsoft/qdk",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "source/vscode/resources/qdk-learning/courses/chemistry-qpe/06-iterative-phase-estimation/tutorial_run_iqpe.py",
+        "source/vscode/resources/qdk-learning/courses/chemistry-qpe/_check_env.py",
+        "source/vscode/resources/qdk-learning/courses/chemistry-qpe/_course_lib.py",
+        "source/vscode/resources/qdk-learning/courses/chemistry-qpe/_learning_output.py",
+        "source/vscode/resources/qdk-learning/courses/qdk-ec/00-overview/_unit.py",
+        "source/vscode/resources/qdk-learning/courses/qdk-ec/01-stabilizer-codes/_unit.py"
+      ],
+      "preview": "# [Repo: microsoft/qdk | SDK: qsharp/qdk | Weight: 2.5x | PackedFiles: 10 | Order: import-topo]\n\n# === File: source/vscode/resources/qdk-learning/courses/chemistry-qpe/06-iterative-phase-estimation/tutorial_run_iqpe.py ===\n\"\"\"Estimate the selected-space N2 ground-state energy with native IQPE.\n\nThis teaching workflow composes the mapped molecular Hamiltonian, a sparse trial\nstate, reference-guided phase-grid selection, first-order Trotter evoluti"
+    },
+    {
+      "id": "l2a_flagship_112:QuEraComputing/bloqade-lanes:pack_0056",
+      "repo": "QuEraComputing/bloqade-lanes",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "python/tests/rewrite/test_reorder_static_placement.py",
+        "python/tests/rewrite/test_resolve_pinned.py",
+        "python/tests/rewrite/test_stack_move2move.py",
+        "python/tests/rewrite/test_stackify.py"
+      ],
+      "preview": "# [Repo: QuEraComputing/bloqade-lanes | SDK: bloqade-lanes | Weight: 2.5x | PackedFiles: 4 | Order: import-topo]\n\n# === File: python/tests/rewrite/test_reorder_static_placement.py ===\n\"\"\"Tests for ReorderStaticPlacement rewrite rule and asap_reorder_policy.\"\"\"\n\nfrom kirin import ir, rewrite, types as kirin_types\n\nfrom bloqade import types as bloqade_types\nfrom bloqade.lanes import types as lanes_types\nfrom bloqade.lanes.dialects import place\nfrom"
+    },
+    {
+      "id": "l2a_flagship_112:Quantinuum/hugr:pack_0004",
+      "repo": "Quantinuum/hugr",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "hugr-core/src/ops.rs",
+        "hugr-core/src/proptest.rs",
+        "hugr-core/src/std_extensions.rs",
+        "hugr-core/src/utils.rs",
+        "hugr-core/src/types.rs"
+      ],
+      "preview": "# [Repo: Quantinuum/hugr | SDK: hugr | Weight: 2.5x | PackedFiles: 5 | Order: import-topo]\n\n# === File: hugr-core/src/ops.rs ===\n//! The operation types for the HUGR.\n//!\n//! Operations represent the nodes in a HUGR graph. Each operation has a type\n//! ([`OpType`]), which determines its behaviour, signature, and what kind of\n//! edges can connect to it. We may have different operations:\n//! - Unified representation: All operations are represented"
+    },
+    {
+      "id": "l2a_flagship_112:qua-platform/qua-libs:pack_0048",
+      "repo": "qua-platform/qua-libs",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.0,
+      "packed_files": [
+        "qualibration_graphs/quantum_dots/calibrations/loss_divincenzo/05d_charge_state_readout_time_optimization.py",
+        "qualibration_graphs/quantum_dots/calibration_utils/common_utils/experiment.py",
+        "qualibration_graphs/quantum_dots/calibration_utils/common_utils/helpers.py",
+        "qualibration_graphs/quantum_dots/calibration_utils/common_utils/iq_utils/analysis.py",
+        "qualibration_graphs/quantum_dots/calibration_utils/common_utils/iq_utils/parameters.py",
+        "qualibration_graphs/quantum_dots/calibration_utils/common_utils/iq_utils/plotting.py"
+      ],
+      "preview": "# [Repo: qua-platform/qua-libs | SDK: qua-libs | Weight: 2.0x | PackedFiles: 11 | Order: import-topo]\n\n# === File: qualibration_graphs/quantum_dots/calibrations/loss_divincenzo/05d_charge_state_readout_time_optimization.py ===\n# %% {Imports}\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport xarray as xr\n\nfrom qm.qua import *\n\nfrom qualang_tools.multi_user import qm_session\nfrom qualang_tools.results import progress_counter\n\nfrom qualibrat"
+    },
+    {
+      "id": "l2a_flagship_112:pyscf/pyscf:pack_0188",
+      "repo": "pyscf/pyscf",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.5,
+      "packed_files": [
+        "pyscf/scf/ghf.py",
+        "pyscf/scf/test/test_ghf.py",
+        "pyscf/scf/ghf_symm.py"
+      ],
+      "preview": "# [Repo: pyscf/pyscf | SDK: pyscf | Weight: 1.5x | PackedFiles: 3 | Order: import-topo]\n\n# === File: pyscf/scf/ghf.py ===\n#!/usr/bin/env python\n'''\nNon-relativistic generalized Hartree-Fock\n'''\n\nfrom functools import reduce\nimport numpy\nimport scipy.linalg\nfrom pyscf import lib\nfrom pyscf import gto\nfrom pyscf.lib import logger\nfrom pyscf.data import nist\nfrom pyscf.scf import hf\nfrom pyscf.scf import uhf\nfrom pyscf.scf import chkfile\nfrom pyscf "
+    },
+    {
+      "id": "l2a_flagship_112:Quantinuum/tket2:pack_0051",
+      "repo": "Quantinuum/tket2",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "tket/tket-rs/src/passes/lower.rs",
+        "tket/tket-rs/src/passes/validation.rs",
+        "tket/tket1-passes/build.rs",
+        "pg-libs/pg-kernels/tk-pg-ir-kernels-tests/tests/graph_rewrites.rs",
+        "tket/qis-compiler/python/tests/generate_hugrs.py",
+        "tket/qis-compiler/python/tests/test_basic_generation.py"
+      ],
+      "preview": "# [Repo: Quantinuum/tket2 | SDK: tket2/hugr | Weight: 2.5x | PackedFiles: 16 | Order: import-topo]\n\n# === File: tket/tket-rs/src/passes/lower.rs ===\n//! Passes to lower operations in a HUGR.\n\nuse hugr_core::{\n    Hugr, Node,\n    hugr::{hugrmut::HugrMut, views::SiblingSubgraph},\n    ops::OpType,\n};\n\nuse itertools::Itertools;\nuse thiserror::Error;\n\n/// Replace all operations in a HUGR according to a mapping.\n/// New operations must match the signat"
+    },
+    {
+      "id": "l2a_flagship_112:PennyLaneAI/pennylane:pack_0155",
+      "repo": "PennyLaneAI/pennylane",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "pennylane2/ops/op_math/adjoint.py",
+        "pennylane2/ops/op_math/controlled2.py",
+        "pennylane2/ops/op_math/controlled.py"
+      ],
+      "preview": "# [Repo: PennyLaneAI/pennylane | SDK: pennylane>=0.40 | Weight: 2.5x | PackedFiles: 3 | Order: import-topo]\n\n# === File: pennylane2/ops/op_math/adjoint.py ===\n\"\"\"\nThis submodule defines the symbolic operation that indicates the adjoint of an operator.\n\"\"\"\n\nfrom collections.abc import Callable\nfrom functools import partial\nfrom typing import overload\n\nimport jax\n\nimport pennylane2 as qp\nfrom pennylane2 import pytrees\nfrom pennylane2.capture.autogr"
+    },
+    {
+      "id": "l2a_flagship_112:munich-quantum-toolkit/qecc:pack_0024",
+      "repo": "munich-quantum-toolkit/qecc",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "src/mqt/qecc/circuit_synthesis/rollout.py",
+        "src/mqt/qecc/circuit_synthesis/transvection.py",
+        "src/mqt/qecc/circuit_synthesis/strategy.py",
+        "src/mqt/qecc/circuit_synthesis/synthesis.py",
+        "src/mqt/qecc/circuit_synthesis/encoding.py"
+      ],
+      "preview": "# [Repo: munich-quantum-toolkit/qecc | SDK: mqt-qecc | Weight: 2.5x | PackedFiles: 5 | Order: import-topo]\n\n# === File: src/mqt/qecc/circuit_synthesis/rollout.py ===\n\"\"\"Rollout-based candidate generation for circuit synthesis.\"\"\"\n\nfrom __future__ import annotations\n\nimport logging\nimport operator\nfrom collections import OrderedDict\nfrom dataclasses import dataclass\nfrom threading import RLock\nfrom typing import TYPE_CHECKING, Protocol\n\nif TYPE_CH"
+    },
+    {
+      "id": "l2a_flagship_112:quantumlib/Qualtran:pack_0020",
+      "repo": "quantumlib/Qualtran",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "qualtran/bloqs/chemistry/pbc/first_quantization/prepare_zeta.py",
+        "qualtran/bloqs/chemistry/pbc/first_quantization/prepare_uv.py",
+        "qualtran/bloqs/chemistry/pbc/first_quantization/select_t.py",
+        "qualtran/bloqs/chemistry/pbc/first_quantization/select_uv.py",
+        "qualtran/bloqs/chemistry/pbc/first_quantization/select_and_prepare.py",
+        "qualtran/bloqs/chemistry/pbc/first_quantization/__init__.py"
+      ],
+      "preview": "# [Repo: quantumlib/Qualtran | SDK: qualtran | Weight: 2.5x | PackedFiles: 12 | Order: import-topo]\n\n# === File: qualtran/bloqs/chemistry/pbc/first_quantization/prepare_zeta.py ===\nr\"\"\"PREPARE the superposition over nuclear weights for the first quantized chemistry Hamiltonian.\"\"\"\n\nfrom functools import cached_property\nfrom typing import TYPE_CHECKING\n\nimport numpy as np\nfrom attrs import evolve, frozen\n\nfrom qualtran import Bloq, bloq_example, B"
+    },
+    {
+      "id": "l2a_flagship_112:PaddlePaddle/Quantum:pack_0040",
+      "repo": "PaddlePaddle/Quantum",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.5,
+      "packed_files": [
+        "tutorials/qnn_research/Fisher_EN.ipynb",
+        "tutorials/qnn_research/Noise_CN.ipynb",
+        "tutorials/qnn_research/Noise_EN.ipynb",
+        "tutorials/qnn_research/VAns_CN.ipynb"
+      ],
+      "preview": "# [Repo: PaddlePaddle/Quantum | SDK: paddle-quantum | Weight: 1.5x | PackedFiles: 4 | Order: import-topo]\n\n# === File: tutorials/qnn_research/Fisher_EN.ipynb ===\n# Quantum Fisher Information\n\n<em> Copyright (c) 2021 Institute for Quantum Computing, Baidu Inc. All Rights Reserved. </em>\n\n## Overview\n\nIn this tutorial, we briefly introduce the concepts of the classical and quantum Fisher information, along with their applications in quantum machine"
+    },
+    {
+      "id": "l2a_flagship_112:qiboteam/qibo:pack_0006",
+      "repo": "qiboteam/qibo",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.0,
+      "packed_files": [
+        "tests/test_models_algorithms_qpe.py",
+        "tests/test_models_algorithms_qrs.py",
+        "tests/test_models_algorithms_qsp.py",
+        "tests/test_models_algorithms_qsvt.py"
+      ],
+      "preview": "# [Repo: qiboteam/qibo | SDK: qibo | Weight: 2.0x | PackedFiles: 4 | Order: import-topo]\n\n# === File: tests/test_models_algorithms_qpe.py ===\n\"\"\"Tests for the Quantum Phase Estimation circuits defined in `qibo/models/algorithms/qpe.py`.\"\"\"\n\nimport math\n\nimport numpy as np\nimport pytest\n\nfrom qibo import Circuit, gates\nfrom qibo.measurements import MeasurementResult\nfrom qibo.models import (\n    IQPE,\n    QFT,\n    QPE,\n    hybrid_input_output,\n   "
+    },
+    {
+      "id": "l2a_flagship_112:QuEraComputing/bloqade-lanes:pack_0030",
+      "repo": "QuEraComputing/bloqade-lanes",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "crates/bloqade-lanes-search/src/traits.rs",
+        "crates/bloqade-lanes-search/src/feasibility/decomposition.rs",
+        "crates/bloqade-lanes-search/src/feasibility/graph.rs",
+        "crates/bloqade-lanes-search/src/placement/cz_placement.rs",
+        "crates/bloqade-lanes-search/src/push_rotate/instances.rs",
+        "crates/bloqade-lanes-search/src/push_rotate/state.rs"
+      ],
+      "preview": "# [Repo: QuEraComputing/bloqade-lanes | SDK: bloqade-lanes | Weight: 2.5x | PackedFiles: 7 | Order: import-topo]\n\n# === File: crates/bloqade-lanes-search/src/traits.rs ===\n//! Core search traits defining the composable search API.\n\nuse bloqade_lanes_bytecode_core::arch::addr::LaneAddr;\n\nuse crate::primitives::config::Config;\nuse crate::primitives::context::{MoveCandidate, SearchContext, SearchState};\nuse crate::primitives::graph::{MoveSet, NodeId"
+    },
+    {
+      "id": "l2a_flagship_112:Qiskit/qiskit:pack_0033",
+      "repo": "Qiskit/qiskit",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "crates/cext/src/sparse_observable.rs",
+        "crates/cext/src/circuit_library/iqp.rs",
+        "crates/cext/src/circuit_library/n_local.rs",
+        "crates/cext/src/circuit_library/pbc.rs",
+        "crates/cext/src/circuit_library/quantum_volume.rs",
+        "crates/cext/src/circuit_library/suzuki_trotter.rs"
+      ],
+      "preview": "# [Repo: Qiskit/qiskit | SDK: qiskit>=2.0 | Weight: 2.5x | PackedFiles: 8 | Order: import-topo]\n\n# === File: crates/cext/src/sparse_observable.rs ===\nuse std::ffi::{CString, c_char};\n\nuse crate::exit_codes::{CInputError, ExitCode};\nuse crate::pointers::{ExposesOwnedPointers, expose_by_box, slice_from_ptr, try_slice_from_ptr};\nuse crate::util;\nuse num_complex::Complex64;\n\nuse qiskit_quantum_info::sparse_observable::{\n    BitTerm, CoherenceError, S"
+    },
+    {
+      "id": "l2a_flagship_112:pyscf/pyscf:pack_0082",
+      "repo": "pyscf/pyscf",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.5,
+      "packed_files": [
+        "pyscf/grad/test/test_casscf.py",
+        "pyscf/grad/test/test_cmspdft.py",
+        "pyscf/grad/test/test_lpdft.py",
+        "pyscf/grad/test/test_mcpdft.py",
+        "pyscf/grad/test/test_mspdft.py",
+        "pyscf/grad/ucasci.py"
+      ],
+      "preview": "# [Repo: pyscf/pyscf | SDK: pyscf | Weight: 1.5x | PackedFiles: 7 | Order: import-topo]\n\n# === File: pyscf/grad/test/test_casscf.py ===\n#!/usr/bin/env python\n#\n# Author: Qiming Sun <osirpt.sun@gmail.com>\n#\n\n\nfrom functools import reduce\nimport unittest\nimport numpy\nfrom pyscf import lib\nfrom pyscf import gto\nfrom pyscf import scf\nfrom pyscf import mcscf\nfrom pyscf import ao2mo\nfrom pyscf import fci\nfrom pyscf.tools import molden\nfrom pyscf.grad i"
+    },
+    {
+      "id": "l2a_flagship_112:NVIDIA/cuda-quantum:pack_0049",
+      "repo": "NVIDIA/cuda-quantum",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "cudaq/lib/Optimizer/Transforms/GenKernelExecution.cpp",
+        "cudaq/lib/Optimizer/Transforms/GetConcreteMatrix.cpp",
+        "cudaq/lib/Optimizer/Transforms/GlobalizeArrayValues.cpp"
+      ],
+      "preview": "# [Repo: NVIDIA/cuda-quantum | SDK: cuda-quantum/quake | Weight: 2.5x | PackedFiles: 3 | Order: import-topo]\n\n# === File: cudaq/lib/Optimizer/Transforms/GenKernelExecution.cpp ===\n#include \"PassDetails.h\"\n#include \"cudaq/Frontend/nvqpp/AttributeNames.h\"\n#include \"cudaq/Optimizer/Builder/Intrinsics.h\"\n#include \"cudaq/Optimizer/Builder/Marshal.h\"\n#include \"cudaq/Optimizer/Builder/OptimizationLevel.h\"\n#include \"cudaq/Optimizer/Builder/Runtime.h\"\n#in"
+    },
+    {
+      "id": "l2a_flagship_112:NVIDIA/cuda-quantum:pack_0167",
+      "repo": "NVIDIA/cuda-quantum",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "runtime/cudaq/algorithms/optimizers/nlopt/nlopt-src/src/algs/stogo/tools.h",
+        "runtime/cudaq/algorithms/optimizers/nlopt/nlopt-src/src/algs/stogo/global.h",
+        "runtime/cudaq/algorithms/optimizers/nlopt/nlopt-src/src/algs/stogo/local.h",
+        "runtime/cudaq/algorithms/optimizers/nlopt/nlopt-src/src/algs/stogo/rosen.h",
+        "runtime/cudaq/algorithms/optimizers/nlopt/nlopt-src/src/algs/stogo/testfun.h",
+        "runtime/cudaq/CompiledModuleExecution.cpp"
+      ],
+      "preview": "# [Repo: NVIDIA/cuda-quantum | SDK: cuda-quantum/quake | Weight: 2.5x | PackedFiles: 16 | Order: import-topo]\n\n# === File: runtime/cudaq/algorithms/optimizers/nlopt/nlopt-src/src/algs/stogo/tools.h ===\n//   Various datastructures and functions used by the global optimizer\n\n#ifndef TOOLS_H\n#define TOOLS_H\n\n#include <float.h>\n#include <iostream>\n\n#include <algorithm>\n#include <iterator>\n#include <list>\n\n#include \"linalg.h\"\n\n#ifndef FALSE\nconst int "
+    },
+    {
+      "id": "l2a_flagship_112:panqec/panqec:pack_0010",
+      "repo": "panqec/panqec",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.0,
+      "packed_files": [
+        "docs/tutorials/Adding new code.ipynb",
+        "docs/tutorials/Computing threshold.ipynb",
+        "docs/tutorials/Panqec basics.ipynb",
+        "docs/tutorials/Running experiments on a cluster.ipynb",
+        "docs/tutorials/XZZX threshold vs bias.ipynb"
+      ],
+      "preview": "# [Repo: panqec/panqec | SDK: panqec | Weight: 2.0x | PackedFiles: 5 | Order: import-topo]\n\n# === File: docs/tutorials/Adding new code.ipynb ===\n# Adding a new code to PanQEC\n\nIn this tutorial, we will learn how to create your own custom code using PanQEC's template and structure, with the goal of visualizing it in the GUI and calculating its threshold.\n\nLet's start by making a few imports:\n\n```python\nfrom panqec.codes import StabilizerCode\nfrom "
+    },
+    {
+      "id": "l2a_flagship_112:NVIDIA/cuda-quantum:pack_0079",
+      "repo": "NVIDIA/cuda-quantum",
+      "sdk_generation": "modern",
+      "recommended_weight": 2.5,
+      "packed_files": [
+        "python/extension/CUDAQuantumExtension.cpp",
+        "python/extension/PythonMLIRHooks.cpp",
+        "python/tests/handlers/test_photonics_kernel.py",
+        "python/tests/interop/test_cpp_dem_module.cpp",
+        "python/tests/interop/test_cpp_quantum_algorithm_module.cpp",
+        "python/tests/interop/test_interop.py"
+      ],
+      "preview": "# [Repo: NVIDIA/cuda-quantum | SDK: cuda-quantum/quake | Weight: 2.5x | PackedFiles: 9 | Order: import-topo]\n\n# === File: python/extension/CUDAQuantumExtension.cpp ===\n#include \"cudaq.h\"\n#include \"cudaq_internal/compiler/RuntimeMLIR.h\"\n#include \"runtime/common/py_AnalogHamiltonian.h\"\n#include \"runtime/common/py_CustomOpRegistry.h\"\n#include \"runtime/common/py_EvolveResult.h\"\n#include \"runtime/common/py_ExecutionContext.h\"\n#include \"runtime/common/"
+    }
+  ]
+}

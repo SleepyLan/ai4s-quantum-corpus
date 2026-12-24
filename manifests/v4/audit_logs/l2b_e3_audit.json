@@ -1,0 +1,38 @@
+{
+  "channel": "E3_stackv2_edu_filtered",
+  "output": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/L2_code/e3_stackv2_raw.jsonl.zst",
+  "scanned_total": 497038,
+  "matched_quantum_raw": 13037,
+  "repos_kept": 1890,
+  "packed_docs": 2598,
+  "constituent_files": 10463,
+  "utf8_mb": 80.88,
+  "compressed_mb": 15.91,
+  "match_kinds": {
+    "py_import": 10279,
+    "ir_syntax": 100,
+    "cpp_inc": 70,
+    "rs_use": 12,
+    "ext": 2
+  },
+  "drop_reasons": {
+    "dedup_l2a_flagship_repo": 1944,
+    "python_ast_syntax_error": 167,
+    "legacy_qiskit_0x_low_quality_tutorial": 195,
+    "length_out_of_range": 6,
+    "non_permissive_license": 20,
+    "autogen_fixture_or_admin_file": 37,
+    "autogen_header": 22,
+    "giant_numeric_array": 108,
+    "decontam:L2:shingle_13gram_hits>=2": 25,
+    "numeric_data_dump": 1,
+    "decontam:L2:code_ast_hit": 3,
+    "vendored_or_fixture_dir": 18,
+    "decontam:L2:anchor80_hit": 6,
+    "file_header_forbidden_license": 6,
+    "minhash_near_dup": 13,
+    "trivial_stub_lt5_lines": 2,
+    "decontam:L3:norm_qasm_seq": 1
+  },
+  "elapsed_s": 3275.7
+}

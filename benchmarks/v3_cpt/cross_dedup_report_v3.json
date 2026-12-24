@@ -1,0 +1,312 @@
+{
+  "per_benchmark": {
+    "quantum_matrix_40": {
+      "total_rows": 40,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 40
+    },
+    "qasm3_stim_fim_150": {
+      "total_rows": 150,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 150
+    },
+    "qcore_cpt_bench": {
+      "total_rows": 320,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 320
+    },
+    "legacy_hamsim_vqe": {
+      "total_rows": 96,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 96
+    },
+    "legacy_irreducible_100": {
+      "total_rows": 100,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 100
+    },
+    "legacy_long_stress_50": {
+      "total_rows": 50,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 50
+    },
+    "legacy_rosetta_na": {
+      "total_rows": 170,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 170
+    },
+    "legacy_v1": {
+      "total_rows": 206,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 206
+    },
+    "legacy_v2_external": {
+      "total_rows": 121,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 16,
+      "unique_items": 105
+    },
+    "legacy_zh_qiskit_exec": {
+      "total_rows": 227,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 227
+    },
+    "humaneval_plus": {
+      "total_rows": 164,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 164
+    },
+    "mbpp_plus": {
+      "total_rows": 378,
+      "within_exact_dups": 2,
+      "cross_exact_dups": 0,
+      "unique_items": 376
+    },
+    "bigcodebench_complete": {
+      "total_rows": 1140,
+      "within_exact_dups": 1,
+      "cross_exact_dups": 0,
+      "unique_items": 1139
+    },
+    "ugmathbench_linalg": {
+      "total_rows": 628,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 628
+    },
+    "math500": {
+      "total_rows": 500,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 500
+    },
+    "nlgraph": {
+      "total_rows": 1000,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 1000
+    },
+    "grapharena": {
+      "total_rows": 32,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 32
+    },
+    "ugphysics_expanded_en": {
+      "total_rows": 2493,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 2493
+    },
+    "ugphysics_expanded_zh": {
+      "total_rows": 2493,
+      "within_exact_dups": 2,
+      "cross_exact_dups": 0,
+      "unique_items": 2491
+    },
+    "supergpqa_phys_qm": {
+      "total_rows": 26529,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 26529
+    },
+    "phybench": {
+      "total_rows": 1000,
+      "within_exact_dups": 500,
+      "cross_exact_dups": 0,
+      "unique_items": 500
+    },
+    "olympiadbench_physics": {
+      "total_rows": 376,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 376
+    },
+    "qiskit_humaneval_std": {
+      "total_rows": 151,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 151
+    },
+    "qiskit_humaneval_hard": {
+      "total_rows": 151,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 93,
+      "unique_items": 58
+    },
+    "quanbench_plus": {
+      "total_rows": 126,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 83,
+      "unique_items": 43
+    },
+    "quantum_api_drift": {
+      "total_rows": 50,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 46,
+      "unique_items": 4
+    },
+    "mmlu_pro": {
+      "total_rows": 12032,
+      "within_exact_dups": 158,
+      "cross_exact_dups": 1240,
+      "unique_items": 10634
+    },
+    "gsm8k": {
+      "total_rows": 1319,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 1319
+    },
+    "hellaswag": {
+      "total_rows": 10042,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 10042
+    },
+    "arc_challenge": {
+      "total_rows": 1172,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 1172
+    },
+    "bbh": {
+      "total_rows": 5761,
+      "within_exact_dups": 4,
+      "cross_exact_dups": 0,
+      "unique_items": 5757
+    },
+    "ceval_stem": {
+      "total_rows": 964,
+      "within_exact_dups": 1,
+      "cross_exact_dups": 0,
+      "unique_items": 963
+    },
+    "ruler_8k_qwen3_niah": {
+      "total_rows": 500,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 500
+    },
+    "ruler_8k_qwen3_qa2": {
+      "total_rows": 500,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 500
+    },
+    "ruler_8k_qwen3_vt": {
+      "total_rows": 500,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 500
+    },
+    "ruler_8k_qwen3_fwe": {
+      "total_rows": 500,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 500
+    },
+    "eval_isolated_general_antiforgetting_eval_suite": {
+      "total_rows": 13794,
+      "within_exact_dups": 46,
+      "cross_exact_dups": 0,
+      "unique_items": 13748
+    },
+    "eval_isolated_qcircuitbench": {
+      "total_rows": 22195,
+      "within_exact_dups": 28,
+      "cross_exact_dups": 4,
+      "unique_items": 22163
+    },
+    "eval_isolated_qiskit_humaneval": {
+      "total_rows": 302,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 302
+    },
+    "eval_isolated_quanbench_plus": {
+      "total_rows": 168,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 168
+    },
+    "eval_isolated_quantum_api_drift": {
+      "total_rows": 200,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 200
+    },
+    "local_nc_quantumbench_quantumbench_eval": {
+      "total_rows": 769,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 769
+    },
+    "local_nc_ugphysics_qm_ugphysics_qm_eval": {
+      "total_rows": 400,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 390,
+      "unique_items": 10
+    },
+    "heldout_arxiv_2024_2026_bpb": {
+      "total_rows": 200,
+      "within_exact_dups": 0,
+      "cross_exact_dups": 0,
+      "unique_items": 200
+    }
+  },
+  "exact_cross_overlaps": {
+    "mmlu_pro <-> supergpqa_phys_qm": 1235,
+    "local_nc_ugphysics_qm_ugphysics_qm_eval <-> ugphysics_expanded_en": 200,
+    "local_nc_ugphysics_qm_ugphysics_qm_eval <-> ugphysics_expanded_zh": 190,
+    "legacy_zh_qiskit_exec <-> qiskit_humaneval_hard": 93,
+    "legacy_zh_qiskit_exec <-> quanbench_plus": 83,
+    "legacy_zh_qiskit_exec <-> quantum_api_drift": 38,
+    "legacy_long_stress_50 <-> legacy_v2_external": 16,
+    "qiskit_humaneval_hard <-> quantum_api_drift": 8,
+    "math500 <-> mmlu_pro": 5,
+    "eval_isolated_qcircuitbench <-> legacy_rosetta_na": 4
+  },
+  "shingle_13gram_pair_overlaps_top30": {
+    "mmlu_pro <-> supergpqa_phys_qm": 9415,
+    "eval_isolated_quanbench_plus <-> quanbench_plus": 1140,
+    "eval_isolated_quanbench_plus <-> legacy_zh_qiskit_exec": 749,
+    "legacy_zh_qiskit_exec <-> quanbench_plus": 749,
+    "legacy_long_stress_50 <-> legacy_v2_external": 748,
+    "local_nc_ugphysics_qm_ugphysics_qm_eval <-> ugphysics_expanded_zh": 652,
+    "legacy_zh_qiskit_exec <-> qiskit_humaneval_hard": 611,
+    "local_nc_ugphysics_qm_ugphysics_qm_eval <-> ugphysics_expanded_en": 568,
+    "eval_isolated_qiskit_humaneval <-> eval_isolated_quantum_api_drift": 423,
+    "eval_isolated_quantum_api_drift <-> legacy_zh_qiskit_exec": 420,
+    "eval_isolated_qiskit_humaneval <-> qiskit_humaneval_std": 306,
+    "legacy_zh_qiskit_exec <-> quantum_api_drift": 291,
+    "qiskit_humaneval_hard <-> quantum_api_drift": 272,
+    "eval_isolated_general_antiforgetting_eval_suite <-> humaneval_plus": 269,
+    "qiskit_humaneval_hard <-> qiskit_humaneval_std": 228,
+    "eval_isolated_qiskit_humaneval <-> qiskit_humaneval_hard": 188,
+    "eval_isolated_quantum_api_drift <-> quantum_api_drift": 181,
+    "eval_isolated_quantum_api_drift <-> qiskit_humaneval_hard": 171,
+    "eval_isolated_general_antiforgetting_eval_suite <-> mmlu_pro": 145,
+    "eval_isolated_quantum_api_drift <-> qiskit_humaneval_std": 106,
+    "eval_isolated_qiskit_humaneval <-> legacy_zh_qiskit_exec": 93,
+    "legacy_zh_qiskit_exec <-> qiskit_humaneval_std": 65,
+    "supergpqa_phys_qm <-> ugphysics_expanded_en": 43,
+    "eval_isolated_general_antiforgetting_eval_suite <-> supergpqa_phys_qm": 23,
+    "eval_isolated_qiskit_humaneval <-> eval_isolated_quanbench_plus": 19,
+    "ugphysics_expanded_en <-> ugphysics_expanded_zh": 19,
+    "qiskit_humaneval_std <-> quantum_api_drift": 17,
+    "eval_isolated_qiskit_humaneval <-> quantum_api_drift": 11,
+    "eval_isolated_qiskit_humaneval <-> quanbench_plus": 7,
+    "math500 <-> mmlu_pro": 4
+  }
+}

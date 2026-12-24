@@ -1,0 +1,38 @@
+{
+  "quantum_matrix_40": {
+    "total": 40,
+    "passed": 40,
+    "sympy_verified": true,
+    "within_dups": 0
+  },
+  "qasm3_stim_fim_150": {
+    "total": 150,
+    "passed": 150,
+    "skipped_no_runtime": 0,
+    "failed_count": 0,
+    "failed_samples": [],
+    "dummy_cheat_passed": 0,
+    "within_dups": 0
+  },
+  "qcore_cpt_bench": {
+    "total": 320,
+    "passed": 320,
+    "exact_unitary_and_math_verified": true,
+    "within_dups": 0,
+    "eq_length_balance": {
+      "A:eq": 20,
+      "A:gt": 16,
+      "A:lt": 14,
+      "B:eq": 20,
+      "B:gt": 16,
+      "B:lt": 14
+    }
+  },
+  "decontam_v3_counts": {
+    "exact_hashes": 143598,
+    "shingle_13gram_hashes": 2174826,
+    "code_ast_hashes": 15541,
+    "circuit_hashes": 21541,
+    "n_sources": 50
+  }
+}

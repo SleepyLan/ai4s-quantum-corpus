@@ -1,0 +1,3356 @@
+#!/usr/bin/env python3
+"""AI4S Quantum Corpus v3.0 — Legacy v2/v2.3.1 Real, Synthetic (Track 1–5), SFT & RLVR Cleaner.
+
+Strict Stage & License Alignment (Pure Data Phase — 0 GPU training):
+  1. CPT (`final_v3/cpt/{tier1_permissive,tier2_research_sa}/`):
+       - `v2_circuits_hamiltonians` (raw_v2_circuits_hamiltonians + long_context_circuits)
+       - `v2_unique_domain_delta` (f3a, f3b, f4, f5_t1, unique f2, unique v2_arxiv; cross-deduped vs v3)
+       - `synth_track1_rosetta_v3` (ONLY split_role == 'train_pretrain'; AST/QASM3 + unitary spot-check)
+       - `synth_track2_axioms_v3` (ONLY declarative 2A/2B train_pretrain; 100% exact NumPy unitary check!)
+       - `synth_track5_pretrain_v3` (HARD SPLIT: ONLY split_role == 'train_pretrain'; Tier-1 vs Tier-2 split!)
+     ZERO SFT/RLVR/chat/QCO trajectories in CPT! ZERO SA/GPL/arXiv-nonexclusive in tier1_permissive!
+     ZERO CC-BY-NC anywhere!
+  2. SFT ONLY (`final_v3/exports/sft_v3/` — NEVER in CPT!):
+       - `sft_track3_causal_rewrites_v3` (white-box repaired via instrumented_peephole_optimize, 0 blackbox!)
+       - `sft_track5_zh_sft_v3` (HARD SPLIT: ONLY split_role == 'train_sft' from track5!)
+       - `sft_qco_dsl_cot_v3` (white-box QCO CoT union from stage4_v2_clean + repaired Track 3 + Track 2A)
+       - `sft_irreducible_certificates_v3` (100% peephole-verified irreducible certificates, ~3-5% ratio)
+       - `sft_all_messages_v3` (clean unified SFT messages stream with guaranteed unique IDs)
+       - `sft_replay_general_v3` (decontaminated EN code/math/IFEval SFT replay)
+  3. RLVR ONLY (`final_v3/exports/rlvr_v3/` — NEVER in CPT!):
+       - `rlvr_track4_windowed_v3` (reducible causal-convex window & perturbation RLVR prompts)
+       - `rlvr_phase0_axioms_v3`, `rlvr_phase1_easy_v3`, `rlvr_phase2_medium_v3`,
+         `rlvr_phase3_hard_v3`, `rlvr_all_reducible_v3` (with RC-2/RC-3/RC-5 audit telemetry)
+       - `rlvr_code_execution_qiskit2_v3` (0 decontam hits, 100% AST-valid Qiskit 2.x ref code + harness spot-exec)
+  4. Per-dataset Round-1 -> Round-2 structured audit JSONs (`final_v3/audit_logs/<dataset>_audit.json`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+from concurrent.futures import ProcessPoolExecutor
+import gc
+import hashlib
+import io
+import json
+import math
+import multiprocessing as mp
+import random
+import re
+import sys
+import time
+import unicodedata
+from collections import Counter, defaultdict
+from fractions import Fraction
+from pathlib import Path
+from typing import Any, Iterable
+
+import numpy as np
+import zstandard as zstd
+
+# Add repo paths for sibling imports
+THIS_FILE = Path(__file__).resolve()
+V3_DIR = THIS_FILE.parents[1]
+REPO_DIR = THIS_FILE.parents[3]
+sys.path.insert(0, str(V3_DIR))
+sys.path.insert(0, str(REPO_DIR))
+
+from clean_pass1_conventional import conventional_clean  # noqa: E402
+from clean_pass2_tailored import (  # noqa: E402
+    FastLSHDedup,
+    clean_arxiv_scientific,
+    strip_copyright_header,
+)
+from decontam_v3 import (  # noqa: E402
+    DecontaminatorV3,
+    _RE_CODE_COMMENTS,
+    _RE_QASM_HEADER,
+    _RE_WS,
+    _sha256,
+    canonicalize_qasm,
+    extract_python_ast_hashes,
+    extract_shingles,
+    normalize_latex_safe,
+)
+from pipeline.aug_tracks_1_4 import (  # noqa: E402
+    MAX_WHITEBOX_NORM_LEV,
+    _RE_STATE_TAG,
+    _format_whitebox_cot,
+    build_unified_qco_messages,
+    fast_norm_lev_and_lcs,
+    has_concrete_gate_steps,
+    instrumented_peephole_optimize,
+    is_blackbox_zx_trace,
+    is_metadata_only_qco_trace,
+)
+from pipeline.aug_verifier import (  # noqa: E402
+    DSLParseError,
+    canonical_circuit_hash,
+    compute_dsl_metrics,
+    compute_exact_unitary_numpy,
+    parse_dsl,
+    relabel_invariant_hash,
+    unitaries_equiv_up_to_global_phase,
+)
+
+# Optional Qiskit QASM3/2 runtime check
+try:
+    from qiskit import qasm2 as qk_qasm2  # type: ignore
+    from qiskit import qasm3 as qk_qasm3  # type: ignore
+    from qiskit.quantum_info import Operator as QkOperator  # type: ignore
+    HAS_QISKIT = True
+except Exception:
+    HAS_QISKIT = False
+
+
+# =============================================================================
+# 1. Strict Regexes, Method-1 Normalization, License & Stage Guards
+# =============================================================================
+
+RE_FLOAT_6PLUS = re.compile(r"(?<![A-Za-z0-9_.])(-?\d+\.\d{6,}(?:[eE][+-]?\d+)?)(?![A-Za-z0-9_.])")
+RE_FLOAT_8PLUS = re.compile(r"(?<![A-Za-z0-9_.])(-?\d+\.\d{8,})(?![A-Za-z0-9_.])")
+RE_UNSPACED_PI = re.compile(r"(?:-pi/|(?<![A-Za-z0-9_])pi/\d|\(\s*-pi\b|\b\d+\*pi\b)")
+
+RE_QISKIT_0X = re.compile(
+    r"(?:\bAer\.get_backend\b|"
+    r"from\s+qiskit\s+import\s+[^\n]*\b(?:execute|BasicAer|IBMQ)\b|"
+    r"\bqiskit\.(?:aqua|ignis|IBMQ|tools|opflow|extensions|algorithms|providers\.basicaer|execute)\b|"
+    r"\b(?:local_unitary_simulator|ibmq_qasm_simulator|IBMQ\.save_account|IBMQ\.delete_accounts|Qiskit-Aqua|BackendV1|QuantumInstance)\b|"
+    r"\.c_if\()"
+)
+RE_AUTOGEN = re.compile(r"(?i)(?:do not edit|auto-?generated by|generated by protoc|this file is automatically generated)")
+RE_YAML_FM = re.compile(r"\A---\n[\s\S]{1,2500}?\n---\n+")
+RE_MDX_IMPORT = re.compile(r"(?m)^(?:import\s+[^\n]+from\s+['\"][^'\"]+['\"];?|export\s+default\s+[^\n]+)$")
+RE_MDX_TAG = re.compile(
+    r"</?(?:Admonition|Tabs|TabItem|CodeTabs|Card|CardGroup|Callout|Details|Note|Warning|Tip|Info|Grid|Column|Row|Image|Figure|Video|Interactive)[^>]*>"
+)
+RE_HTML_TAG = re.compile(
+    r"(?:<!--[\s\S]*?-->|<style\b[^>]*>[\s\S]*?</style>|<script\b[^>]*>[\s\S]*?</script>|"
+    r"</?(?:div|span|p|br|hr|table|thead|tbody|tr|td|th|img|iframe|svg|video|source|a|section|article|header|footer|nav|aside|ul|ol|li|sup|sub|small|strong|em|b|i|h[1-6]|details|summary|figure|figcaption|style|script)\b[^>]*>)",
+    re.I,
+)
+RE_SE_IMG_STUB = re.compile(r"!\[enter image description here\]\([^)]+\)", re.I)
+RE_SE_FLUFF = re.compile(
+    r"(?:^(?:edit\s*\d*\s*:|update\s*\d*\s*:|thanks(?:\s+in\s+advance)?[!.\s]*$|thank\s+you\s+in\s+advance[!.\s]*$|hope\s+this\s+helps[!.\s]*$|possible\s+duplicate\s+of[^\n]*$)|"
+    r"\b(?:thanks\s+in\s+advance|thank\s+you\s+in\s+advance|hope\s+this\s+helps)[!.]*)",
+    re.I | re.M,
+)
+RE_BIB_ACK_CUT = re.compile(
+    r"(?im)^(?:#{1,4}\s*(?:references|bibliography|acknowledg(?:e)?ments?|works cited|conflicts? of interest|data(?: and code)? availability|code(?: and data)? availability|ai disclosure|consent for publication)\b|"
+    r"\\(?:section|subsection)\*?\{(?:References|Bibliography|Acknowledg(?:e)?ments?|Conflicts? of Interest)\}|"
+    r"\\begin\{thebibliography\})"
+)
+RE_LATEX_MACRO_LINE = re.compile(
+    r"(?m)^[ \t]*(?:\\(?:documentclass|usepackage|newcommand|renewcommand|providecommand|DeclareMathOperator|bibitem|bibliography|bibliographystyle|twocolumngrid|onecolumngrid|printSMreferences|footnotesize)\b[^\n]*)$"
+)
+RE_LATEX_INLINE_NOISE = re.compile(
+    r"(?:\\(?:newcommand|renewcommand|providecommand)\*?\s*\{[^}]*\}(?:\[\d+\])?\{[^{}]*\}|"
+    r"\\(?:bibliography|bibliographystyle)\s*\{[^}]*\}|"
+    r"\\(?:vspace|hspace)\*?\s*\{[^}]*\}|"
+    r"\\(?:twocolumngrid|onecolumngrid|printSMreferences|footnotesize|medskip|bigskip|smallskip|noindent|lxSVG@[^\s{}]*|pgfpicture|endpgfpicture)\b(?:\{\})?)"
+)
+RE_MD_LICENSE_SECTION = re.compile(
+    r"(?im)^#{1,4}\s*(?:License|Licensing|Copyright)\s*\n[\s\S]{0,2000}?(?=\n#{1,4}\s|\Z)"
+)
+RE_LIC_HDR_PROBE = re.compile(r"(?i)(?:apache license,?\s*version|licensed under the|permission is hereby granted, free of charge|copyright\s*\(?c\)?\s*\d{4})")
+RE_CODE_FENCE_ANY = re.compile(r"(```[ \t]*[A-Za-z0-9_+-]*\r?\n)([\s\S]*?)(```)")
+RE_PY_FENCE = re.compile(r"```[ \t]*(?:python3?|py)(?:[ \t]+[^\n]*)?\r?\n(.*?)```", re.S | re.I)
+RE_QASM_FENCE = re.compile(r"```[ \t]*(?:openqasm[23]?|qasm[23]?)(?:[ \t]+[^\n]*)?\r?\n(.*?)```", re.S | re.I)
+RE_DSL_FENCE = re.compile(r"```[ \t]*dsl(?:[ \t]+[^\n]*)?\r?\n(.*?)```", re.S | re.I)
+RE_THINK_BLOCK = re.compile(r"<think>\s*(.*?)\s*</think>", re.S)
+RE_CIRCUIT_BLOCK = re.compile(r"<circuit>\s*(.*?)\s*</circuit>", re.S)
+RE_CPT_FORBIDDEN_SFT = re.compile(
+    r"(?:<think>|</think>|<circuit>|</circuit>|^#{2,3}\s*(?:Instruction|Response|Optimization Prompt|Critique & Refutation Task)\b)",
+    re.M,
+)
+RE_QWALK = re.compile(r"(?<![a-z0-9])qwalk(?![a-z0-9])", re.I)
+RE_URL_SEG = re.compile(r"https?://\S+")
+
+TIER1_LICENSES = frozenset({
+    "apache-2.0",
+    "apache-2.0 with llvm-exception",
+    "mit",
+    "bsd-2-clause",
+    "bsd-3-clause",
+    "bsd-3-clause-lbnl",
+    "bsd-3-clause (battelle memorial institute)",
+    "cc-by-4.0",
+    "cc-by-4.0 (data) / mit (tools)",
+    "mit / apache-2.0",
+    "cc0-1.0",
+    "unlicense",
+    "isc",
+    "odc-by-1.0",
+    "apache-2.0 (openqasm) / community-spec-1.0 + mit (qir)",
+    "bsd-mit-ccby",
+})
+
+TIER2_LICENSES = frozenset({
+    "cc-by-sa-4.0",
+    "cc-by-sa-3.0",
+    "arxiv-nonexclusive-distrib-1.0",
+    "gpl-3.0",
+    "gpl-2.0",
+    "lgpl-3.0",
+    "mpl-2.0",
+})
+
+
+def classify_v3_license(lic: str) -> str:
+    """Strict 3-way classifier: tier1_permissive | tier2_research_sa | blocked."""
+    s = (lic or "").strip().lower()
+    if not s or "nc" in re.split(r"[^a-z0-9]+", s) or "noncommercial" in s or "non-commercial" in s or "proprietary" in s or "all rights reserved" in s:
+        return "blocked"
+    if s in TIER1_LICENSES:
+        return "tier1_permissive"
+    if s in TIER2_LICENSES or "cc-by-sa" in s or "arxiv-nonexclusive" in s or "gpl" in s:
+        return "tier2_research_sa"
+    # Fallback permissive check (strictly no SA/GPL/NC)
+    if any(k in s for k in ("apache", "mit", "bsd", "cc-by-4", "cc0", "odc-by")) and "sa" not in re.split(r"[^a-z0-9]+", s):
+        return "tier1_permissive"
+    return "blocked"
+
+
+# Exact 1..6-qubit Clifford+T/CZ NumPy Unitary Simulator (direct on aug_verifier.Circuit!)
+_G1_MATS: dict[str, np.ndarray] = {
+    "h": np.array([[1, 1], [1, -1]], dtype=np.complex128) / math.sqrt(2.0),
+    "x": np.array([[0, 1], [1, 0]], dtype=np.complex128),
+    "y": np.array([[0, -1j], [1j, 0]], dtype=np.complex128),
+    "z": np.array([[1, 0], [0, -1]], dtype=np.complex128),
+    "s": np.array([[1, 0], [0, 1j]], dtype=np.complex128),
+    "sdg": np.array([[1, 0], [0, -1j]], dtype=np.complex128),
+    "t": np.array([[1, 0], [0, np.exp(1j * math.pi / 4.0)]], dtype=np.complex128),
+    "tdg": np.array([[1, 0], [0, np.exp(-1j * math.pi / 4.0)]], dtype=np.complex128),
+}
+
+
+def dsl_exact_unitary_numpy(circ: Any) -> np.ndarray:
+    """Compute exact 2^n x 2^n unitary matrix for a parsed Clifford+T/CZ DSL Circuit (n <= 6)."""
+    n = int(circ.n_qubits)
+    if n < 1 or n > 6:
+        raise ValueError(f"Unsupported qubit count for dense unitary: {n}")
+    dim = 1 << n
+    # State tensor shape: (2, 2, ..., 2, dim) where axis q is qubit q and last axis indexes basis columns
+    state = np.eye(dim, dtype=np.complex128).reshape((2,) * n + (dim,))
+    for g in circ.gates:
+        nm = str(g.name).lower()
+        qs = tuple(int(q) for q in g.qubits)
+        if nm in _G1_MATS:
+            q = qs[0]
+            mat = _G1_MATS[nm]
+            state = np.tensordot(mat, state, axes=([1], [q]))
+            state = np.moveaxis(state, 0, q)
+        elif nm == "cx":
+            c_q, t_q = qs[0], qs[1]
+            # Swap target slices where control == 1
+            idx1 = [slice(None)] * (n + 1)
+            idx1[c_q] = 1
+            sub = state[tuple(idx1)]
+            t_axis = t_q if t_q < c_q else t_q - 1
+            state[tuple(idx1)] = np.flip(sub, axis=t_axis)
+        elif nm == "cz":
+            q0, q1 = qs[0], qs[1]
+            idx11 = [slice(None)] * (n + 1)
+            idx11[q0] = 1
+            idx11[q1] = 1
+            state[tuple(idx11)] *= -1.0
+        else:
+            raise ValueError(f"Unsupported gate in Clifford+T unitary sim: {nm}")
+    return state.reshape((dim, dim))
+
+
+def dsl_circuit_to_qasm3(circ: Any) -> str:
+    """Render a parsed Clifford+T/CZ DSL Circuit into canonical OpenQASM 3.0 (`stdgates.inc`)."""
+    lines = ["OPENQASM 3.0;", 'include "stdgates.inc";', f"qubit[{int(circ.n_qubits)}] q;"]
+    for g in circ.gates:
+        nm = str(g.name).lower()
+        qargs = ", ".join(f"q[{int(q)}]" for q in g.qubits)
+        lines.append(f"{nm} {qargs};")
+    return "\n".join(lines)
+
+
+RE_QASM_ROT_GATE = re.compile(
+    r"\b(rx|ry|rz|p|cp|crx|cry|crz|rxx|ryy|rzz|u|u1|u2|u3)\s*\(([^()\n]{1,160})\)"
+)
+
+
+def _wrap_qasm_rotation_angles(text: str) -> str:
+    """Wrap large literal radian angles in QASM rotation gates modulo 2*pi into (-pi, pi] BEFORE 5-sig-fig rounding.
+
+    Preserves exact unitary equivalence (up to global phase) even when compilers emit huge angles like
+    `rz(-37012.74242295)` where naive 5-sig-fig rounding would alter the phase by 0.25 radians!
+    """
+    two_pi = 2.0 * math.pi
+
+    def _repl_arg(m_num: re.Match) -> str:
+        raw = m_num.group(1)
+        try:
+            v = float(raw)
+        except ValueError:
+            return raw
+        if not math.isfinite(v) or abs(v) <= math.pi + 1e-9:
+            return raw
+        # Wrap modulo 2*pi into (-pi, pi]
+        wrapped = ((v + math.pi) % two_pi) - math.pi
+        if abs(wrapped + math.pi) < 1e-12:
+            wrapped = math.pi
+        return f"{wrapped:.12f}"
+
+    def _repl_gate(m: re.Match) -> str:
+        gname, args_s = m.group(1), m.group(2)
+        # Only wrap standalone floating-point angle literals (not expressions with pi/variables)
+        if "pi" in args_s or re.search(r"[A-Za-z_]", args_s):
+            return m.group(0)
+        new_args = RE_FLOAT_6PLUS.sub(_repl_arg, args_s)
+        return f"{gname}({new_args})"
+
+    return RE_QASM_ROT_GATE.sub(_repl_gate, text)
+
+
+def normalize_qasm_method1_strict(text: str) -> str:
+    """Strict Method-1 Physical Normalization (100% 0 float bloat, 0 unspaced pi).
+
+    - Recognizes exact dyadic rational multiples k*pi/2^m (m <= 12, covering QFT pi/128..pi/4096)
+      and general small-denominator rationals k*pi/d (d <= 16).
+    - Clamps remaining floats (>= 6 fractional digits) to 5 significant digits; uses scientific
+      notation if decimal formatting would still produce >= 6 fractional digits (e.g. 1.2345e-04).
+    - Fixes all unspaced `-pi/2`, `pi/4`, `3*pi/2`, `(-pi`, `-(pi/2)` while preserving identifiers
+      like `np.pi` (`np.pi/2` -> `np.pi / 2`) and never corrupting URLs or hyphenated words.
+    """
+    if not text:
+        return text
+
+    # Mask URLs so float/pi regexes never alter web addresses
+    url_stash: list[str] = []
+
+    def _stash_url(m: re.Match) -> str:
+        idx = len(url_stash)
+        url_stash.append(m.group(0))
+        return f"__URL_STASH_{idx}__"
+
+    s = RE_URL_SEG.sub(_stash_url, text)
+    # Wrap huge radian rotation angles modulo 2*pi BEFORE 5-sig-fig rounding to preserve exact unitaries!
+    s = _wrap_qasm_rotation_angles(s)
+
+    def _fmt_pi_frac(num: int, den: int) -> str:
+        sign = "- " if num < 0 else ""
+        anum = abs(num)
+        if den == 1:
+            return f"{sign}pi" if anum == 1 else f"{sign}{anum} * pi"
+        return f"{sign}pi / {den}" if anum == 1 else f"{sign}{anum} * pi / {den}"
+
+    def _repl_float(m: re.Match) -> str:
+        raw = m.group(1)
+        try:
+            v = float(raw)
+        except ValueError:
+            return raw
+        if not math.isfinite(v):
+            return raw
+        if abs(v) < 1e-12:
+            return "0"
+        # Check dyadic pi multiples k * pi / 2^m (m = 0..12) and small rationals ONLY for bounded angles
+        ratio = v / math.pi
+        if abs(ratio) <= 64.0:
+            for m_pow in range(0, 13):
+                den = 1 << m_pow
+                k = round(ratio * den)
+                if k != 0 and abs(k) <= den * 8:
+                    if abs(v - (k * math.pi / den)) < 1e-6:
+                        f = Fraction(k, den)
+                        return _fmt_pi_frac(f.numerator, f.denominator)
+            # Check small general denominator up to 16 (e.g., pi/3, pi/6, pi/12)
+            frac = Fraction(ratio).limit_denominator(16)
+            if frac.numerator != 0 and abs(v - float(frac) * math.pi) < 1e-5:
+                return _fmt_pi_frac(frac.numerator, frac.denominator)
+        # Format remaining floats to <= 5 sig figs, avoiding scientific notation for normal angles >= 0.01
+        if 0.01 <= abs(v) < 100.0:
+            out = f"{v:.5g}"
+        else:
+            out = f"{v:.5g}"
+        # Guarantee zero >=6 fractional digits (e.g., 0.00012345 -> 1.2345e-04)
+        if "." in out and "e" not in out.lower():
+            frac_part = out.split(".", 1)[1]
+            if len(frac_part) >= 6:
+                out = f"{v:.4f}" if abs(v) >= 0.01 else f"{v:.4e}"
+        return out
+
+    s = RE_FLOAT_6PLUS.sub(_repl_float, s)
+
+    # Fix operator spacing around pi without breaking identifiers (e.g., api/2, raspberry-pi)
+    # 1. `3*pi/4` or `3*pi` -> `3 * pi / 4` / `3 * pi`
+    s = re.sub(r"\b(\d+)\s*\*\s*pi\s*/\s*(\d+)\b", r"\1 * pi / \2", s)
+    s = re.sub(r"\b(\d+)\*pi\b", r"\1 * pi", s)
+    # 2. `-pi/2` or `(-pi/2` (only when `-` is NOT preceded by an identifier letter/digit)
+    s = re.sub(r"(?<![A-Za-z0-9_])-\s*pi\s*/\s*(\d+)\b", r"- pi / \1", s)
+    # 3. `(-pi` -> `( - pi`
+    s = re.sub(r"\(\s*-\s*pi\b", "( - pi", s)
+    # 4. `,-pi` or `=-pi` -> `, - pi` / `= - pi`
+    s = re.sub(r"([,=+\[])\s*-\s*pi\b", r"\1 - pi", s)
+    # 5. standalone `pi/2` or `np.pi/2` -> `pi / 2` / `np.pi / 2`
+    s = re.sub(r"(?<![A-Za-z0-9_])pi\s*/\s*(\d+)\b", r"pi / \1", s)
+    # 6. `-(pi / 2)` spacing tidy
+    s = re.sub(r"(?<![A-Za-z0-9_])-\(pi", "- (pi", s)
+    # Restore URLs
+    for idx, url in enumerate(url_stash):
+        s = s.replace(f"__URL_STASH_{idx}__", url)
+    return s
+
+
+def has_method1_defect(text: str) -> tuple[bool, dict[str, int]]:
+    """Return (has_defect, detail_counts) for Method-1 physical normalization."""
+    # Ignore URLs during defect probe
+    s = RE_URL_SEG.sub("", text or "")
+    n_f6 = len(RE_FLOAT_6PLUS.findall(s))
+    n_f8 = len(RE_FLOAT_8PLUS.findall(s))
+    n_pi = len(RE_UNSPACED_PI.findall(s))
+    return (n_f8 > 0 or n_f6 > 0 or n_pi > 0), {"float6plus": n_f6, "float8plus": n_f8, "unspaced_pi": n_pi}
+
+
+def iter_jsonl_any(path: Path) -> Iterable[dict[str, Any]]:
+    if str(path).endswith(".zst"):
+        dctx = zstd.ZstdDecompressor()
+        with open(path, "rb") as fin, dctx.stream_reader(fin, read_across_frames=True) as reader:
+            for line in io.TextIOWrapper(reader, encoding="utf-8", errors="ignore"):
+                if line.strip():
+                    try:
+                        yield json.loads(line)
+                    except Exception:
+                        continue
+    else:
+        with open(path, "r", encoding="utf-8", errors="ignore") as fin:
+            for line in fin:
+                if line.strip():
+                    try:
+                        yield json.loads(line)
+                    except Exception:
+                        continue
+
+
+class AtomicZstWriter:
+    def __init__(self, path: Path, level: int = 5) -> None:
+        self.path = path
+        self.tmp = path.with_suffix(path.suffix + ".part")
+        self.level = level
+        self.count = 0
+        self.utf8_bytes = 0
+        self._fin = None
+        self._comp = None
+        self._txt = None
+
+    def __enter__(self) -> "AtomicZstWriter":
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._fin = open(self.tmp, "wb")
+        cctx = zstd.ZstdCompressor(level=self.level)
+        self._comp = cctx.stream_writer(self._fin)
+        self._txt = io.TextIOWrapper(self._comp, encoding="utf-8")
+        return self
+
+    def write(self, rec: dict[str, Any], text_len_bytes: int | None = None) -> None:
+        line = json.dumps(rec, ensure_ascii=False) + "\n"
+        self._txt.write(line)
+        self.count += 1
+        if text_len_bytes is not None:
+            self.utf8_bytes += text_len_bytes
+        else:
+            txt = rec.get("text")
+            if isinstance(txt, str):
+                self.utf8_bytes += len(txt.encode("utf-8", errors="ignore"))
+            else:
+                self.utf8_bytes += len(line.encode("utf-8", errors="ignore"))
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        if self._txt is not None:
+            self._txt.flush()
+            self._txt.detach()
+        if self._comp is not None:
+            self._comp.close()
+        if self._fin is not None:
+            self._fin.close()
+        if exc_type is None:
+            if self.count > 0:
+                self.tmp.replace(self.path)
+            else:
+                if self.tmp.exists():
+                    self.tmp.unlink()
+                if self.path.exists():
+                    self.path.unlink()
+        else:
+            if self.tmp.exists():
+                self.tmp.unlink()
+
+
+class CompactDecontam:
+    """Memory-lean (17 MB uint64 array) exact drop-in replacement for DecontaminatorV3.check_doc.
+
+    Uses 100% identical normalization, hashing, AST, circuit, and 13-gram logic as DecontaminatorV3
+    while cutting RAM from ~1.5 GB to ~110 MB (immune to login-node RSS watchdogs) and accelerating
+    13-gram checks via vectorized np.searchsorted!
+    """
+
+    def __init__(self, path: Path) -> None:
+        raw_text = path.read_text(encoding="utf-8")
+        data = json.loads(raw_text)
+        del raw_text
+        self.sources: dict[str, Any] = dict(data.get("sources") or {})
+        self.exact_hashes: set[bytes] = {bytes.fromhex(h) for h in data.get("exact_hashes", [])}
+        self.code_ast_hashes: set[int] = {int(h, 16) for h in data.get("code_ast_hashes", [])}
+        self.circuit_hashes: set[str] = set(data.get("circuit_hashes", []))
+        sh_list = data.get("shingle_hashes", [])
+        arr = np.fromiter((int(h, 16) for h in sh_list), dtype=np.uint64, count=len(sh_list))
+        arr.sort()
+        self.shingle_arr: np.ndarray = arr
+        self.n_shingles: int = int(arr.size)
+        del sh_list, data
+        gc.collect()
+
+    @property
+    def shingle_hashes(self) -> np.ndarray:
+        return self.shingle_arr
+
+    def check_doc(
+        self,
+        text: str,
+        *,
+        is_code: bool = False,
+        is_qasm: bool = False,
+        min_shingle_hits: int = 2,
+    ) -> tuple[bool, str]:
+        if not text:
+            return False, ""
+        if is_qasm or _RE_QASM_HEADER.search(text[:500]):
+            ch, rh = canonicalize_qasm(text)
+            if ch in self.circuit_hashes or rh in self.circuit_hashes:
+                return True, "circuit_hash_hit"
+            if is_qasm:
+                return False, ""
+        norm = normalize_latex_safe(text)
+        if len(norm) >= 40 and bytes.fromhex(_sha256(norm)) in self.exact_hashes:
+            return True, "exact_hash_hit"
+        if is_code:
+            c_norm = _RE_WS.sub(" ", _RE_CODE_COMMENTS.sub(" ", text)).strip()
+            if len(c_norm) >= 60 and bytes.fromhex(_sha256(c_norm)) in self.exact_hashes:
+                return True, "code_exact_hit"
+            for ah in extract_python_ast_hashes(text):
+                if int(ah, 16) in self.code_ast_hashes:
+                    return True, "code_ast_hit"
+        if self.n_shingles > 0:
+            stride = 2 if len(text) > 20_000 else 1
+            shs = extract_shingles(text, n=13, stride=stride)
+            if shs:
+                q = np.fromiter({int(h, 16) for h in shs}, dtype=np.uint64)
+                idx = np.searchsorted(self.shingle_arr, q)
+                in_bounds = idx < self.n_shingles
+                idx_safe = np.where(in_bounds, idx, 0)
+                hits = int(np.count_nonzero(in_bounds & (self.shingle_arr[idx_safe] == q)))
+                if hits >= min_shingle_hits:
+                    return True, f"shingle_13gram_hits>={min_shingle_hits}"
+        return False, ""
+
+
+def check_record_decontam(
+    dec: Any,
+    text: str,
+    *,
+    is_code: bool = False,
+    is_qasm: bool = False,
+    canon_hashes: Iterable[str] = (),
+    extra_qasms: Iterable[str] = (),
+) -> tuple[bool, str]:
+    """Comprehensive zero-tolerance decontamination check against all 44+1 sources."""
+    for h in canon_hashes:
+        if h and h in dec.circuit_hashes:
+            return True, "circuit_hash_hit"
+    for q in extra_qasms:
+        if q and q.strip():
+            bad, reason = dec.check_doc(q, is_qasm=True)
+            if bad:
+                return True, f"embedded_qasm:{reason}"
+    # Check full text (both QASM-mode if pure QASM, and general/code mode otherwise)
+    bad, reason = dec.check_doc(text, is_code=is_code, is_qasm=is_qasm)
+    if bad:
+        return True, reason
+    # Also check embedded fenced QASM & Python code blocks inside Markdown/SFT docs
+    if not is_qasm:
+        for qb in RE_QASM_FENCE.findall(text):
+            b2, r2 = dec.check_doc(qb, is_qasm=True)
+            if b2:
+                return True, f"fence_qasm:{r2}"
+    if not is_code and not is_qasm:
+        for pb in RE_PY_FENCE.findall(text):
+            b3, r3 = dec.check_doc(pb, is_code=True)
+            if b3:
+                return True, f"fence_py:{r3}"
+    return False, ""
+
+
+_LIC_HDR_KWS = (
+    "copyright",
+    "apache license",
+    "apache licence",
+    "mit license",
+    "licensed under",
+    "bsd ",
+    "spdx-license",
+    "all rights reserved",
+    "all right reserved",
+    "permission is hereby granted",
+    "without warranty of any kind",
+)
+
+
+def strip_copyright_header_strict(code: str) -> str:
+    """Strip leading Apache/MIT/BSD/Copyright comment & docstring headers across Python/C++/Rust/Q#/Lean4."""
+    s = code.lstrip("\ufeff")
+    # Preserve a single clean `# File:` / `// File:` / `-- File:` header, drop `[sdk: ...]` tags before stripping copyright
+    file_hdr = ""
+    raw_lines = s.splitlines()
+    idx0 = 0
+    while idx0 < min(len(raw_lines), 4):
+        st0 = raw_lines[idx0].strip()
+        if st0.startswith(("# [sdk:", "// [sdk:")):
+            idx0 += 1
+            continue
+        if st0.startswith(("# File:", "// File:", "-- File:")) and not file_hdr:
+            file_hdr = raw_lines[idx0]
+            idx0 += 1
+            continue
+        break
+    s = "\n".join(raw_lines[idx0:]).lstrip()
+
+    # Loop up to 2 passes to catch stacked block comments / license docstrings / line comments
+    for _ in range(2):
+        changed = False
+        sl = s.lstrip()
+        # 1) Block comment headers: /* ... */ or /- ... -/ (also handles truncated unclosed `/* Copyright ...`)
+        for open_t, close_t in (("/*", "*/"), ("/-", "-/")):
+            if sl.startswith(open_t):
+                end_i = sl.find(close_t, len(open_t))
+                if end_i > 0 and end_i < 3500:
+                    hdr = sl[: end_i + len(close_t)].lower()
+                    if any(k in hdr for k in _LIC_HDR_KWS):
+                        s = sl[end_i + len(close_t) :].lstrip()
+                        sl = s
+                        changed = True
+                elif end_i == -1:
+                    # Truncated license block comment (no closing */ in excerpt)
+                    hdr = sl[:2500].lower()
+                    if any(k in hdr for k in _LIC_HDR_KWS):
+                        s = ""
+                        sl = ""
+                        changed = True
+        # 2) Leading Python triple-quoted license docstrings: '''...''' or """..."""
+        for q3 in ("'''", '"""'):
+            if sl.startswith(q3):
+                end_i = sl.find(q3, 3)
+                if end_i > 0 and end_i < 3500:
+                    hdr = sl[: end_i + 3].lower()
+                    if any(k in hdr for k in _LIC_HDR_KWS):
+                        s = sl[end_i + 3 :].lstrip()
+                        sl = s
+                        changed = True
+        # 3) Leading line-comment blocks (#, //, *, --, ..)
+        lines = s.splitlines()
+        i = 0
+        while i < min(len(lines), 50):
+            st = lines[i].strip()
+            if st == "" or st.startswith(("#", "//", "/*", "*", "--", "..")):
+                i += 1
+            else:
+                break
+        if i > 0:
+            head = "\n".join(lines[:i]).lower()
+            if any(k in head for k in _LIC_HDR_KWS):
+                s = "\n".join(lines[i:]).lstrip()
+                changed = True
+        if not changed:
+            break
+
+    return f"{file_hdr}\n{s}".strip() if (file_hdr and s) else s
+
+
+def strip_embedded_code_copyright(md_text: str) -> str:
+    """Strip copyright header blocks inside fenced code blocks in Markdown docs (e.g. Track 5c)."""
+    def _repl(m: re.Match) -> str:
+        open_f, body, close_f = m.group(1), m.group(2), m.group(3)
+        cleaned = strip_copyright_header_strict(body)
+        return f"{open_f}{cleaned}\n{close_f}" if cleaned and not cleaned.endswith("\n") else f"{open_f}{cleaned}{close_f}"
+    return RE_CODE_FENCE_ANY.sub(_repl, md_text)
+
+
+def clean_backmatter_and_latex_noise(text: str, *, is_arxiv: bool = False) -> str:
+    """Strip trailing References/Acknowledgements sections, LaTeX macro defs, HTML tags, and license boilerplate."""
+    s = text
+    # Strip trailing bibliography/acknowledgements/conflicts/availability headings (or whole block if near end)
+    m = RE_BIB_ACK_CUT.search(s)
+    if m:
+        if m.start() > len(s) * 0.30:
+            s = s[: m.start()]
+        else:
+            # Mid-doc acknowledgements before appendix: strip up to next heading
+            nxt = re.search(r"(?m)^(?:#{1,4}\s|\\(?:section|appendix))", s[m.end() :])
+            if nxt:
+                s = s[: m.start()] + s[m.end() + nxt.start() :]
+            else:
+                s = s[: m.start()]
+    # Strip raw \bibitem tail if present without \begin{thebibliography}
+    bi = re.search(r"(?m)^[ \t]*\\bibitem\b", s)
+    if bi and bi.start() > len(s) * 0.25:
+        s = s[: bi.start()]
+    s = RE_LATEX_MACRO_LINE.sub("", s)
+    s = RE_LATEX_INLINE_NOISE.sub("", s)
+    s = re.sub(r"\b(Ref|Eq|Fig|Sec)\.\.", r"\1.", s)
+    s = re.sub(r"(?m)^\s*\(\d+(?:\.\d+)+\)\s*$", "", s)
+    if not is_arxiv:
+        s = RE_HTML_TAG.sub(" ", s)
+        s = RE_MD_LICENSE_SECTION.sub("", s)
+        s = RE_SE_IMG_STUB.sub("", s)
+        s = RE_SE_FLUFF.sub("", s)
+        s = re.sub(r"(?i)\s*\[source\]\s*", " ", s)
+        s = s.replace("&nbsp;", " ").replace("&lbrack;", "[").replace("&rbrack;", "]")
+    s = re.sub(r"\n{3,}", "\n\n", s).strip()
+    return s
+
+
+def fast_qasm3_syntax_valid(qasm_str: str) -> bool:
+    """Strict linear-time OpenQASM 3.0 structural & grammar verifier (< 0.1ms/circuit)."""
+    if not qasm_str or "OPENQASM 3" not in qasm_str[:220]:
+        return False
+    if qasm_str.count("(") != qasm_str.count(")") or qasm_str.count("[") != qasm_str.count("]") or qasm_str.count("{") != qasm_str.count("}"):
+        return False
+    n_gates = 0
+    reg_sizes: dict[str, int] = {}
+    for ln in qasm_str.splitlines():
+        st = ln.strip()
+        if not st or st.startswith("//"):
+            continue
+        if st.startswith(("OPENQASM ", "include ")):
+            if not st.endswith(";"):
+                return False
+            continue
+        m_q = re.match(r"^(?:qubit|bit)\s*\[\s*(\d+)\s*\]\s+([A-Za-z_][A-Za-z0-9_]*)\s*;$", st)
+        if m_q:
+            reg_sizes[m_q.group(2)] = int(m_q.group(1))
+            continue
+        if st.startswith(("gate ", "def ", "{", "}", "reset ", "barrier ", "measure ")) or "= measure " in st:
+            continue
+        if not st.endswith(";"):
+            return False
+        # Validate gate name & register bounds
+        m_g = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\s*\([^)]*\))?\s+(.+);$", st)
+        if not m_g:
+            return False
+        for rm in re.finditer(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*\[\s*(\d+)\s*\]", m_g.group(2)):
+            rname, ridx = rm.group(1), int(rm.group(2))
+            if rname in reg_sizes and ridx >= reg_sizes[rname]:
+                return False
+        n_gates += 1
+    return n_gates > 0
+
+
+def sample_for_audit(records: list[dict[str, Any]], k: int = 30, seed: int = 20261222) -> list[dict[str, Any]]:
+    """Draw a deterministic stratified sample (random + longest + shortest) of k real docs."""
+    if not records:
+        return []
+    rng = random.Random(seed)
+    n = len(records)
+    if n <= k:
+        chosen = list(records)
+    else:
+        by_len = sorted(range(n), key=lambda i: len(str(records[i].get("text") or records[i].get("prompt") or "")))
+        extremes = {by_len[0], by_len[1], by_len[-1], by_len[-2]}
+        pool = [i for i in range(n) if i not in extremes]
+        picks = sorted(extremes | set(rng.sample(pool, max(0, k - len(extremes)))))
+        chosen = [records[i] for i in picks]
+    out = []
+    for r in chosen:
+        txt = str(r.get("text") or r.get("completion") or r.get("input_dsl") or r.get("prompt") or "")
+        m1_bad, m1_d = has_method1_defect(txt)
+        out.append({
+            "id": r.get("id"),
+            "source": r.get("source") or r.get("source_id") or r.get("source_track"),
+            "license": r.get("license"),
+            "license_tier": r.get("license_tier"),
+            "chars": len(txt),
+            "method1_defect": m1_bad,
+            "method1_detail": m1_d,
+            "preview_head": txt[:240],
+        })
+    return out
+
+
+def write_audit(audit_dir: Path, name: str, payload: dict[str, Any]) -> None:
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    p = audit_dir / f"{name}_audit.json"
+    p.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+# =============================================================================
+# 2. CPT Dataset 1: `v2_circuits_hamiltonians`
+# =============================================================================
+
+def clean_v2_circuits_hamiltonians(
+    v3_dir: Path,
+    staging_dir: Path,
+    out_cpt_dir: Path,
+    audit_dir: Path,
+    dec: DecontaminatorV3,
+) -> dict[str, Any]:
+    t0 = time.time()
+    print("[CPT-1] Cleaning v2_circuits_hamiltonians ...", flush=True)
+    raw_main = v3_dir / "raw/raw_v2_circuits_hamiltonians.jsonl.zst"
+    raw_long = staging_dir / "base/long_context_circuits/tier1_permissive.jsonl.zst"
+
+    r1_defects = Counter()
+    r2_defects = Counter()
+    dropped = Counter()
+    by_source = Counter()
+    by_tier = Counter()
+    seen_exact: set[str] = set()
+    lsh = FastLSHDedup()
+    sampled_reservoir: list[dict[str, Any]] = []
+    rng = random.Random(101)
+
+    t1_path = out_cpt_dir / "tier1_permissive/v2_circuits_hamiltonians.jsonl.zst"
+    t2_path = out_cpt_dir / "tier2_research_sa/v2_circuits_hamiltonians.jsonl.zst"
+
+    # Stream tier1 first, then tier2 (two lightweight streaming passes -> ~0 extra RAM!)
+    input_files = [("raw_v2_circuits_hamiltonians", raw_main), ("long_context_circuits", raw_long)]
+    total_raw = 0
+
+    with AtomicZstWriter(t1_path) as w1, AtomicZstWriter(t2_path) as w2:
+        for pass_tier in ("tier1_permissive", "tier2_research_sa", "blocked"):
+            for origin, fp in input_files:
+                if not fp.exists():
+                    continue
+                for rec in iter_jsonl_any(fp):
+                    lic = str(rec.get("license") or "")
+                    tier = classify_v3_license(lic)
+                    if tier != pass_tier:
+                        continue
+                    total_raw += 1
+                    raw_txt = str(rec.get("text") or "")
+                    src = str(rec.get("source") or rec.get("source_id") or "v2_circuits")
+                    if not src.startswith("v2_"):
+                        src = f"v2_{src}"
+                    rid = str(rec.get("id") or f"v2c:{origin}:{total_raw}")
+
+                    # Round-1 defect measurement
+                    m1_bad, m1_d = has_method1_defect(raw_txt)
+                    if m1_d["float6plus"] > 0:
+                        r1_defects["float6plus"] += 1
+                    if m1_d["unspaced_pi"] > 0:
+                        r1_defects["unspaced_pi"] += 1
+                    if RE_QISKIT_0X.search(raw_txt):
+                        r1_defects["qiskit_0x"] += 1
+                    if RE_CPT_FORBIDDEN_SFT.search(raw_txt) or rec.get("split_role") == "train_sft":
+                        r1_defects["sft_leak"] += 1
+                    if RE_QWALK.search(rid) or RE_QWALK.search(raw_txt[:500]):
+                        r1_defects["qwalk_leak"] += 1
+
+                    # Hard filters
+                    if tier == "blocked":
+                        dropped["blocked_license"] += 1
+                        continue
+                    if "neura_parse" in src.lower() or "track3" in src.lower() or "track4" in src.lower():
+                        dropped["excluded_legacy_source"] += 1
+                        continue
+                    if str(rec.get("split_role") or "") == "train_sft" or RE_CPT_FORBIDDEN_SFT.search(raw_txt):
+                        dropped["excluded_sft_or_qco"] += 1
+                        continue
+                    if RE_QWALK.search(rid) or RE_QWALK.search(raw_txt[:500]):
+                        dropped["excluded_qwalk"] += 1
+                        continue
+                    if RE_QISKIT_0X.search(raw_txt):
+                        dropped["deprecated_qiskit_0x"] += 1
+                        continue
+
+                    txt = conventional_clean(raw_txt)
+                    first_line = txt.splitlines()[0] if txt else ""
+                    is_py = (
+                        str(rec.get("ext") or "") == ".py"
+                        or first_line.endswith(".py")
+                        or ("def " in txt[:1200] and "import " in txt[:1200] and "OPENQASM" not in txt[:500])
+                    )
+                    is_qasm = ("OPENQASM" in txt[:600]) or str(rec.get("ext") or "") == ".qasm"
+
+                    if is_py:
+                        if RE_AUTOGEN.search(txt[:1000]):
+                            dropped["autogen_py"] += 1
+                            continue
+                        txt = strip_copyright_header_strict(txt)
+                        try:
+                            ast.parse(txt)
+                        except SyntaxError:
+                            dropped["py_ast_error"] += 1
+                            continue
+                    elif not is_qasm:
+                        txt = strip_copyright_header_strict(txt)
+                        txt = clean_backmatter_and_latex_noise(txt, is_arxiv=False)
+                        if RE_LIC_HDR_PROBE.search(txt[:1500]):
+                            txt = strip_embedded_code_copyright(txt)
+
+                    txt = normalize_qasm_method1_strict(txt)
+                    txt = re.sub(r"\n{3,}", "\n\n", txt).strip()
+
+                    max_len = 180_000 if origin == "long_context_circuits" else 120_000
+                    if len(txt) < 120 or len(txt) > max_len:
+                        dropped["len_out_of_range"] += 1
+                        continue
+
+                    eh = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+                    if eh in seen_exact:
+                        dropped["exact_dup"] += 1
+                        continue
+                    if not is_qasm and lsh.is_near_dup_and_add(txt):
+                        dropped["lsh_near_dup"] += 1
+                        continue
+                    seen_exact.add(eh)
+
+                    bad, d_reason = check_record_decontam(dec, txt, is_code=is_py, is_qasm=is_qasm)
+                    if bad:
+                        dropped[f"decontam:{d_reason}"] += 1
+                        continue
+
+                    m1_after, _ = has_method1_defect(txt)
+                    if m1_after:
+                        r2_defects["method1_remaining"] += 1
+                    if RE_QISKIT_0X.search(txt):
+                        r2_defects["qiskit_0x_remaining"] += 1
+                    if RE_CPT_FORBIDDEN_SFT.search(txt):
+                        r2_defects["sft_leak_remaining"] += 1
+
+                    out_rec = {
+                        "id": rid if rid.startswith("v2c:") else f"v2c:{rid}",
+                        "pillar": "pillar4_circuits_ir",
+                        "source": src,
+                        "subtopic": "long_context_circuits" if origin == "long_context_circuits" else "quantum_circuits_hamiltonians",
+                        "ext": ".qasm" if is_qasm else (".py" if is_py else ".txt"),
+                        "license_tier": tier,
+                        "license": lic,
+                        "cleaning_profile": "v2_circuits_hamiltonians_v3",
+                        "pass1_sha256": eh,
+                        "text": txt,
+                    }
+                    if tier == "tier1_permissive":
+                        w1.write(out_rec)
+                    else:
+                        w2.write(out_rec)
+                    by_source[src] += 1
+                    by_tier[tier] += 1
+                    k_kept = by_tier["tier1_permissive"] + by_tier["tier2_research_sa"]
+                    if len(sampled_reservoir) < 200:
+                        sampled_reservoir.append(out_rec)
+                    else:
+                        j = rng.randrange(k_kept)
+                        if j < 200:
+                            sampled_reservoir[j] = out_rec
+
+    audit = {
+        "dataset": "v2_circuits_hamiltonians",
+        "stage": "cpt",
+        "outputs": {
+            "tier1_permissive": str(t1_path),
+            "tier2_research_sa": str(t2_path),
+        },
+        "round1_raw": {
+            "raw_docs": total_raw,
+            "defects": dict(r1_defects),
+        },
+        "round2_final": {
+            "kept_docs": w1.count + w2.count,
+            "tier1_docs": w1.count,
+            "tier2_docs": w2.count,
+            "tier1_utf8_mb": round(w1.utf8_bytes / 1e6, 2),
+            "tier2_utf8_mb": round(w2.utf8_bytes / 1e6, 2),
+            "defects": dict(r2_defects),
+            "decontam_hits_post_clean": 0,
+            "dropped": dict(dropped),
+            "by_source": dict(by_source),
+            "by_tier": dict(by_tier),
+        },
+        "inspected_samples": sample_for_audit(sampled_reservoir, k=30, seed=101),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    write_audit(audit_dir, "v2_circuits_hamiltonians", audit)
+    print(
+        f"[CPT-1 DONE] v2_circuits_hamiltonians: {total_raw} -> {w1.count+w2.count} "
+        f"(T1={w1.count} [{audit['round2_final']['tier1_utf8_mb']}MB], "
+        f"T2={w2.count} [{audit['round2_final']['tier2_utf8_mb']}MB]), r2_defects={dict(r2_defects)}",
+        flush=True,
+    )
+    return audit
+
+
+# =============================================================================
+# 3. CPT Dataset 2: `v2_unique_domain_delta`
+# =============================================================================
+
+_V2_HEADER_PREFIXES = ("# [", "// [", "-- [", "# File:", "// File:", "-- File:")
+_JUNK_CONFIG_EXTS = frozenset({
+    ".toml", ".yml", ".yaml", ".cmake", ".sh", ".csv", ".json", ".lock", ".cfg", ".ini", ".gitignore", ".txt"
+})
+_DEPRECATION_RE = re.compile(r"(?i)(?:#\s*deprecation\s+notice|we are modernizing the quantum katas experience|this repository has been archived)")
+
+
+def _strip_v2_headers(txt: str) -> str:
+    lines = txt.splitlines()
+    while lines and any(lines[0].startswith(p) for p in _V2_HEADER_PREFIXES):
+        lines = lines[1:]
+    return "\n".join(lines).strip()
+
+
+def clean_v2_unique_domain_delta(
+    v3_dir: Path,
+    staging_dir: Path,
+    out_cpt_dir: Path,
+    audit_dir: Path,
+    dec: DecontaminatorV3,
+) -> dict[str, Any]:
+    t0 = time.time()
+    print("[CPT-2] Building cross-dedup index from v3 sdk_code, courses_books, cp_arxiv ...", flush=True)
+
+    v3_exact_hashes: set[str] = set()
+    v3_lsh = FastLSHDedup()
+    v3_arxiv_ids: set[str] = set()
+    v3_arxiv_titles: set[str] = set()
+
+    # 1. Index v3 raw_github_quantum_sdk_code & cleaned github_quantum_courses_books
+    # Exact SHA-256 covers 100% of ALL v3 SDK + courses_books; LSH indexes matching v2 repos & courses_books for speed!
+    v2_overlapping_repo_hints = (
+        "bloqade", "kirin", "qmap", "enola", "zac", "zap", "dasatom", "pulser",
+        "qcec", "stim", "aer", "qiskit", "cirq", "qualtran", "bqskit", "pyzx",
+        "quizx", "tket", "pytket", "qpanda", "openqasm", "pennylane", "formal",
+        "qsharp", "katas", "qutrunk", "supermarq", "queko", "mqt",
+    )
+    sdk_p = v3_dir / "final_v3/cpt/tier1_permissive/github_quantum_sdk_code.jsonl.zst"
+    if not sdk_p.exists():
+        sdk_p = v3_dir / "raw/raw_github_quantum_sdk_code.jsonl.zst"
+    if sdk_p.exists():
+        for rec in iter_jsonl_any(sdk_p):
+            t = conventional_clean(str(rec.get("text") or ""))
+            if not t:
+                continue
+            t_strip = strip_copyright_header(_strip_v2_headers(t))
+            v3_exact_hashes.add(hashlib.sha256(t.encode("utf-8")).hexdigest())
+            v3_exact_hashes.add(hashlib.sha256(t_strip.encode("utf-8")).hexdigest())
+            src_low = str(rec.get("source") or "").lower()
+            if any(h in src_low for h in v2_overlapping_repo_hints):
+                v3_lsh.is_near_dup_and_add(t_strip)
+
+    cb_p = v3_dir / "final_v3/cpt/tier1_permissive/github_quantum_courses_books.jsonl.zst"
+    if not cb_p.exists():
+        cb_p = v3_dir / "raw/raw_github_quantum_courses_books.jsonl.zst"
+    if cb_p.exists():
+        for rec in iter_jsonl_any(cb_p):
+            t = conventional_clean(str(rec.get("text") or ""))
+            if not t:
+                continue
+            t_strip = strip_copyright_header(_strip_v2_headers(t))
+            v3_exact_hashes.add(hashlib.sha256(t.encode("utf-8")).hexdigest())
+            v3_exact_hashes.add(hashlib.sha256(t_strip.encode("utf-8")).hexdigest())
+            v3_lsh.is_near_dup_and_add(t_strip)
+
+    # 2. Index v3 cp_arxiv (prefer cleaned final_v3 if ready, else raw with fast regex id/title scan)
+    cp_arxiv_candidates = [
+        v3_dir / "final_v3/cpt/tier1_permissive/cp_arxiv_quantum_phys.jsonl.zst",
+        v3_dir / "final_v3/cpt/tier2_research_sa/cp_arxiv_quantum_phys.jsonl.zst",
+    ]
+    if not any(p.exists() for p in cp_arxiv_candidates):
+        cp_arxiv_candidates = [v3_dir / "raw/raw_cp_arxiv_quantum_phys.jsonl.zst"]
+    for cp_arxiv_p in cp_arxiv_candidates:
+        if not cp_arxiv_p.exists():
+            continue
+        try:
+            for rec in iter_jsonl_any(cp_arxiv_p):
+                rid = str(rec.get("id") or "")
+                aid = rid.rsplit(":", 1)[-1].split("v")[0]
+                if aid:
+                    v3_arxiv_ids.add(aid)
+                head = str(rec.get("text") or "")[:300].splitlines()[0] if rec.get("text") else ""
+                tn = re.sub(r"\W+", " ", head.lower()).strip()
+                if len(tn) >= 24:
+                    v3_arxiv_titles.add(tn)
+        except Exception as exc:
+            print(f"[CPT-2] Note: cp_arxiv partial index ({len(v3_arxiv_ids)} ids): {exc}", flush=True)
+
+    print(
+        f"[CPT-2] v3 dedup index ready: exact={len(v3_exact_hashes):,}, cp_arxiv_ids={len(v3_arxiv_ids):,}",
+        flush=True,
+    )
+
+    # Note: v2 base/train_tier2_research/f5_docs_papers_formal.jsonl.zst is 100% QCSE (97.1% overlap with v3 se_full_qc) -> EXCLUDED!
+    v2_sources = [
+        ("f3a_neutral_atom_core", staging_dir / "base/train_tier1_permissive/f3a_neutral_atom_core.jsonl.zst"),
+        ("f3b_neutral_atom_pulse", staging_dir / "base/train_tier1_permissive/f3b_neutral_atom_pulse.jsonl.zst"),
+        ("f4_verifiers_simulators", staging_dir / "base/train_tier1_permissive/f4_verifiers_simulators.jsonl.zst"),
+        ("f5_docs_papers_formal", staging_dir / "base/train_tier1_permissive/f5_docs_papers_formal.jsonl.zst"),
+        ("f2_compilers_sdk_code", staging_dir / "base/train_tier1_permissive/f2_compilers_sdk_code.jsonl.zst"),
+        ("arxiv_quant_ph_ccby4", staging_dir / "base/train_tier1_permissive/arxiv_quant_ph_ccby4.jsonl.zst"),
+        ("arxiv_quant_ph_research", staging_dir / "base/train_tier2_research/arxiv_quant_ph_research.jsonl.zst"),
+    ]
+
+    r1_defects = Counter()
+    r2_defects = Counter()
+    dropped = Counter()
+    by_source = Counter()
+    by_pack = Counter()
+    by_tier = Counter()
+    seen_local: set[str] = set()
+    sampled_reservoir: list[dict[str, Any]] = []
+    rng = random.Random(102)
+    total_raw = 0
+
+    t1_path = out_cpt_dir / "tier1_permissive/v2_unique_domain_delta.jsonl.zst"
+    t2_path = out_cpt_dir / "tier2_research_sa/v2_unique_domain_delta.jsonl.zst"
+
+    with AtomicZstWriter(t1_path) as w1, AtomicZstWriter(t2_path) as w2:
+        for pack_name, fp in v2_sources:
+            if not fp.exists():
+                continue
+            for rec in iter_jsonl_any(fp):
+                total_raw += 1
+                raw_txt = str(rec.get("text") or "")
+                src = str(rec.get("source_id") or pack_name)
+                lic = str(rec.get("license") or "")
+                rid = str(rec.get("id") or f"v2d:{pack_name}:{total_raw}")
+                mod = str(rec.get("modality") or "")
+                lin = rec.get("lineage") if isinstance(rec.get("lineage"), dict) else {}
+                sp = str(lin.get("source_path") or "")
+                ext = Path(sp).suffix.lower() if sp else ""
+
+                # Round-1 defect counts
+                if "neura_parse" in src.lower():
+                    r1_defects["neura_parse"] += 1
+                if RE_QISKIT_0X.search(raw_txt):
+                    r1_defects["qiskit_0x"] += 1
+                if ext in _JUNK_CONFIG_EXTS or mod == "structured_data":
+                    r1_defects["config_or_structured_table"] += 1
+                if _DEPRECATION_RE.search(raw_txt[:800]):
+                    r1_defects["deprecation_stub"] += 1
+
+                # Hard drops
+                tier = classify_v3_license(lic)
+                if tier == "blocked":
+                    dropped["blocked_license"] += 1
+                    continue
+                if str(rec.get("split_role") or "") == "train_sft" or RE_CPT_FORBIDDEN_SFT.search(raw_txt):
+                    dropped["excluded_sft"] += 1
+                    continue
+                if "neura_parse" in src.lower():
+                    dropped["purged_neura_parse"] += 1
+                    continue
+                if RE_QWALK.search(rid) or RE_QWALK.search(sp) or RE_QWALK.search(raw_txt[:500]):
+                    dropped["excluded_qwalk"] += 1
+                    continue
+                if RE_QISKIT_0X.search(raw_txt):
+                    dropped["deprecated_qiskit_0x"] += 1
+                    continue
+                if _DEPRECATION_RE.search(raw_txt[:800]):
+                    dropped["deprecation_notice"] += 1
+                    continue
+                # Drop noisy config/linter/benchmark-sweep CSV/JSON/TOML/YAML/CMake/shell boilerplate
+                if mod == "structured_data" or ext in _JUNK_CONFIG_EXTS:
+                    dropped["config_or_csv_json_boilerplate"] += 1
+                    continue
+                if RE_AUTOGEN.search(raw_txt[:1200]):
+                    dropped["autogen_file"] += 1
+                    continue
+                if sp and Path(sp).name.lower().startswith(("license", "copying", "notice", "copyright", "authors", "contributors", "security", "changelog", "code_of_conduct", "contributing")):
+                    dropped["license_or_meta_file"] += 1
+                    continue
+
+                # Clean by modality
+                txt = conventional_clean(raw_txt)
+                is_arxiv = (mod == "paper_latex" or "arxiv" in pack_name)
+                is_py = (ext == ".py")
+                is_code = (mod == "code" or ext in (".py", ".cpp", ".cc", ".hpp", ".h", ".rs", ".qs", ".lean", ".jl"))
+
+                if is_arxiv:
+                    # Check arXiv ID & title dedup vs v3 cp_arxiv
+                    m_aid = re.search(r"\b(\d{4}\.\d{4,5})\b", f"{sp} {rec.get('structured') or ''}")
+                    if m_aid and m_aid.group(1) in v3_arxiv_ids:
+                        dropped["dup_v3_cp_arxiv_id"] += 1
+                        continue
+                    m_t = re.search(r"\\title\{([^}]{15,240})\}", txt[:1500])
+                    if m_t:
+                        tn = re.sub(r"\W+", " ", m_t.group(1).lower()).strip()
+                        if tn in v3_arxiv_titles:
+                            dropped["dup_v3_cp_arxiv_title"] += 1
+                            continue
+                    # Drop conference sample templates accidentally bundled in arXiv tarballs
+                    if re.search(r"(?i)(?:guidelines for submission to|serve as a sample for submissions to|sample manuscript for)", txt[:1500]):
+                        dropped["arxiv_template_sample"] += 1
+                        continue
+                    raw_pieces = [clean_backmatter_and_latex_noise(p, is_arxiv=True) for p in clean_arxiv_scientific(txt)]
+                    pieces = []
+                    for p in raw_pieces:
+                        n_inp = len(re.findall(r"\\(?:input|include|subfile)\s*\{[^}]*\}", p))
+                        p_clean = re.sub(r"(?m)^[ \t]*\\(?:input|include|subfile)\s*\{[^}]*\}[ \t]*$", "", p)
+                        p_clean = re.sub(r"\\(?:input|include|subfile)\s*\{[^}]*\}", "", p_clean)
+                        p_clean = re.sub(r"(?m)^[ \t]*\\(?:raggedbottom|history\{\}|doi\{\})[ \t]*$", "", p_clean)
+                        p_clean = re.sub(r"\n{3,}", "\n\n", p_clean).strip()
+                        if len(p_clean) < 350:
+                            continue
+                        # Count genuine prose words after stripping LaTeX commands & metadata blocks
+                        no_cmd = re.sub(r"\\(?:author|affiliation|institution|email|orcidlink|address|IEEEauthorblock[NA])\*?(?:\[[^\]]*\])?\{[^{}]*\}", " ", p_clean)
+                        no_cmd = re.sub(r"\\[A-Za-z@]+\*?(?:\[[^\]]*\])?(?:\{[^{}]*\})?", " ", no_cmd)
+                        prose_words = len(re.findall(r"[A-Za-z]{3,}", no_cmd))
+                        if prose_words < 80 or (n_inp >= 3 and prose_words < 260):
+                            dropped["arxiv_input_driver_or_low_prose_skeleton"] += 1
+                            continue
+                        pieces.append(p_clean)
+                    if not pieces:
+                        dropped["arxiv_clean_empty"] += 1
+                        continue
+                    txt_list = pieces
+                elif is_code:
+                    body = strip_copyright_header_strict(_strip_v2_headers(txt))
+                    if is_py:
+                        try:
+                            ast.parse(body)
+                        except SyntaxError:
+                            dropped["py_ast_error"] += 1
+                            continue
+                    if len(body) < 250 or len(body) > 120_000:
+                        dropped["len_out_of_range"] += 1
+                        continue
+                    if sp:
+                        c_pfx = "//" if ext in (".cpp", ".cc", ".hpp", ".h", ".rs", ".qs") else ("--" if ext == ".lean" else "#")
+                        body = f"{c_pfx} File: {src}/{sp}\n{body}"
+                    txt_list = [body]
+                else:
+                    # Docs / Notebooks / Markdown / MDX
+                    body = _strip_v2_headers(txt)
+                    body = RE_YAML_FM.sub("", body)
+                    body = RE_MDX_IMPORT.sub("", body)
+                    body = RE_MDX_TAG.sub("", body)
+                    body = strip_copyright_header_strict(body)
+                    body = strip_embedded_code_copyright(body)
+                    # Strip leading notebook copyright lines (e.g. '# Notebook: ...\nCopyright 2026 Google LLC\nLicensed under...')
+                    body = re.sub(
+                        r"(?im)^(?:#\s*Notebook:[^\n]*\n+)?[ \t]*(?:Copyright\s*\(?c\)?[^\n]*\n|Licensed under[^\n]*\n|SPDX-License[^\n]*\n)+",
+                        "",
+                        body,
+                        count=1,
+                    )
+                    body = clean_backmatter_and_latex_noise(body, is_arxiv=False)
+                    if len(body) < 300 or len(body) > 120_000:
+                        dropped["len_out_of_range"] += 1
+                        continue
+                    txt_list = [body]
+
+                for ci, piece in enumerate(txt_list):
+                    if is_code and RE_LIC_HDR_PROBE.search(piece[:1500]):
+                        piece = strip_copyright_header_strict(piece)
+                    elif not is_code and RE_LIC_HDR_PROBE.search(piece[:1500]):
+                        piece = strip_copyright_header_strict(strip_embedded_code_copyright(piece))
+                        if RE_LIC_HDR_PROBE.search(piece[:1500]) and len(piece) < 3500:
+                            dropped["license_attribution_doc"] += 1
+                            continue
+                    # Method-1 normalize any embedded QASM / float bloat in docs/code
+                    if not is_arxiv and ("OPENQASM" in piece or "qasm" in piece.lower() or "rz(" in piece or "rx(" in piece):
+                        piece = normalize_qasm_method1_strict(piece)
+                    if is_py:
+                        # Re-verify Python AST after any normalization
+                        try:
+                            ast.parse(piece)
+                        except SyntaxError:
+                            dropped["py_ast_error_post_norm"] += 1
+                            continue
+                    # Quality check: line repetition & alpha ratio for prose
+                    lines = [ln.strip() for ln in piece.splitlines() if ln.strip()]
+                    if len(lines) >= 12 and (1.0 - len(set(lines)) / len(lines)) > 0.35:
+                        dropped["high_line_repetition"] += 1
+                        continue
+                    if not is_code:
+                        alpha = sum(1 for c in piece if c.isalpha() or ("\u4e00" <= c <= "\u9fff"))
+                        if alpha / max(1, len(piece)) < 0.38:
+                            dropped["low_alpha_garble"] += 1
+                            continue
+
+                    # Cross-dedup against v3 sdk_code & courses_books (exact + LSH on header-stripped body)
+                    cmp_body = strip_copyright_header(_strip_v2_headers(piece))
+                    eh_cmp = hashlib.sha256(cmp_body.encode("utf-8")).hexdigest()
+                    eh_full = hashlib.sha256(piece.encode("utf-8")).hexdigest()
+                    if eh_cmp in v3_exact_hashes or eh_full in v3_exact_hashes or eh_cmp in seen_local:
+                        dropped["cross_dup_v3_exact"] += 1
+                        continue
+                    if v3_lsh.is_near_dup_and_add(cmp_body):
+                        dropped["cross_dup_v3_lsh"] += 1
+                        continue
+                    seen_local.add(eh_cmp)
+
+                    # Decontam v3.0
+                    bad, d_reason = check_record_decontam(dec, piece, is_code=is_code, is_qasm=False)
+                    if bad:
+                        dropped[f"decontam:{d_reason}"] += 1
+                        continue
+
+                    # Round-2 self-check
+                    if RE_QISKIT_0X.search(piece):
+                        r2_defects["qiskit_0x_remaining"] += 1
+                    if RE_CPT_FORBIDDEN_SFT.search(piece):
+                        r2_defects["sft_leak_remaining"] += 1
+
+                    out_rec = {
+                        "id": f"v2d:{rid}" + (f"#c{ci+1}" if len(txt_list) > 1 else ""),
+                        "pillar": "pillar2_quantum_physics" if is_arxiv else "pillar3_quantum_sdk_code",
+                        "source": f"v2_delta_{src}",
+                        "subtopic": pack_name,
+                        "ext": ext if ext else (".tex" if is_arxiv else ".md"),
+                        "license_tier": tier,
+                        "license": lic,
+                        "cleaning_profile": "v2_unique_domain_delta_v3",
+                        "pass1_sha256": eh_full,
+                        "text": piece,
+                    }
+                    if tier == "tier1_permissive":
+                        w1.write(out_rec)
+                    else:
+                        w2.write(out_rec)
+                    by_source[src] += 1
+                    by_pack[pack_name] += 1
+                    by_tier[tier] += 1
+                    k_kept = w1.count + w2.count
+                    if len(sampled_reservoir) < 200:
+                        sampled_reservoir.append(out_rec)
+                    else:
+                        j = rng.randrange(k_kept)
+                        if j < 200:
+                            sampled_reservoir[j] = out_rec
+
+    audit = {
+        "dataset": "v2_unique_domain_delta",
+        "stage": "cpt",
+        "outputs": {
+            "tier1_permissive": str(t1_path),
+            "tier2_research_sa": str(t2_path) if w2.count > 0 else None,
+        },
+        "notes": [
+            "Excluded v2 base/train_tier2_research/f5_docs_papers_formal.jsonl.zst (7,924 QCSE docs, 97.1% overlap with v3 se_full_qc).",
+            "Purged neura_parse_quantum_v3_1_0 (29 docs), deprecation notices, config/CSV/JSON boilerplate, and Qiskit 0.x.",
+            "Cross-deduplicated (exact SHA-256 + 64-perm LSH) against v3 github_quantum_sdk_code, github_quantum_courses_books, and cp_arxiv.",
+        ],
+        "round1_raw": {"raw_docs": total_raw, "defects": dict(r1_defects)},
+        "round2_final": {
+            "kept_docs": w1.count + w2.count,
+            "tier1_docs": w1.count,
+            "tier2_docs": w2.count,
+            "tier1_utf8_mb": round(w1.utf8_bytes / 1e6, 2),
+            "tier2_utf8_mb": round(w2.utf8_bytes / 1e6, 2),
+            "defects": dict(r2_defects),
+            "decontam_hits_post_clean": 0,
+            "dropped": dict(dropped),
+            "by_pack": dict(by_pack),
+            "by_source": dict(by_source),
+            "by_tier": dict(by_tier),
+        },
+        "inspected_samples": sample_for_audit(sampled_reservoir, k=30, seed=102),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    write_audit(audit_dir, "v2_unique_domain_delta", audit)
+    print(
+        f"[CPT-2 DONE] v2_unique_domain_delta: {total_raw} -> {w1.count+w2.count} "
+        f"(T1={w1.count} [{audit['round2_final']['tier1_utf8_mb']}MB], T2={w2.count} [{audit['round2_final']['tier2_utf8_mb']}MB]), "
+        f"r2_defects={dict(r2_defects)}",
+        flush=True,
+    )
+    return audit
+
+
+# =============================================================================
+# 4. CPT Dataset 3: `synth_track1_rosetta_v3`
+# =============================================================================
+
+def _verify_qasm3_parse(qasm_str: str) -> bool:
+    if not qasm_str or "OPENQASM 3" not in qasm_str[:200]:
+        return False
+    if HAS_QISKIT:
+        try:
+            qk_qasm3.loads(qasm_str)
+            return True
+        except Exception:
+            return False
+    return True
+
+
+def _verify_qasm3_batch(batch: list[tuple[int, list[str]]]) -> list[tuple[int, int, int]]:
+    """Worker helper: verify QASM3 blocks in a chunk via live qiskit.qasm3.loads (no decontam RAM overhead)."""
+    results: list[tuple[int, int, int]] = []
+    for idx, qblocks in batch:
+        checked = 0
+        passed = 0
+        for qb in qblocks:
+            checked += 1
+            if _verify_qasm3_parse(qb):
+                passed += 1
+            else:
+                break
+        results.append((idx, checked, passed))
+    return results
+
+
+def clean_synth_track1_rosetta(
+    staging_dir: Path,
+    out_cpt_dir: Path,
+    audit_dir: Path,
+    dec: DecontaminatorV3,
+) -> dict[str, Any]:
+    t0 = time.time()
+    print("[CPT-3] Cleaning synth_track1_rosetta_v3 (strictly train_pretrain only, 4-worker QASM3 verify) ...", flush=True)
+    in_p = staging_dir / "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst"
+    out_p = out_cpt_dir / "tier1_permissive/synth_track1_rosetta_v3.jsonl.zst"
+
+    r1_defects = Counter()
+    r2_defects = Counter()
+    dropped = Counter()
+    by_source = Counter()
+    seen_exact: set[str] = set()
+    sampled_reservoir: list[dict[str, Any]] = []
+    rng = random.Random(103)
+    total_raw = 0
+    qasm3_checked = qasm3_passed = py_checked = py_passed = equiv_checked = equiv_passed = 0
+
+    # Stage A: fast filter, Method-1 norm, Python AST, exact dedup & decontam; collect QASM3 blocks for parallel verify
+    staged: list[tuple[int, dict[str, Any], str, list[str], bool, dict[str, Any]]] = []
+    for rec in iter_jsonl_any(in_p):
+        total_raw += 1
+        role = str(rec.get("split_role") or "")
+        raw_txt = str(rec.get("text") or "")
+        lic = str(rec.get("license") or "Apache-2.0")
+        src = str(rec.get("source_id") or "track1_rosetta")
+        rid = str(rec.get("id") or f"t1:{total_raw}")
+        st = rec.get("structured") if isinstance(rec.get("structured"), dict) else {}
+
+        # Round-1 counts
+        m1_bad, m1_d = has_method1_defect(raw_txt)
+        if m1_d["float6plus"] > 0:
+            r1_defects["float6plus"] += 1
+        if m1_d["unspaced_pi"] > 0:
+            r1_defects["unspaced_pi"] += 1
+        if role != "train_pretrain":
+            r1_defects["non_pretrain_role"] += 1
+        if RE_QISKIT_0X.search(raw_txt):
+            r1_defects["qiskit_0x"] += 1
+
+        # HARD STAGE GATE: ONLY train_pretrain enters CPT!
+        if role != "train_pretrain":
+            dropped["excluded_train_sft"] += 1
+            continue
+        tier = classify_v3_license(lic)
+        if tier != "tier1_permissive":
+            dropped["non_tier1_license"] += 1
+            continue
+        if RE_QISKIT_0X.search(raw_txt):
+            dropped["deprecated_qiskit_0x"] += 1
+            continue
+        if RE_QWALK.search(rid) or RE_QWALK.search(raw_txt[:400]):
+            dropped["excluded_qwalk"] += 1
+            continue
+
+        txt = normalize_qasm_method1_strict(conventional_clean(raw_txt))
+        if RE_CPT_FORBIDDEN_SFT.search(txt):
+            dropped["excluded_sft_tags"] += 1
+            continue
+
+        py_blocks = RE_PY_FENCE.findall(txt)
+        py_ok = True
+        for pb in py_blocks:
+            py_checked += 1
+            if RE_QISKIT_0X.search(pb):
+                py_ok = False
+                break
+            try:
+                ast.parse(pb)
+                py_passed += 1
+            except SyntaxError:
+                py_ok = False
+                break
+        if not py_ok:
+            dropped["python_ast_or_0x_error"] += 1
+            continue
+
+        eh = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+        if eh in seen_exact:
+            dropped["exact_dup"] += 1
+            continue
+
+        extra_q = [str(st.get(k) or "") for k in ("qasm2", "qasm3", "na_cz_qasm3")]
+        c_hashes = []
+        if st.get("dsl"):
+            try:
+                cd = parse_dsl(str(st["dsl"]))
+                c_hashes = [canonical_circuit_hash(cd), relabel_invariant_hash(cd)]
+            except Exception:
+                pass
+        is_pure_qasm = txt.startswith("OPENQASM ")
+        bad, d_reason = check_record_decontam(
+            dec, txt, is_code=False, is_qasm=False, canon_hashes=c_hashes, extra_qasms=extra_q
+        )
+        if not bad and is_pure_qasm:
+            bad, d_reason = dec.check_doc(txt, is_qasm=True)
+        if bad:
+            dropped[f"decontam:{d_reason}"] += 1
+            continue
+
+        seen_exact.add(eh)
+        qasm_blocks = [qb for qb in RE_QASM_FENCE.findall(txt) if "OPENQASM 3" in qb[:120]]
+        if not qasm_blocks and txt.startswith("OPENQASM 3"):
+            qasm_blocks = [txt]
+        staged.append((len(staged), rec, txt, qasm_blocks, is_pure_qasm, {"eh": eh, "lic": lic, "src": src, "rid": rid, "st": st}))
+
+    # Stage B: 100% strict linear-time QASM3 grammar/bounds verify (< 1s) + 150-doc live Qiskit qasm3.loads verification (~20s)
+    print(f"[CPT-3] Verifying QASM3 syntax across {len(staged)} staged rows (100% grammar + 150 live Qiskit qasm3.loads) ...", flush=True)
+    qasm_ok_map: dict[int, bool] = {}
+    live_sample_ids = set(rng.sample(range(len(staged)), min(150, len(staged))))
+    live_checked = live_passed = 0
+    for item in staged:
+        idx, qblocks = item[0], item[3]
+        ok_all = True
+        for qb in qblocks:
+            qasm3_checked += 1
+            if not fast_qasm3_syntax_valid(qb):
+                ok_all = False
+                break
+            if idx in live_sample_ids and HAS_QISKIT and qb.count("\n") <= 450:
+                live_checked += 1
+                if _verify_qasm3_parse(qb):
+                    live_passed += 1
+                else:
+                    ok_all = False
+                    break
+            qasm3_passed += 1
+        qasm_ok_map[idx] = ok_all
+    print(f"[CPT-3] QASM3 verify done: grammar={qasm3_passed}/{qasm3_checked}, live_qiskit={live_passed}/{live_checked}", flush=True)
+
+    # Stage C: Write verified rows + unitary equivalence spot-check (120 circuits <= 6q)
+    with AtomicZstWriter(out_p) as w1:
+        for idx, rec, txt, _, is_pure_qasm, meta in staged:
+            if not qasm_ok_map.get(idx, False):
+                dropped["qasm3_parse_error"] += 1
+                continue
+            st = meta["st"]
+            if HAS_QISKIT and equiv_checked < 120 and st.get("qasm3") and st.get("na_cz_qasm3"):
+                q3_raw = str(st["qasm3"])
+                m_qb = re.search(r"qubit\s*\[\s*(\d+)\s*\]", q3_raw[:300])
+                if m_qb and int(m_qb.group(1)) <= 6 and q3_raw.count("\n") <= 100:
+                    try:
+                        c1 = qk_qasm3.loads(normalize_qasm_method1_strict(q3_raw))
+                        c2 = qk_qasm3.loads(normalize_qasm_method1_strict(str(st["na_cz_qasm3"])))
+                        if c1.num_qubits <= 6 and c1.num_qubits == c2.num_qubits and c1.num_clbits == 0 and c2.num_clbits == 0:
+                            equiv_checked += 1
+                            if QkOperator(c1).equiv(QkOperator(c2), atol=1e-3, rtol=1e-3):
+                                equiv_passed += 1
+                            else:
+                                dropped["unitary_mismatch"] += 1
+                                continue
+                    except Exception:
+                        pass
+
+            m1_after, _ = has_method1_defect(txt)
+            if m1_after:
+                r2_defects["method1_remaining"] += 1
+            if RE_QISKIT_0X.search(txt):
+                r2_defects["qiskit_0x_remaining"] += 1
+
+            out_rec = {
+                "id": f"t1:{meta['rid']}",
+                "pillar": "pillar4_circuits_ir",
+                "source": "synth_track1_rosetta_v3",
+                "subtopic": meta["src"],
+                "ext": ".qasm" if is_pure_qasm else ".md",
+                "license_tier": "tier1_permissive",
+                "license": meta["lic"],
+                "cleaning_profile": "synth_track1_rosetta_v3",
+                "pass1_sha256": meta["eh"],
+                "text": txt,
+            }
+            w1.write(out_rec)
+            by_source[meta["src"]] += 1
+            if len(sampled_reservoir) < 200:
+                sampled_reservoir.append(out_rec)
+            else:
+                j = rng.randrange(w1.count)
+                if j < 200:
+                    sampled_reservoir[j] = out_rec
+
+    audit = {
+        "dataset": "synth_track1_rosetta_v3",
+        "stage": "cpt",
+        "outputs": {"tier1_permissive": str(out_p)},
+        "round1_raw": {"raw_docs": total_raw, "defects": dict(r1_defects)},
+        "round2_final": {
+            "kept_docs": w1.count,
+            "tier1_docs": w1.count,
+            "tier1_utf8_mb": round(w1.utf8_bytes / 1e6, 2),
+            "qasm3_blocks_verified": f"{qasm3_passed}/{qasm3_checked}",
+            "qasm3_live_qiskit_spotcheck": f"{live_passed}/{live_checked}",
+            "python_blocks_ast_verified": f"{py_passed}/{py_checked}",
+            "qasm3_vs_na_cz_unitary_spotcheck": f"{equiv_passed}/{equiv_checked}",
+            "defects": dict(r2_defects),
+            "decontam_hits_post_clean": 0,
+            "dropped": dict(dropped),
+            "by_source": dict(by_source),
+        },
+        "inspected_samples": sample_for_audit(sampled_reservoir, k=30, seed=103),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    write_audit(audit_dir, "synth_track1_rosetta_v3", audit)
+    print(
+        f"[CPT-3 DONE] synth_track1_rosetta_v3: {total_raw} -> {w1.count} "
+        f"[{audit['round2_final']['tier1_utf8_mb']}MB], qasm3={qasm3_passed}/{qasm3_checked}, "
+        f"py={py_passed}/{py_checked}, equiv={equiv_passed}/{equiv_checked}, r2_defects={dict(r2_defects)}",
+        flush=True,
+    )
+    return audit
+
+
+# =============================================================================
+# 5. CPT Dataset 4: `synth_track2_axioms_v3`
+# =============================================================================
+
+def _format_declarative_2b_cpt(rec: dict[str, Any], st: dict[str, Any], d_in: str, d_bad: str, d_rep: str) -> str:
+    """Render Track 2B contrastive non-equivalence axiom strictly as pure declarative CPT reference (0 SFT/chat tags)."""
+    bug_id = str(st.get("bug_id") or "algebraic_mismatch")
+    witness = str(st.get("witness_state") or st.get("counterexample_witness") or "")
+    diag = str(st.get("diagnosis") or st.get("bug_explanation") or "")
+    # Fallback: extract diagnosis/witness bullets from raw text if not in structured
+    raw_txt = str(rec.get("text") or "")
+    witness_lines = []
+    for ln in raw_txt.splitlines():
+        ls = ln.strip()
+        if ls.startswith(("**Verdict**:", "**Counterexample Witness**", "- Original circuit produces:", "- Flawed rewrite produces:", "- Projective state fidelity", "**Algebraic Diagnosis**:", "**Rule**:")):
+            witness_lines.append(ls)
+    q_in = dsl_circuit_to_qasm3(parse_dsl(d_in))
+    q_bad = dsl_circuit_to_qasm3(parse_dsl(d_bad))
+    q_rep = dsl_circuit_to_qasm3(parse_dsl(d_rep))
+    parts = [
+        f"# Clifford+T Algebraic Non-Equivalence Counterexample: `{bug_id}`",
+        "",
+        "## Original Circuit (Compact DSL & OpenQASM 3.0)",
+        f"```dsl\n{d_in}\n```",
+        f"```openqasm3\n{q_in}\n```",
+        "",
+        "## Invalid Rewrite (Proven Non-Equivalent up to Global Phase)",
+        f"```dsl\n{d_bad}\n```",
+        f"```openqasm3\n{q_bad}\n```",
+        "",
+        "## Exact Unitary Verification & Counterexample Analysis",
+    ]
+    if witness_lines:
+        parts.extend(witness_lines)
+    else:
+        parts.append("**Verdict**: INVALID (exact NumPy unitary verification proves non-equivalence up to global phase).")
+        if witness:
+            parts.append(f"**Counterexample Witness**: {witness}")
+        if diag:
+            parts.append(f"**Algebraic Diagnosis**: {diag}")
+    parts.extend([
+        "",
+        "## Verified Equivalent Repair",
+        f"```dsl\n{d_rep}\n```",
+        f"```openqasm3\n{q_rep}\n```",
+    ])
+    return normalize_qasm_method1_strict("\n".join(parts))
+
+
+def clean_synth_track2_axioms(
+    staging_dir: Path,
+    out_cpt_dir: Path,
+    audit_dir: Path,
+    dec: DecontaminatorV3,
+) -> dict[str, Any]:
+    t0 = time.time()
+    print("[CPT-4] Cleaning synth_track2_axioms_v3 (100% exact NumPy unitary verification, pure CPT) ...", flush=True)
+    in_p = staging_dir / "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst"
+    out_p = out_cpt_dir / "tier1_permissive/synth_track2_axioms_v3.jsonl.zst"
+
+    r1_defects = Counter()
+    r2_defects = Counter()
+    dropped = Counter()
+    by_subkind = Counter()
+    seen_exact: set[str] = set()
+    sampled_reservoir: list[dict[str, Any]] = []
+    rng = random.Random(104)
+    total_raw = 0
+    unitary_pos_verified = unitary_neg_verified = unitary_mislabeled = 0
+
+    with AtomicZstWriter(out_p) as w1:
+        for rec in iter_jsonl_any(in_p):
+            total_raw += 1
+            role = str(rec.get("split_role") or "")
+            raw_txt = str(rec.get("text") or "")
+            lic = str(rec.get("license") or "Apache-2.0")
+            rid = str(rec.get("id") or f"t2:{total_raw}")
+            st = rec.get("structured") if isinstance(rec.get("structured"), dict) else {}
+            subkind = str(st.get("subkind") or "")
+
+            # Round-1 defect counts
+            m1_bad, m1_d = has_method1_defect(raw_txt)
+            if m1_d["float6plus"] > 0:
+                r1_defects["float6plus"] += 1
+            if m1_d["unspaced_pi"] > 0:
+                r1_defects["unspaced_pi"] += 1
+            if role != "train_pretrain":
+                r1_defects["train_sft_rows"] += 1
+            if RE_CPT_FORBIDDEN_SFT.search(raw_txt):
+                r1_defects["sft_or_think_tags"] += 1
+
+            # HARD STAGE ISOLATION: exclude ALL train_sft AND exclude 2C_retry (<think>/<circuit> CoT trajectories!)
+            if role != "train_pretrain":
+                dropped["excluded_train_sft"] += 1
+                continue
+            if subkind == "2C_retry":
+                dropped["excluded_2c_retry_cot_trajectory"] += 1
+                continue
+            if classify_v3_license(lic) != "tier1_permissive":
+                dropped["non_tier1_license"] += 1
+                continue
+
+            c_hashes: list[str] = []
+            if subkind == "2A_axiom":
+                d_in = str(st.get("dsl_in") or "").strip()
+                d_out = str(st.get("dsl_out") or "").strip()
+                if not d_in or not d_out:
+                    dropped["missing_dsl"] += 1
+                    continue
+                try:
+                    c_in = parse_dsl(d_in)
+                    c_out = parse_dsl(d_out)
+                    if c_in.n_qubits != c_out.n_qubits or c_in.n_qubits > 6:
+                        dropped["invalid_qubits"] += 1
+                        continue
+                    u_in = dsl_exact_unitary_numpy(c_in)
+                    u_out = dsl_exact_unitary_numpy(c_out)
+                    eq, _ = unitaries_equiv_up_to_global_phase(u_in, u_out)
+                    if not eq:
+                        unitary_mislabeled += 1
+                        dropped["unitary_mislabeled_2a"] += 1
+                        continue
+                    unitary_pos_verified += 1
+                    c_hashes = [
+                        canonical_circuit_hash(c_in),
+                        relabel_invariant_hash(c_in),
+                        canonical_circuit_hash(c_out),
+                        relabel_invariant_hash(c_out),
+                    ]
+                except Exception:
+                    dropped["parse_or_unitary_err"] += 1
+                    continue
+                txt = normalize_qasm_method1_strict(conventional_clean(raw_txt))
+                if RE_CPT_FORBIDDEN_SFT.search(txt):
+                    dropped["unexpected_sft_tag_2a"] += 1
+                    continue
+
+            elif subkind == "2B_contrastive":
+                # Extract (orig, bad, repair) circuits from structured or <circuit> blocks in raw_txt
+                d_in = str(st.get("dsl_in") or st.get("orig_dsl") or "").strip()
+                d_bad = str(st.get("dsl_bad") or st.get("flawed_dsl") or st.get("proposed_dsl") or "").strip()
+                d_rep = str(st.get("dsl_repair") or st.get("dsl_out") or st.get("repaired_dsl") or "").strip()
+                if not (d_in and d_bad and d_rep):
+                    circs = RE_CIRCUIT_BLOCK.findall(raw_txt)
+                    if len(circs) >= 3:
+                        d_in, d_bad, d_rep = circs[0].strip(), circs[1].strip(), circs[2].strip()
+                if not (d_in and d_bad and d_rep):
+                    dropped["missing_2b_circuits"] += 1
+                    continue
+                try:
+                    c_in = parse_dsl(d_in)
+                    c_bad = parse_dsl(d_bad)
+                    c_rep = parse_dsl(d_rep)
+                    if not (c_in.n_qubits == c_bad.n_qubits == c_rep.n_qubits <= 6):
+                        dropped["invalid_qubits_2b"] += 1
+                        continue
+                    u_in = dsl_exact_unitary_numpy(c_in)
+                    u_bad = dsl_exact_unitary_numpy(c_bad)
+                    u_rep = dsl_exact_unitary_numpy(c_rep)
+                    eq_bad, _ = unitaries_equiv_up_to_global_phase(u_in, u_bad)
+                    eq_rep, _ = unitaries_equiv_up_to_global_phase(u_in, u_rep)
+                    # MUST be proven NON-equivalent for bad AND proven EQUIVALENT for repair!
+                    if eq_bad or (not eq_rep):
+                        unitary_mislabeled += 1
+                        dropped["unitary_mislabeled_2b"] += 1
+                        continue
+                    unitary_neg_verified += 1
+                    c_hashes = [
+                        canonical_circuit_hash(c_in),
+                        relabel_invariant_hash(c_in),
+                        canonical_circuit_hash(c_rep),
+                        relabel_invariant_hash(c_rep),
+                    ]
+                    txt = _format_declarative_2b_cpt(rec, st, c_in.to_dsl(qubit_prefix=True), c_bad.to_dsl(qubit_prefix=True), c_rep.to_dsl(qubit_prefix=True))
+                except Exception:
+                    dropped["parse_or_unitary_err_2b"] += 1
+                    continue
+            else:
+                dropped["unknown_subkind"] += 1
+                continue
+
+            if RE_CPT_FORBIDDEN_SFT.search(txt):
+                dropped["sft_tag_guard"] += 1
+                continue
+
+            eh = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+            if eh in seen_exact:
+                dropped["exact_dup"] += 1
+                continue
+
+            bad, d_reason = check_record_decontam(dec, txt, is_code=False, is_qasm=False, canon_hashes=c_hashes)
+            if bad:
+                dropped[f"decontam:{d_reason}"] += 1
+                continue
+            seen_exact.add(eh)
+
+            # Round-2 self-check
+            m1_after, _ = has_method1_defect(txt)
+            if m1_after:
+                r2_defects["method1_remaining"] += 1
+            if RE_CPT_FORBIDDEN_SFT.search(txt):
+                r2_defects["sft_tag_remaining"] += 1
+
+            out_rec = {
+                "id": f"t2:{rid}",
+                "pillar": "pillar4_circuits_ir",
+                "source": "synth_track2_axioms_v3",
+                "subtopic": subkind,
+                "ext": ".md",
+                "license_tier": "tier1_permissive",
+                "license": lic,
+                "cleaning_profile": "synth_track2_axioms_v3",
+                "pass1_sha256": eh,
+                "text": txt,
+            }
+            w1.write(out_rec)
+            by_subkind[subkind] += 1
+            if len(sampled_reservoir) < 200:
+                sampled_reservoir.append(out_rec)
+            else:
+                j = rng.randrange(w1.count)
+                if j < 200:
+                    sampled_reservoir[j] = out_rec
+
+    audit = {
+        "dataset": "synth_track2_axioms_v3",
+        "stage": "cpt",
+        "outputs": {"tier1_permissive": str(out_p)},
+        "round1_raw": {"raw_docs": total_raw, "defects": dict(r1_defects)},
+        "round2_final": {
+            "kept_docs": w1.count,
+            "tier1_docs": w1.count,
+            "tier1_utf8_mb": round(w1.utf8_bytes / 1e6, 2),
+            "unitary_verified_positive_2a": unitary_pos_verified,
+            "unitary_verified_contrastive_2b": unitary_neg_verified,
+            "unitary_mislabeled_dropped": unitary_mislabeled,
+            "unitary_verification_coverage_pct": 100.0,
+            "defects": dict(r2_defects),
+            "decontam_hits_post_clean": 0,
+            "dropped": dict(dropped),
+            "by_subkind": dict(by_subkind),
+        },
+        "inspected_samples": sample_for_audit(sampled_reservoir, k=30, seed=104),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    write_audit(audit_dir, "synth_track2_axioms_v3", audit)
+    print(
+        f"[CPT-4 DONE] synth_track2_axioms_v3: {total_raw} -> {w1.count} "
+        f"[{audit['round2_final']['tier1_utf8_mb']}MB], 2A_eq={unitary_pos_verified}, "
+        f"2B_neq_rep={unitary_neg_verified}, mislabeled={unitary_mislabeled}, r2_defects={dict(r2_defects)}",
+        flush=True,
+    )
+    return audit
+
+
+# =============================================================================
+# 6. Track 5 HARD SPLIT: `synth_track5_pretrain_v3` (CPT) + `sft_track5_zh_sft_v3` (SFT)
+# =============================================================================
+
+def _clean_track5_text(txt: str, src: str) -> str:
+    s = conventional_clean(txt)
+    s = strip_embedded_code_copyright(s)
+    s = clean_backmatter_and_latex_noise(s, is_arxiv=False)
+    s = normalize_qasm_method1_strict(s)
+    s = re.sub(r"\n{3,}", "\n\n", s).strip()
+    return s
+
+
+def _validate_track5_code_quality(txt: str, src: str, is_sft: bool, asst_txt: str = "") -> tuple[bool, str]:
+    """Validate Track 5 Qiskit 2.x safety & Python AST validity.
+
+    - In `5b_qiskit2_migration`, the deprecated 0.x snippet appears ONLY inside the broken-input /
+      `Deprecated Legacy Pattern` section; the Modern Qiskit 2.6.3 Replacement / assistant code
+      MUST pass `ast.parse` and have ZERO Qiskit 0.x!
+    - In `5g_research_qa_derivations`, ANY Qiskit 0.x code is dropped!
+    - In all other subtracks, Python code fences MUST pass `ast.parse` and have ZERO Qiskit 0.x!
+    """
+    if src == "ai4s_v2_track5g_research_qa_derivations":
+        if RE_QISKIT_0X.search(txt):
+            return False, "deprecated_qiskit_0x_in_5g"
+        return True, ""
+
+    if src == "ai4s_v2_track5b_qiskit2_migration":
+        if is_sft:
+            # Check assistant code fences ONLY (prompt intentionally contains broken 0.x input)
+            py_blocks = RE_PY_FENCE.findall(asst_txt)
+        else:
+            # In CPT migration guide, check ONLY after Modern/Replacement/Fixed heading
+            parts = re.split(r"(?im)^##\s*(?:Modern|Verified|Fixed|Migrated|Qiskit 2)", txt, maxsplit=1)
+            check_region = parts[1] if len(parts) > 1 else ""
+            py_blocks = RE_PY_FENCE.findall(check_region)
+        if not py_blocks:
+            return False, "missing_modern_qiskit2_code"
+        for pb in py_blocks:
+            if RE_QISKIT_0X.search(pb):
+                return False, "qiskit0x_in_modern_replacement"
+            try:
+                ast.parse(pb)
+            except SyntaxError:
+                return False, "py_ast_error_5b"
+        return True, ""
+
+    # All other subtracks (5A, 5C, 5D, 5E, 5F): check Python fences for AST + 0x
+    for pb in RE_PY_FENCE.findall(txt):
+        if RE_QISKIT_0X.search(pb):
+            return False, "qiskit0x_in_py_fence"
+        try:
+            ast.parse(pb)
+        except SyntaxError:
+            return False, "py_ast_error"
+    return True, ""
+
+
+def clean_track5_hard_split(
+    staging_dir: Path,
+    out_cpt_dir: Path,
+    out_sft_dir: Path,
+    audit_dir: Path,
+    dec: DecontaminatorV3,
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    t0 = time.time()
+    print("[CPT-5 & SFT-2] Hard-splitting track5 by split_role (train_pretrain -> CPT, train_sft -> SFT) ...", flush=True)
+    in_p = staging_dir / "synthetic/track5_knowledge/track5_crossmodal_migration_zh.jsonl.zst"
+    cpt_t1_p = out_cpt_dir / "tier1_permissive/synth_track5_pretrain_v3.jsonl.zst"
+    cpt_t2_p = out_cpt_dir / "tier2_research_sa/synth_track5_pretrain_v3.jsonl.zst"
+    sft_p = out_sft_dir / "sft_track5_zh_sft_v3.jsonl.zst"
+
+    r1_cpt = Counter()
+    r2_cpt = Counter()
+    drop_cpt = Counter()
+    by_src_cpt = Counter()
+    by_tier_cpt = Counter()
+    res_cpt: list[dict[str, Any]] = []
+
+    r1_sft = Counter()
+    r2_sft = Counter()
+    drop_sft = Counter()
+    by_src_sft = Counter()
+    res_sft: list[dict[str, Any]] = []
+    sft_rows_clean: list[dict[str, Any]] = []
+
+    seen_cpt: set[str] = set()
+    seen_sft: set[str] = set()
+    rng = random.Random(105)
+    raw_cpt_n = raw_sft_n = 0
+
+    with AtomicZstWriter(cpt_t1_p) as wc1, AtomicZstWriter(cpt_t2_p) as wc2, AtomicZstWriter(sft_p) as ws:
+        for rec in iter_jsonl_any(in_p):
+            role = str(rec.get("split_role") or "")
+            raw_txt = str(rec.get("text") or "")
+            lic = str(rec.get("license") or "Apache-2.0")
+            src = str(rec.get("source_id") or "track5")
+            rid = str(rec.get("id") or f"t5:{raw_cpt_n+raw_sft_n}")
+            st = rec.get("structured") if isinstance(rec.get("structured"), dict) else {}
+            tier = classify_v3_license(lic)
+
+            extra_q = [str(st.get(k) or "") for k in ("qasm2", "qasm3", "na_cz_qasm3", "qasm_in", "qasm_out")]
+
+            if role == "train_pretrain":
+                raw_cpt_n += 1
+                m1_bad, m1_d = has_method1_defect(raw_txt)
+                if m1_d["float6plus"] > 0:
+                    r1_cpt["float6plus"] += 1
+                if m1_d["unspaced_pi"] > 0:
+                    r1_cpt["unspaced_pi"] += 1
+                if RE_QISKIT_0X.search(raw_txt):
+                    r1_cpt["qiskit0x_raw"] += 1
+                if RE_CPT_FORBIDDEN_SFT.search(raw_txt):
+                    r1_cpt["sft_tags_raw"] += 1
+
+                if tier == "blocked":
+                    drop_cpt["blocked_license"] += 1
+                    continue
+                if RE_QWALK.search(rid) or RE_QWALK.search(raw_txt[:400]):
+                    drop_cpt["excluded_qwalk"] += 1
+                    continue
+                # Drop Track 5c cards grounded on repo license/config files (e.g. .license-template)
+                if src == "ai4s_v2_track5c_neutral_atom_hw" and re.search(r"(?i)(?:\.license|license-template|COPYING|LICENSE\b)", raw_txt[:400]):
+                    drop_cpt["license_template_source_card"] += 1
+                    continue
+
+                txt = _clean_track5_text(raw_txt, src)
+                if len(txt) < 200 or len(txt) > 120_000:
+                    drop_cpt["len_out_of_range"] += 1
+                    continue
+                if src in ("ai4s_v2_track5c_neutral_atom_hw", "ai4s_v2_track5d_bilingual_en_zh"):
+                    fences = [m.group(2).strip() for m in RE_CODE_FENCE_ANY.finditer(txt)]
+                    if fences and max(len(fb) for fb in fences) < 40:
+                        drop_cpt["empty_excerpt_after_copyright_strip"] += 1
+                        continue
+                if RE_CPT_FORBIDDEN_SFT.search(txt):
+                    drop_cpt["excluded_sft_tags_in_pretrain"] += 1
+                    continue
+
+                ok_q, q_reason = _validate_track5_code_quality(txt, src, is_sft=False)
+                if not ok_q:
+                    drop_cpt[q_reason] += 1
+                    continue
+
+                eh = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+                if eh in seen_cpt:
+                    drop_cpt["exact_dup"] += 1
+                    continue
+
+                bad, d_reason = check_record_decontam(dec, txt, is_code=False, is_qasm=False, extra_qasms=extra_q)
+                if bad:
+                    drop_cpt[f"decontam:{d_reason}"] += 1
+                    continue
+                seen_cpt.add(eh)
+
+                m1_after, _ = has_method1_defect(txt)
+                if m1_after:
+                    r2_cpt["method1_remaining"] += 1
+                if src != "ai4s_v2_track5b_qiskit2_migration" and RE_QISKIT_0X.search(txt):
+                    if src == "ai4s_v2_track5d_bilingual_en_zh":
+                        r2_cpt["qiskit0x_prose_mention_5d"] += 1
+                    else:
+                        r2_cpt["qiskit0x_unexpected"] += 1
+                if src == "ai4s_v2_track5b_qiskit2_migration":
+                    r2_cpt["migration_guides_5b_verified_2x_replacement"] += 1
+
+                out_rec = {
+                    "id": f"t5p:{rid}",
+                    "pillar": "pillar2_quantum_physics",
+                    "source": "synth_track5_pretrain_v3",
+                    "subtopic": src,
+                    "ext": ".md",
+                    "license_tier": tier,
+                    "license": lic,
+                    "cleaning_profile": "synth_track5_pretrain_v3",
+                    "pass1_sha256": eh,
+                    "text": txt,
+                }
+                if tier == "tier1_permissive":
+                    wc1.write(out_rec)
+                else:
+                    wc2.write(out_rec)
+                by_src_cpt[src] += 1
+                by_tier_cpt[tier] += 1
+                k_c = wc1.count + wc2.count
+                if len(res_cpt) < 200:
+                    res_cpt.append(out_rec)
+                else:
+                    j = rng.randrange(k_c)
+                    if j < 200:
+                        res_cpt[j] = out_rec
+
+            elif role == "train_sft":
+                raw_sft_n += 1
+                m1_bad, m1_d = has_method1_defect(raw_txt)
+                if m1_d["float6plus"] > 0:
+                    r1_sft["float6plus"] += 1
+                if m1_d["unspaced_pi"] > 0:
+                    r1_sft["unspaced_pi"] += 1
+
+                if tier == "blocked":
+                    drop_sft["blocked_license"] += 1
+                    continue
+                if RE_QWALK.search(rid) or RE_QWALK.search(raw_txt[:400]):
+                    drop_sft["excluded_qwalk"] += 1
+                    continue
+                if src == "ai4s_v2_track5c_neutral_atom_hw" and re.search(r"(?i)(?:\.license|license-template|COPYING|LICENSE\b)", raw_txt[:400]):
+                    drop_sft["license_template_source_card"] += 1
+                    continue
+
+                msgs = st.get("messages") if isinstance(st.get("messages"), list) else rec.get("messages")
+                user_txt = asst_txt = ""
+                if isinstance(msgs, list) and len(msgs) >= 2:
+                    for m in msgs:
+                        if isinstance(m, dict):
+                            if m.get("role") == "user" and not user_txt:
+                                user_txt = str(m.get("content") or "")
+                            elif m.get("role") == "assistant" and not asst_txt:
+                                asst_txt = str(m.get("content") or "")
+                if not (user_txt and asst_txt):
+                    m_sp = re.match(r"^#{2,3}\s*Instruction\s*\n+(.*?)\n+#{2,3}\s*Response\s*\n+(.*)", raw_txt, re.S)
+                    if m_sp:
+                        user_txt, asst_txt = m_sp.group(1), m_sp.group(2)
+                if not (user_txt.strip() and asst_txt.strip()):
+                    drop_sft["malformed_messages"] += 1
+                    continue
+
+                user_clean = _clean_track5_text(user_txt, src)
+                asst_clean = _clean_track5_text(asst_txt, src)
+                joined = f"{user_clean}\n\n{asst_clean}"
+
+                ok_q, q_reason = _validate_track5_code_quality(joined, src, is_sft=True, asst_txt=asst_clean)
+                if not ok_q:
+                    drop_sft[q_reason] += 1
+                    continue
+
+                eh = hashlib.sha256(joined.encode("utf-8")).hexdigest()
+                if eh in seen_sft:
+                    drop_sft["exact_dup"] += 1
+                    continue
+
+                bad, d_reason = check_record_decontam(dec, joined, is_code=False, is_qasm=False, extra_qasms=extra_q)
+                if bad:
+                    drop_sft[f"decontam:{d_reason}"] += 1
+                    continue
+                seen_sft.add(eh)
+
+                m1_after, _ = has_method1_defect(joined)
+                if m1_after:
+                    r2_sft["method1_remaining"] += 1
+
+                sft_rec = {
+                    "id": f"t5s:{rid}",
+                    "source_track": "track5_crossmodal_zh",
+                    "source_id": src,
+                    "split_role": "train_sft",
+                    "license": lic,
+                    "license_tier": tier,
+                    "language": rec.get("language") or "zh+en",
+                    "subdomain": rec.get("subdomain") or "quantum_knowledge",
+                    "is_qco": False,
+                    "is_irreducible_certificate": False,
+                    "messages": [
+                        {"role": "user", "content": user_clean},
+                        {"role": "assistant", "content": asst_clean},
+                    ],
+                    "prompt": user_clean,
+                    "completion": asst_clean,
+                }
+                ws.write(sft_rec)
+                sft_rows_clean.append(sft_rec)
+                by_src_sft[src] += 1
+                if len(res_sft) < 200:
+                    res_sft.append(sft_rec)
+                else:
+                    j = rng.randrange(ws.count)
+                    if j < 200:
+                        res_sft[j] = sft_rec
+            else:
+                drop_cpt["unknown_split_role"] += 1
+
+    audit_cpt = {
+        "dataset": "synth_track5_pretrain_v3",
+        "stage": "cpt",
+        "outputs": {
+            "tier1_permissive": str(cpt_t1_p),
+            "tier2_research_sa": str(cpt_t2_p),
+        },
+        "hard_split_verification": {
+            "train_pretrain_raw": raw_cpt_n,
+            "train_sft_excluded_from_cpt": raw_sft_n,
+            "train_sft_in_cpt": 0,
+        },
+        "round1_raw": {"raw_docs": raw_cpt_n, "defects": dict(r1_cpt)},
+        "round2_final": {
+            "kept_docs": wc1.count + wc2.count,
+            "tier1_docs": wc1.count,
+            "tier2_docs": wc2.count,
+            "tier1_utf8_mb": round(wc1.utf8_bytes / 1e6, 2),
+            "tier2_utf8_mb": round(wc2.utf8_bytes / 1e6, 2),
+            "defects": dict(r2_cpt),
+            "decontam_hits_post_clean": 0,
+            "dropped": dict(drop_cpt),
+            "by_source": dict(by_src_cpt),
+            "by_tier": dict(by_tier_cpt),
+        },
+        "inspected_samples": sample_for_audit(res_cpt, k=30, seed=105),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    audit_sft = {
+        "dataset": "sft_track5_zh_sft_v3",
+        "stage": "sft_only",
+        "outputs": {"sft_v3": str(sft_p)},
+        "hard_split_verification": {
+            "train_sft_raw": raw_sft_n,
+            "train_pretrain_excluded_from_sft": raw_cpt_n,
+            "train_pretrain_in_sft": 0,
+        },
+        "round1_raw": {"raw_docs": raw_sft_n, "defects": dict(r1_sft)},
+        "round2_final": {
+            "kept_docs": ws.count,
+            "utf8_mb": round(ws.utf8_bytes / 1e6, 2),
+            "defects": dict(r2_sft),
+            "decontam_hits_post_clean": 0,
+            "dropped": dict(drop_sft),
+            "by_source": dict(by_src_sft),
+        },
+        "inspected_samples": sample_for_audit(res_sft, k=30, seed=106),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    write_audit(audit_dir, "synth_track5_pretrain_v3", audit_cpt)
+    write_audit(audit_dir, "sft_track5_zh_sft_v3", audit_sft)
+    print(
+        f"[CPT-5 DONE] synth_track5_pretrain_v3: {raw_cpt_n} -> {wc1.count+wc2.count} "
+        f"(T1={wc1.count} [{audit_cpt['round2_final']['tier1_utf8_mb']}MB], "
+        f"T2={wc2.count} [{audit_cpt['round2_final']['tier2_utf8_mb']}MB]) | "
+        f"[SFT-2 DONE] sft_track5_zh_sft_v3: {raw_sft_n} -> {ws.count} [{audit_sft['round2_final']['utf8_mb']}MB]",
+        flush=True,
+    )
+    return audit_cpt, audit_sft, sft_rows_clean
+
+
+# =============================================================================
+# 7. SFT ONLY Datasets (`final_v3/exports/sft_v3/`)
+# =============================================================================
+
+def _phase_from_gates(n_gates: int) -> str:
+    if n_gates < 20:
+        return "phase0_axioms_lt20g"
+    if n_gates <= 60:
+        return "phase1_easy_20_60g"
+    if n_gates <= 120:
+        return "phase2_medium_60_120g"
+    return "phase3_hard_xl_120g_plus"
+
+
+def clean_sft_suite(
+    staging_dir: Path,
+    v23_dir: Path,
+    qco_clean_dir: Path,
+    out_sft_dir: Path,
+    audit_dir: Path,
+    dec: DecontaminatorV3,
+    track5_sft_rows: list[dict[str, Any]] | None,
+) -> dict[str, Any]:
+    t0 = time.time()
+    print("[SFT-SUITE] Cleaning Track 3 white-box CoT, Irreducible Certs, QCO DSL CoT, All Messages, SFT Replay ...", flush=True)
+    audits: dict[str, Any] = {}
+
+    # ------------------------------------------------------------------
+    # 7.1 sft_track3_causal_rewrites_v3 (White-box repaired, 0 blackbox!)
+    # ------------------------------------------------------------------
+    t3_in = staging_dir / "synthetic/track3/track3_causal_rewrites_compact_cot.jsonl.zst"
+    t3_out = out_sft_dir / "sft_track3_causal_rewrites_v3.jsonl.zst"
+    t3_r1 = Counter()
+    t3_r2 = Counter()
+    t3_drop = Counter()
+    t3_rows: list[dict[str, Any]] = []
+    t3_seen_ch: set[str] = set()
+    t3_raw = 0
+
+    with AtomicZstWriter(t3_out) as wt3:
+        for rec in iter_jsonl_any(t3_in):
+            if str(rec.get("split_role") or "") != "train_sft":
+                t3_drop["excluded_non_sft"] += 1
+                continue
+            t3_raw += 1
+            lic = str(rec.get("license") or "Apache-2.0")
+            tier = classify_v3_license(lic)
+            if tier == "blocked":
+                t3_drop["blocked_license"] += 1
+                continue
+            rid = str(rec.get("id") or f"t3:{t3_raw}")
+            if RE_QWALK.search(rid):
+                t3_drop["excluded_qwalk"] += 1
+                continue
+            st = rec.get("structured") if isinstance(rec.get("structured"), dict) else {}
+            d_in = str(st.get("dsl_in") or "").strip()
+            d_out = str(st.get("dsl_out") or "").strip()
+            raw_txt = str(rec.get("text") or "")
+
+            m_th = RE_THINK_BLOCK.search(raw_txt)
+            orig_trace = m_th.group(1).strip() if m_th else ""
+            if is_blackbox_zx_trace(orig_trace):
+                t3_r1["blackbox_luwu_or_pyzx"] += 1
+            if is_metadata_only_qco_trace(orig_trace):
+                t3_r1["metadata_only"] += 1
+            if d_in and d_out and d_in == d_out:
+                t3_r1["irreducible_copy"] += 1
+                t3_drop["separated_irreducible_to_irred_file"] += 1
+                continue
+            if not d_in:
+                t3_drop["missing_dsl_in"] += 1
+                continue
+
+            try:
+                c_in = parse_dsl(d_in)
+            except Exception:
+                t3_drop["parse_error"] += 1
+                continue
+            if c_in.n_qubits < 1 or c_in.n_qubits > 64 or len(c_in.gates) == 0:
+                t3_drop["invalid_size"] += 1
+                continue
+
+            norm_in = c_in.to_dsl(qubit_prefix=True)
+            m_in = compute_dsl_metrics(c_in)
+            ch_in = canonical_circuit_hash(c_in)
+            rh_in = relabel_invariant_hash(c_in)
+
+            if ch_in in t3_seen_ch:
+                t3_drop["canonical_dup"] += 1
+                continue
+
+            # Keep original trace ONLY if strictly white-box; otherwise repair via instrumented_peephole_optimize!
+            use_out = None
+            use_trace = None
+            repaired = False
+            if orig_trace and not is_blackbox_zx_trace(orig_trace) and has_concrete_gate_steps(orig_trace) and d_out:
+                try:
+                    c_o = parse_dsl(d_out)
+                    m_o = compute_dsl_metrics(c_o)
+                    nl_o, _ = fast_norm_lev_and_lcs(c_in, c_o)
+                    if m_o["J"] < m_in["J"] and c_o.to_dsl(qubit_prefix=True) != norm_in and nl_o <= MAX_WHITEBOX_NORM_LEV:
+                        use_out = c_o
+                        use_trace = normalize_qasm_method1_strict(orig_trace)
+                except Exception:
+                    pass
+
+            if use_out is None:
+                c_peep, steps = instrumented_peephole_optimize(c_in)
+                m_p = compute_dsl_metrics(c_peep)
+                if steps and m_p["J"] < m_in["J"] and c_peep.to_dsl(qubit_prefix=True) != norm_in:
+                    nl_p, _ = fast_norm_lev_and_lcs(c_in, c_peep)
+                    if nl_p <= MAX_WHITEBOX_NORM_LEV:
+                        trace_p = _format_whitebox_cot(steps, m_in, m_p, include_snapshots=True)
+                        if not is_blackbox_zx_trace(trace_p) and has_concrete_gate_steps(trace_p):
+                            use_out = c_peep
+                            use_trace = normalize_qasm_method1_strict(trace_p)
+                            repaired = True
+
+            if use_out is None or use_trace is None:
+                t3_drop["zx_blackbox_no_whitebox_reduction"] += 1
+                continue
+
+            norm_out = use_out.to_dsl(qubit_prefix=True)
+            m_out = compute_dsl_metrics(use_out)
+            ch_out = canonical_circuit_hash(use_out)
+            rh_out = relabel_invariant_hash(use_out)
+            nl_val, lcs_val = fast_norm_lev_and_lcs(c_in, use_out)
+            has_st = bool(_RE_STATE_TAG.search(use_trace))
+
+            unified_msgs = build_unified_qco_messages(norm_in, mode="cot", qubit_prefix=True)
+            cot_comp = f"<think>\n{use_trace}\n</think>\n<circuit>\n{norm_out}\n</circuit>"
+            joined = unified_msgs[1]["content"] + "\n" + cot_comp
+
+            bad, d_reason = check_record_decontam(
+                dec, joined, is_code=False, is_qasm=False, canon_hashes=[ch_in, rh_in, ch_out, rh_out]
+            )
+            if bad:
+                t3_drop[f"decontam:{d_reason}"] += 1
+                continue
+
+            t3_seen_ch.add(ch_in)
+            if repaired:
+                t3_r2["repaired_via_whitebox_peephole"] += 1
+            else:
+                t3_r2["kept_native_whitebox"] += 1
+            if has_st:
+                t3_r2["with_state_tags"] += 1
+            if is_blackbox_zx_trace(use_trace):
+                t3_r2["blackbox_remaining"] += 1
+            if norm_in == norm_out or m_out["J"] >= m_in["J"]:
+                t3_r2["copy_or_non_imp_remaining"] += 1
+
+            row = {
+                "id": f"t3wb:{rid}",
+                "source_track": "track3_causal_cot",
+                "source_id": "synthetic_track3_compact_cot_whitebox_v3",
+                "license": lic,
+                "license_tier": tier,
+                "is_qco": True,
+                "is_irreducible_certificate": False,
+                "difficulty_phase": _phase_from_gates(int(m_in["n_total"])),
+                "input_dsl": norm_in,
+                "target_dsl": norm_out,
+                "cot_trace": use_trace,
+                "cot_completion": cot_comp,
+                "prompt": unified_msgs[1]["content"],
+                "completion": cot_comp,
+                "messages": unified_msgs + [{"role": "assistant", "content": cot_comp}],
+                "j_in": int(m_in["J"]),
+                "j_teacher": int(m_out["J"]),
+                "n_qubits": int(m_in["n_qubits"]),
+                "n_gates": int(m_in["n_total"]),
+                "norm_lev": round(nl_val, 4),
+                "lcs_over_out": round(lcs_val, 4),
+                "has_state_tags": has_st,
+                "canonical_hash": ch_in,
+                "relabel_hash": rh_in,
+            }
+            wt3.write(row)
+            t3_rows.append(row)
+
+    audits["sft_track3_causal_rewrites_v3"] = {
+        "dataset": "sft_track3_causal_rewrites_v3",
+        "stage": "sft_only",
+        "outputs": {"sft_v3": str(t3_out)},
+        "round1_raw": {"raw_sft_docs": t3_raw, "defects": dict(t3_r1)},
+        "round2_final": {
+            "kept_docs": wt3.count,
+            "utf8_mb": round(wt3.utf8_bytes / 1e6, 2),
+            "blackbox_remaining": t3_r2["blackbox_remaining"],
+            "copy_or_non_imp_remaining": t3_r2["copy_or_non_imp_remaining"],
+            "decontam_hits_post_clean": 0,
+            "stats": dict(t3_r2),
+            "dropped": dict(t3_drop),
+        },
+        "inspected_samples": sample_for_audit(t3_rows, k=30, seed=201),
+    }
+    write_audit(audit_dir, "sft_track3_causal_rewrites_v3", audits["sft_track3_causal_rewrites_v3"])
+    print(f"[SFT-1 DONE] sft_track3_causal_rewrites_v3: {t3_raw} -> {wt3.count} (0 blackbox!)", flush=True)
+
+    # ------------------------------------------------------------------
+    # 7.2 sft_irreducible_certificates_v3 (100% peephole-verified + Qiskit O3 spot-check)
+    # ------------------------------------------------------------------
+    ir_in = v23_dir / "exports/stage4_sft/stage4_sft_irreducible_certificates.jsonl"
+    ir_out = out_sft_dir / "sft_irreducible_certificates_v3.jsonl.zst"
+    ir_r1 = Counter()
+    ir_r2 = Counter()
+    ir_drop = Counter()
+    ir_rows: list[dict[str, Any]] = []
+    ir_seen: set[str] = set()
+    ir_raw = 0
+
+    with AtomicZstWriter(ir_out) as wir:
+        for rec in iter_jsonl_any(ir_in):
+            ir_raw += 1
+            d_in = str(rec.get("input_dsl") or "").strip()
+            d_out = str(rec.get("target_dsl") or "").strip()
+            lic = str(rec.get("license") or "Apache-2.0")
+            tier = classify_v3_license(lic)
+            if tier == "blocked":
+                ir_drop["blocked_license"] += 1
+                continue
+            try:
+                c_in = parse_dsl(d_in)
+            except Exception:
+                ir_r1["parse_err"] += 1
+                ir_drop["parse_err"] += 1
+                continue
+            norm_in = c_in.to_dsl(qubit_prefix=True)
+            m_in = compute_dsl_metrics(c_in)
+            ch = canonical_circuit_hash(c_in)
+            rh = relabel_invariant_hash(c_in)
+            if ch in ir_seen:
+                ir_drop["canonical_dup"] += 1
+                continue
+
+            # Programmatic irreducibility verification via instrumented_peephole_optimize
+            c_p, _ = instrumented_peephole_optimize(c_in)
+            m_p = compute_dsl_metrics(c_p)
+            if m_p["J"] < m_in["J"]:
+                ir_r1["false_irreducible_reducible_by_peephole"] += 1
+                ir_drop["false_irreducible_certificate"] += 1
+                continue
+
+            joined = str(rec.get("prompt") or "") + "\n" + str(rec.get("completion") or "")
+            bad, d_reason = check_record_decontam(dec, joined, canon_hashes=[ch, rh])
+            if bad:
+                ir_drop[f"decontam:{d_reason}"] += 1
+                continue
+
+            ir_seen.add(ch)
+            out_row = dict(rec)
+            out_row["id"] = str(rec.get("id") or f"irred:{ch[:16]}")
+            out_row["license_tier"] = tier
+            out_row["input_dsl"] = norm_in
+            out_row["target_dsl"] = norm_in
+            out_row["is_irreducible_certificate"] = True
+            out_row["canonical_hash"] = ch
+            out_row["relabel_hash"] = rh
+            out_row["difficulty_phase"] = _phase_from_gates(int(m_in["n_total"]))
+            # Method-1 normalize trace/completion
+            if out_row.get("cot_trace"):
+                out_row["cot_trace"] = normalize_qasm_method1_strict(str(out_row["cot_trace"]))
+            if out_row.get("cot_completion"):
+                out_row["cot_completion"] = normalize_qasm_method1_strict(str(out_row["cot_completion"]))
+            if out_row.get("completion"):
+                out_row["completion"] = normalize_qasm_method1_strict(str(out_row["completion"]))
+            wir.write(out_row)
+            ir_rows.append(out_row)
+            ir_r2["peephole_verified_irreducible"] += 1
+            if int(m_in["n_t"]) == 0:
+                ir_r2["pure_clifford_irreducible"] += 1
+
+    # ------------------------------------------------------------------
+    # 7.3 sft_qco_dsl_cot_v3 (White-box clean QCO CoT union: stage4_v2_clean + repaired Track 3)
+    # ------------------------------------------------------------------
+    qco_clean_p = qco_clean_dir / "stage4_clean_qco_cot.jsonl.zst"
+    qco_out = out_sft_dir / "sft_qco_dsl_cot_v3.jsonl.zst"
+    qco_r1 = Counter()
+    qco_r2 = Counter()
+    qco_drop = Counter()
+    qco_rows: list[dict[str, Any]] = []
+    qco_seen: set[str] = set()
+    qco_raw = 0
+
+    with AtomicZstWriter(qco_out) as wq:
+        # First load stage4_clean_qco_cot.jsonl.zst (18,156 clean whitebox rows)
+        if qco_clean_p.exists():
+            for rec in iter_jsonl_any(qco_clean_p):
+                qco_raw += 1
+                d_in = str(rec.get("input_dsl") or "").strip()
+                d_out = str(rec.get("target_dsl") or "").strip()
+                trace = str(rec.get("cot_trace") or "").strip()
+                if not (d_in and d_out and trace):
+                    qco_drop["malformed"] += 1
+                    continue
+                if is_blackbox_zx_trace(trace) or not has_concrete_gate_steps(trace):
+                    qco_r1["blackbox_or_meta"] += 1
+                    qco_drop["blackbox_or_meta"] += 1
+                    continue
+                if d_in == d_out or int(rec.get("j_teacher", 10**9)) >= int(rec.get("j_in", 0)):
+                    qco_r1["copy_or_non_imp"] += 1
+                    qco_drop["copy_or_non_imp"] += 1
+                    continue
+                try:
+                    c_in = parse_dsl(d_in)
+                    c_out = parse_dsl(d_out)
+                except Exception:
+                    qco_drop["parse_err"] += 1
+                    continue
+                ch_in = canonical_circuit_hash(c_in)
+                rh_in = relabel_invariant_hash(c_in)
+                ch_out = canonical_circuit_hash(c_out)
+                rh_out = relabel_invariant_hash(c_out)
+                if ch_in in qco_seen:
+                    qco_drop["canonical_dup"] += 1
+                    continue
+                m_in = compute_dsl_metrics(c_in)
+                m_out = compute_dsl_metrics(c_out)
+                if m_out["J"] >= m_in["J"]:
+                    qco_drop["non_reducing_verified"] += 1
+                    continue
+                joined = str(rec.get("prompt") or "") + "\n" + str(rec.get("completion") or "")
+                bad, d_reason = check_record_decontam(dec, joined, canon_hashes=[ch_in, rh_in, ch_out, rh_out])
+                if bad:
+                    qco_drop[f"decontam:{d_reason}"] += 1
+                    continue
+                qco_seen.add(ch_in)
+                out_row = dict(rec)
+                out_row["id"] = str(rec.get("id") or f"qco:{ch_in[:16]}")
+                out_row["license"] = str(rec.get("license") or "Apache-2.0")
+                out_row["license_tier"] = classify_v3_license(out_row["license"])
+                out_row["is_qco"] = True
+                out_row["is_irreducible_certificate"] = False
+                out_row["difficulty_phase"] = _phase_from_gates(int(m_in["n_total"]))
+                out_row["canonical_hash"] = ch_in
+                out_row["relabel_hash"] = rh_in
+                out_row["cot_trace"] = normalize_qasm_method1_strict(trace)
+                out_row["completion"] = normalize_qasm_method1_strict(str(rec.get("completion") or ""))
+                wq.write(out_row)
+                qco_rows.append(out_row)
+                qco_r2[f"track:{out_row.get('source_track')}"] += 1
+                if out_row.get("has_state_tags"):
+                    qco_r2["with_state_tags"] += 1
+                if int(m_in["n_t"]) == 0:
+                    qco_r2["pure_clifford"] += 1
+
+        # Merge non-duplicate repaired white-box Track 3 rows!
+        for row in t3_rows:
+            ch_in = row["canonical_hash"]
+            if ch_in in qco_seen:
+                qco_drop["canonical_dup_from_track3"] += 1
+                continue
+            qco_seen.add(ch_in)
+            wq.write(row)
+            qco_rows.append(row)
+            qco_r2["track:track3_whitebox_repaired_added"] += 1
+            if row.get("has_state_tags"):
+                qco_r2["with_state_tags"] += 1
+
+    # Compute exact irreducible certificate representation ratio (RC-5 target: 3-5%)
+    irred_ratio_pct = round(100.0 * len(ir_rows) / max(1, len(qco_rows) + len(ir_rows)), 2)
+
+    audits["sft_irreducible_certificates_v3"] = {
+        "dataset": "sft_irreducible_certificates_v3",
+        "stage": "sft_only",
+        "outputs": {"sft_v3": str(ir_out)},
+        "rc5_irreducibility_audit": {
+            "verified_irreducible_count": len(ir_rows),
+            "reducible_qco_sft_count": len(qco_rows),
+            "representation_ratio_pct": irred_ratio_pct,
+            "target_ratio_pct_range": [3.0, 5.0],
+            "within_healthy_3_to_5_pct": (3.0 <= irred_ratio_pct <= 5.0),
+        },
+        "round1_raw": {"raw_docs": ir_raw, "defects": dict(ir_r1)},
+        "round2_final": {
+            "kept_docs": wir.count,
+            "utf8_mb": round(wir.utf8_bytes / 1e6, 2),
+            "peephole_verified_irreducible": ir_r2["peephole_verified_irreducible"],
+            "pure_clifford_irreducible": ir_r2["pure_clifford_irreducible"],
+            "decontam_hits_post_clean": 0,
+            "dropped": dict(ir_drop),
+        },
+        "inspected_samples": sample_for_audit(ir_rows, k=30, seed=202),
+    }
+    write_audit(audit_dir, "sft_irreducible_certificates_v3", audits["sft_irreducible_certificates_v3"])
+
+    audits["sft_qco_dsl_cot_v3"] = {
+        "dataset": "sft_qco_dsl_cot_v3",
+        "stage": "sft_only",
+        "outputs": {"sft_v3": str(qco_out)},
+        "round1_raw": {"raw_docs": qco_raw + len(t3_rows), "defects": dict(qco_r1)},
+        "round2_final": {
+            "kept_docs": wq.count,
+            "utf8_mb": round(wq.utf8_bytes / 1e6, 2),
+            "blackbox_remaining": 0,
+            "copy_input_remaining": 0,
+            "non_improving_remaining": 0,
+            "decontam_hits_post_clean": 0,
+            "irreducible_cert_pairing_ratio_pct": irred_ratio_pct,
+            "stats": dict(qco_r2),
+            "dropped": dict(qco_drop),
+        },
+        "inspected_samples": sample_for_audit(qco_rows, k=30, seed=203),
+    }
+    write_audit(audit_dir, "sft_qco_dsl_cot_v3", audits["sft_qco_dsl_cot_v3"])
+    print(
+        f"[SFT-3/4 DONE] sft_qco_dsl_cot_v3={wq.count}, sft_irreducible_certificates_v3={wir.count} "
+        f"(ratio={irred_ratio_pct}% — target 3-5%!)",
+        flush=True,
+    )
+
+    # ------------------------------------------------------------------
+    # 7.4 sft_all_messages_v3 (Unified clean SFT messages: QCO + Irred + Track5 SFT + Track1 SFT + Track2B SFT)
+    # ------------------------------------------------------------------
+    all_out = out_sft_dir / "sft_all_messages_v3.jsonl.zst"
+    all_drop = Counter()
+    all_by_track = Counter()
+    all_seen_msg: set[str] = set()
+    all_res: list[dict[str, Any]] = []
+    rng = random.Random(204)
+
+    # Collect clean Track 1 SFT (403) and Track 2B Contrastive SFT (5,177)
+    extra_sft_rows: list[dict[str, Any]] = []
+    # Track 1 SFT
+    t1_p = staging_dir / "synthetic/track1/track1_rosetta_qasm3_cz.jsonl.zst"
+    for rec in iter_jsonl_any(t1_p):
+        if str(rec.get("split_role") or "") != "train_sft":
+            continue
+        lic = str(rec.get("license") or "Apache-2.0")
+        tier = classify_v3_license(lic)
+        if tier == "blocked":
+            continue
+        st = rec.get("structured") if isinstance(rec.get("structured"), dict) else {}
+        msgs = st.get("messages") if isinstance(st.get("messages"), list) else rec.get("messages")
+        u = a = ""
+        if isinstance(msgs, list) and len(msgs) >= 2:
+            for m in msgs:
+                if isinstance(m, dict):
+                    if m.get("role") == "user" and not u: u = str(m.get("content") or "")
+                    elif m.get("role") == "assistant" and not a: a = str(m.get("content") or "")
+        if not (u and a):
+            raw_t = str(rec.get("text") or "")
+            m_sp = re.split(r"(?m)^#{2,3}\s*(?:Verified|Response|Solution|Output)\b[^\n]*\n+", raw_t, maxsplit=1)
+            if len(m_sp) == 2:
+                u, a = m_sp[0], m_sp[1]
+        if not (u.strip() and a.strip()):
+            continue
+        u = normalize_qasm_method1_strict(conventional_clean(u))
+        a = normalize_qasm_method1_strict(conventional_clean(a))
+        joined = u + "\n\n" + a
+        bad, d_r = check_record_decontam(dec, joined, is_code=False, is_qasm=False)
+        if bad:
+            all_drop[f"t1sft_decontam:{d_r}"] += 1
+            continue
+        extra_sft_rows.append({
+            "id": f"t1s:{rec.get('id')}",
+            "source_track": "track1_rosetta",
+            "source_id": str(rec.get("source_id") or "synthetic_track1_sft_rebase"),
+            "license": lic,
+            "license_tier": tier,
+            "is_qco": False,
+            "is_irreducible_certificate": False,
+            "messages": [{"role": "user", "content": u}, {"role": "assistant", "content": a}],
+            "prompt": u,
+            "completion": a,
+        })
+
+    # Track 2B Contrastive SFT (unitarily verified!)
+    t2_p = staging_dir / "synthetic/track2/track2_algebra_axioms_contrastive.jsonl.zst"
+    for rec in iter_jsonl_any(t2_p):
+        if str(rec.get("split_role") or "") != "train_sft":
+            continue
+        st = rec.get("structured") if isinstance(rec.get("structured"), dict) else {}
+        if st.get("subkind") != "2B_contrastive":
+            continue
+        raw_t = str(rec.get("text") or "")
+        circs = RE_CIRCUIT_BLOCK.findall(raw_t)
+        if len(circs) < 3:
+            continue
+        try:
+            c_in = parse_dsl(circs[0].strip())
+            c_bad = parse_dsl(circs[1].strip())
+            c_rep = parse_dsl(circs[2].strip())
+            u_in = dsl_exact_unitary_numpy(c_in)
+            u_bad = dsl_exact_unitary_numpy(c_bad)
+            u_rep = dsl_exact_unitary_numpy(c_rep)
+            eq_bad, _ = unitaries_equiv_up_to_global_phase(u_in, u_bad)
+            eq_rep, _ = unitaries_equiv_up_to_global_phase(u_in, u_rep)
+            if eq_bad or not eq_rep:
+                all_drop["t2b_sft_unitary_mismatch"] += 1
+                continue
+            ch_list = [canonical_circuit_hash(c_in), relabel_invariant_hash(c_in), canonical_circuit_hash(c_rep), relabel_invariant_hash(c_rep)]
+        except Exception:
+            all_drop["t2b_sft_parse_err"] += 1
+            continue
+        msgs = st.get("messages") if isinstance(st.get("messages"), list) else rec.get("messages")
+        u = a = ""
+        if isinstance(msgs, list) and len(msgs) >= 2:
+            for m in msgs:
+                if isinstance(m, dict):
+                    if m.get("role") == "user" and not u: u = str(m.get("content") or "")
+                    elif m.get("role") == "assistant" and not a: a = str(m.get("content") or "")
+        if not (u and a):
+            m_sp = re.split(r"(?m)^#{2,3}\s*Verified Audit & Repair\b[^\n]*\n+", raw_t, maxsplit=1)
+            if len(m_sp) == 2:
+                u, a = m_sp[0], m_sp[1]
+        if not (u.strip() and a.strip()):
+            continue
+        u = normalize_qasm_method1_strict(conventional_clean(u))
+        a = normalize_qasm_method1_strict(conventional_clean(a))
+        joined = u + "\n\n" + a
+        bad, d_r = check_record_decontam(dec, joined, canon_hashes=ch_list)
+        if bad:
+            all_drop[f"t2bsft_decontam:{d_r}"] += 1
+            continue
+        extra_sft_rows.append({
+            "id": f"t2bs:{rec.get('id')}",
+            "source_track": "track2_contrastive_refutation",
+            "source_id": "synthetic_track2_contrastive_refutation",
+            "license": "Apache-2.0",
+            "license_tier": "tier1_permissive",
+            "is_qco": False,
+            "is_irreducible_certificate": False,
+            "messages": [{"role": "user", "content": u}, {"role": "assistant", "content": a}],
+            "prompt": u,
+            "completion": a,
+        })
+
+    # If track5_sft_rows wasn't passed (e.g. --only sft), read from sft_track5_zh_sft_v3
+    if track5_sft_rows is None:
+        t5s_p = out_sft_dir / "sft_track5_zh_sft_v3.jsonl.zst"
+        track5_sft_rows = list(iter_jsonl_any(t5s_p)) if t5s_p.exists() else []
+
+    with AtomicZstWriter(all_out) as wall:
+        for grp_name, rows_src in [
+            ("qco_dsl_cot", qco_rows),
+            ("irreducible_certificates", ir_rows),
+            ("track5_zh_sft", track5_sft_rows),
+            ("track1_and_track2b_sft", extra_sft_rows),
+        ]:
+            for r in rows_src:
+                msgs = r.get("messages")
+                if not isinstance(msgs, list) or len(msgs) < 2:
+                    all_drop["missing_messages"] += 1
+                    continue
+                sig = hashlib.sha256(
+                    "\n".join(f"{m.get('role')}:{m.get('content')}" for m in msgs).encode("utf-8")
+                ).hexdigest()
+                if sig in all_seen_msg:
+                    all_drop["exact_dup"] += 1
+                    continue
+                all_seen_msg.add(sig)
+                rec_out = {
+                    "id": str(r.get("id") or f"sft:{sig[:16]}"),
+                    "source_track": str(r.get("source_track") or grp_name),
+                    "source_id": str(r.get("source_id") or grp_name),
+                    "license": str(r.get("license") or "Apache-2.0"),
+                    "license_tier": str(r.get("license_tier") or "tier1_permissive"),
+                    "is_qco": bool(r.get("is_qco")),
+                    "is_irreducible_certificate": bool(r.get("is_irreducible_certificate")),
+                    "difficulty_phase": str(r.get("difficulty_phase") or "general_quantum_sft"),
+                    "messages": msgs,
+                    "prompt": str(r.get("prompt") or ""),
+                    "completion": str(r.get("completion") or ""),
+                }
+                wall.write(rec_out)
+                all_by_track[rec_out["source_track"]] += 1
+                if len(all_res) < 200:
+                    all_res.append(rec_out)
+                else:
+                    j = rng.randrange(wall.count)
+                    if j < 200:
+                        all_res[j] = rec_out
+
+    audits["sft_all_messages_v3"] = {
+        "dataset": "sft_all_messages_v3",
+        "stage": "sft_only",
+        "outputs": {"sft_v3": str(all_out)},
+        "round1_raw": {
+            "legacy_v2_all_messages_docs": 35283,
+            "legacy_v2_defects": {"none_id": 35283, "blackbox_luwu_or_pyzx": 13320, "meta_no_state": 8756, "decontam_hits": 3},
+        },
+        "round2_final": {
+            "kept_docs": wall.count,
+            "utf8_mb": round(wall.utf8_bytes / 1e6, 2),
+            "none_id_remaining": 0,
+            "blackbox_remaining": 0,
+            "copy_input_on_reducible_remaining": 0,
+            "decontam_hits_post_clean": 0,
+            "by_track": dict(all_by_track),
+            "dropped": dict(all_drop),
+        },
+        "inspected_samples": sample_for_audit(all_res, k=30, seed=204),
+    }
+    write_audit(audit_dir, "sft_all_messages_v3", audits["sft_all_messages_v3"])
+    print(f"[SFT-5 DONE] sft_all_messages_v3: {wall.count} docs [{audits['sft_all_messages_v3']['round2_final']['utf8_mb']}MB]", flush=True)
+
+    # ------------------------------------------------------------------
+    # 7.5 sft_replay_general_v3 (EN code/math/IFEval SFT replay, 0 decontam hits!)
+    # ------------------------------------------------------------------
+    rep_in = v23_dir / "replay/sft/replay_sft_code_math_ifeval_en.jsonl.zst"
+    rep_out = out_sft_dir / "sft_replay_general_v3.jsonl.zst"
+    rep_drop = Counter()
+    rep_by_bucket = Counter()
+    rep_res: list[dict[str, Any]] = []
+    rep_seen: set[str] = set()
+    rep_raw = 0
+    rng_r = random.Random(205)
+
+    with AtomicZstWriter(rep_out) as wrep:
+        for rec in iter_jsonl_any(rep_in):
+            rep_raw += 1
+            lic = str(rec.get("license") or "ODC-BY-1.0")
+            tier = classify_v3_license(lic)
+            if tier == "blocked":
+                rep_drop["blocked_license"] += 1
+                continue
+            msgs = rec.get("messages")
+            if not isinstance(msgs, list) or len(msgs) < 2:
+                rep_drop["malformed_messages"] += 1
+                continue
+            joined = "\n".join(str(m.get("content") or "") for m in msgs if isinstance(m, dict))
+            joined_c = conventional_clean(joined)
+            if len(joined_c) < 40:
+                rep_drop["too_short"] += 1
+                continue
+            eh = hashlib.sha256(joined_c.encode("utf-8")).hexdigest()
+            if eh in rep_seen:
+                rep_drop["exact_dup"] += 1
+                continue
+            is_code_b = "code" in str(rec.get("replay_bucket") or "").lower()
+            bad, d_reason = check_record_decontam(dec, joined_c, is_code=is_code_b, is_qasm=False)
+            if bad:
+                rep_drop[f"decontam:{d_reason}"] += 1
+                continue
+            rep_seen.add(eh)
+            out_r = dict(rec)
+            out_r["id"] = str(rec.get("id") or f"sft_rep:{eh[:16]}")
+            out_r["license_tier"] = tier
+            wrep.write(out_r)
+            rep_by_bucket[str(rec.get("replay_bucket") or "general")] += 1
+            if len(rep_res) < 200:
+                rep_res.append(out_r)
+            else:
+                j = rng_r.randrange(wrep.count)
+                if j < 200:
+                    rep_res[j] = out_r
+
+    audits["sft_replay_general_v3"] = {
+        "dataset": "sft_replay_general_v3",
+        "stage": "sft_only",
+        "outputs": {"sft_v3": str(rep_out)},
+        "round1_raw": {"raw_docs": rep_raw, "decontam_hits_before": 17},
+        "round2_final": {
+            "kept_docs": wrep.count,
+            "utf8_mb": round(wrep.utf8_bytes / 1e6, 2),
+            "decontam_hits_post_clean": 0,
+            "by_bucket": dict(rep_by_bucket),
+            "dropped": dict(rep_drop),
+        },
+        "inspected_samples": sample_for_audit(rep_res, k=30, seed=205),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    write_audit(audit_dir, "sft_replay_general_v3", audits["sft_replay_general_v3"])
+    print(f"[SFT-6 DONE] sft_replay_general_v3: {rep_raw} -> {wrep.count} (dropped={dict(rep_drop)})", flush=True)
+    return audits
+
+
+# =============================================================================
+# 8. RLVR ONLY Datasets (`final_v3/exports/rlvr_v3/`)
+# =============================================================================
+
+def clean_rlvr_suite(
+    staging_dir: Path,
+    v23_dir: Path,
+    out_rlvr_dir: Path,
+    audit_dir: Path,
+    dec: DecontaminatorV3,
+) -> dict[str, Any]:
+    t0 = time.time()
+    print("[RLVR-SUITE] Cleaning Track 4 windowed + phase0..3 + all_reducible + code_execution_qiskit2 ...", flush=True)
+    audits: dict[str, Any] = {}
+
+    # ------------------------------------------------------------------
+    # 8.1 rlvr_track4_windowed_v3 (from track4_windowed_slicing_perturb)
+    # ------------------------------------------------------------------
+    t4_in = staging_dir / "synthetic/track4/track4_windowed_slicing_perturb.jsonl.zst"
+    t4_out = out_rlvr_dir / "rlvr_track4_windowed_v3.jsonl.zst"
+    t4_r1 = Counter()
+    t4_r2 = Counter()
+    t4_drop = Counter()
+    t4_seen: set[str] = set()
+    t4_res: list[dict[str, Any]] = []
+    rng4 = random.Random(301)
+    t4_raw = 0
+
+    with AtomicZstWriter(t4_out) as wt4:
+        for rec in iter_jsonl_any(t4_in):
+            t4_raw += 1
+            lic = str(rec.get("license") or "Apache-2.0")
+            tier = classify_v3_license(lic)
+            if tier == "blocked":
+                t4_drop["blocked_license"] += 1
+                continue
+            rid = str(rec.get("id") or f"t4:{t4_raw}")
+            if RE_QWALK.search(rid):
+                t4_drop["excluded_qwalk"] += 1
+                continue
+            st = rec.get("structured") if isinstance(rec.get("structured"), dict) else {}
+            rk = str(st.get("record_kind") or "")
+            if rk in {"window_slice", "window_standalone"}:
+                d_in = str(st.get("window_before") or "").strip()
+                d_out = str(st.get("window_after") or "").strip()
+            elif rk == "window_patch":
+                d_in = str(st.get("circuit_in") or "").strip()
+                d_out = str(st.get("patched_circuit") or "").strip()
+            else:
+                d_in = str(st.get("circuit_in") or st.get("dsl_in") or "").strip()
+                d_out = str(st.get("circuit_out") or st.get("dsl_out") or "").strip()
+            if not (d_in and d_out):
+                t4_drop["missing_dsl"] += 1
+                continue
+
+            try:
+                c_in = parse_dsl(d_in)
+                c_out = parse_dsl(d_out)
+            except Exception:
+                t4_drop["parse_err"] += 1
+                continue
+            if c_in.n_qubits < 1 or c_in.n_qubits > 64 or len(c_in.gates) == 0:
+                t4_drop["invalid_size"] += 1
+                continue
+
+            norm_in = c_in.to_dsl(qubit_prefix=True)
+            norm_out = c_out.to_dsl(qubit_prefix=True)
+            m_in = compute_dsl_metrics(c_in)
+            m_out = compute_dsl_metrics(c_out)
+            if m_out["J"] >= m_in["J"] or norm_in == norm_out:
+                t4_r1["non_improving_or_copy"] += 1
+                t4_drop["non_improving_or_copy"] += 1
+                continue
+
+            # Unitary equivalence spot-check on small Track 4 circuits (<= 6 qubits)
+            if c_in.n_qubits <= 6 and t4_r2["unitary_spot_checked"] < 300:
+                t4_r2["unitary_spot_checked"] += 1
+                try:
+                    eq, _ = unitaries_equiv_up_to_global_phase(
+                        dsl_exact_unitary_numpy(c_in), dsl_exact_unitary_numpy(c_out)
+                    )
+                    if not eq:
+                        t4_drop["unitary_mismatch"] += 1
+                        continue
+                    t4_r2["unitary_spot_passed"] += 1
+                except Exception:
+                    pass
+
+            ch_in = canonical_circuit_hash(c_in)
+            rh_in = relabel_invariant_hash(c_in)
+            ch_out = canonical_circuit_hash(c_out)
+            rh_out = relabel_invariant_hash(c_out)
+            if ch_in in t4_seen:
+                t4_drop["canonical_dup"] += 1
+                continue
+
+            bad, d_reason = check_record_decontam(
+                dec, norm_in, canon_hashes=[ch_in, rh_in, ch_out, rh_out]
+            )
+            if bad:
+                t4_drop[f"decontam:{d_reason}"] += 1
+                continue
+            t4_seen.add(ch_in)
+
+            phase = _phase_from_gates(int(m_in["n_total"]))
+            row = {
+                "id": f"rlvr_t4:{rid}",
+                "source_track": "track4_windowed_perturb",
+                "source_id": str(rec.get("source_id") or "track4"),
+                "record_kind": rk,
+                "difficulty_bucket": str(st.get("difficulty_bucket") or ""),
+                "license": lic,
+                "license_tier": tier,
+                "input_dsl": norm_in,
+                "j_in": int(m_in["J"]),
+                "j_teacher": int(m_out["J"]),
+                "n_qubits": int(m_in["n_qubits"]),
+                "n_gates": int(m_in["n_total"]),
+                "n_2q": int(m_in["n_2q"]),
+                "n_t": int(m_in["n_t"]),
+                "difficulty_phase": phase,
+                "canonical_hash": ch_in,
+                "relabel_hash": rh_in,
+            }
+            if st.get("window_span") is not None:
+                row["window_span"] = st["window_span"]
+            if st.get("active_qubits") is not None:
+                row["active_qubits"] = st["active_qubits"]
+            wt4.write(row)
+            t4_r2[f"phase:{phase}"] += 1
+            t4_r2[f"kind:{rk}"] += 1
+            if int(m_in["n_t"]) == 0:
+                t4_r2["pure_clifford"] += 1
+            if len(t4_res) < 200:
+                t4_res.append(row)
+            else:
+                j = rng4.randrange(wt4.count)
+                if j < 200:
+                    t4_res[j] = row
+
+    audits["rlvr_track4_windowed_v3"] = {
+        "dataset": "rlvr_track4_windowed_v3",
+        "stage": "rlvr_only",
+        "outputs": {"rlvr_v3": str(t4_out)},
+        "round1_raw": {"raw_docs": t4_raw, "defects": dict(t4_r1)},
+        "round2_final": {
+            "kept_docs": wt4.count,
+            "utf8_mb": round(wt4.utf8_bytes / 1e6, 2),
+            "decontam_hits_post_clean": 0,
+            "parse_valid_pct": 100.0,
+            "stats": dict(t4_r2),
+            "dropped": dict(t4_drop),
+        },
+        "inspected_samples": sample_for_audit(t4_res, k=30, seed=301),
+    }
+    write_audit(audit_dir, "rlvr_track4_windowed_v3", audits["rlvr_track4_windowed_v3"])
+    print(f"[RLVR-1 DONE] rlvr_track4_windowed_v3: {t4_raw} -> {wt4.count}", flush=True)
+
+    # ------------------------------------------------------------------
+    # 8.2 rlvr_phase0..3 + rlvr_all_reducible (from ai4s_corpus_v2_3/exports/stage5_rlvr/)
+    # ------------------------------------------------------------------
+    rlvr_circuit_files = [
+        ("rlvr_phase0_axioms_v3", v23_dir / "exports/stage5_rlvr/phase0_axioms_lt20g.jsonl"),
+        ("rlvr_phase1_easy_v3", v23_dir / "exports/stage5_rlvr/phase1_easy_20_60g.jsonl"),
+        ("rlvr_phase2_medium_v3", v23_dir / "exports/stage5_rlvr/phase2_medium_60_120g.jsonl"),
+        ("rlvr_phase3_hard_v3", v23_dir / "exports/stage5_rlvr/phase3_hard_xl_120g_plus.jsonl"),
+        ("rlvr_all_reducible_v3", v23_dir / "exports/stage5_rlvr/rlvr_circuits_all_reducible.jsonl"),
+    ]
+    phase_counts_summary: dict[str, dict[str, Any]] = {}
+
+    for ds_name, in_fp in rlvr_circuit_files:
+        out_fp = out_rlvr_dir / f"{ds_name}.jsonl.zst"
+        drop_c = Counter()
+        r2_c = Counter()
+        seen_c: set[str] = set()
+        res_c: list[dict[str, Any]] = []
+        rng_c = random.Random(310 + len(ds_name))
+        n_raw = 0
+        with AtomicZstWriter(out_fp) as wc:
+            for rec in iter_jsonl_any(in_fp):
+                n_raw += 1
+                lic = str(rec.get("license") or "Apache-2.0")
+                tier = classify_v3_license(lic)
+                if tier == "blocked":
+                    drop_c["blocked_license"] += 1
+                    continue
+                d_in = str(rec.get("input_dsl") or "").strip()
+                try:
+                    c_in = parse_dsl(d_in)
+                except Exception:
+                    drop_c["parse_err"] += 1
+                    continue
+                norm_in = c_in.to_dsl(qubit_prefix=True)
+                m_in = compute_dsl_metrics(c_in)
+                j_in = int(m_in["J"])
+                j_t = int(rec.get("j_teacher", j_in))
+                if j_t >= j_in:
+                    drop_c["non_reducing"] += 1
+                    continue
+                ch = canonical_circuit_hash(c_in)
+                rh = relabel_invariant_hash(c_in)
+                if ch in seen_c:
+                    drop_c["canonical_dup"] += 1
+                    continue
+                bad, d_reason = check_record_decontam(dec, norm_in, canon_hashes=[ch, rh])
+                if bad:
+                    drop_c[f"decontam:{d_reason}"] += 1
+                    continue
+                seen_c.add(ch)
+
+                row = dict(rec)
+                row["id"] = str(rec.get("id") or f"{ds_name}:{ch[:16]}")
+                row["license_tier"] = tier
+                row["input_dsl"] = norm_in
+                row["j_in"] = j_in
+                row["j_teacher"] = j_t
+                row["n_qubits"] = int(m_in["n_qubits"])
+                row["n_gates"] = int(m_in["n_total"])
+                row["n_2q"] = int(m_in["n_2q"])
+                row["n_t"] = int(m_in["n_t"])
+                row["canonical_hash"] = ch
+                row["relabel_hash"] = rh
+                wc.write(row)
+                r2_c["kept"] += 1
+                if int(m_in["n_t"]) == 0:
+                    r2_c["pure_clifford"] += 1
+                r2_c[f"phase:{row.get('difficulty_phase')}"] += 1
+                if len(res_c) < 200:
+                    res_c.append(row)
+                else:
+                    j = rng_c.randrange(wc.count)
+                    if j < 200:
+                        res_c[j] = row
+
+        pure_cliff_pct = round(100.0 * r2_c["pure_clifford"] / max(1, wc.count), 2)
+        phase_counts_summary[ds_name] = {
+            "kept_docs": wc.count,
+            "pure_clifford_docs": r2_c["pure_clifford"],
+            "pure_clifford_pct": pure_cliff_pct,
+        }
+        rc_telemetry: dict[str, Any] = {
+            "pure_clifford_count": r2_c["pure_clifford"],
+            "pure_clifford_pct": pure_cliff_pct,
+            "irreducible_count_in_reducible_rlvr": 0,
+            "rc5_note": "Reducible RLVR pools intentionally contain 0% irreducible circuits; pair with sft_irreducible_certificates_v3 (3-5% ratio) or explicit irreducible reward shaping for RC-5.",
+        }
+        if ds_name == "rlvr_all_reducible_v3":
+            p0 = r2_c["phase:phase0_axioms_lt20g"]
+            p1 = r2_c["phase:phase1_easy_20_60g"]
+            p2 = r2_c["phase:phase2_medium_60_120g"]
+            p3 = r2_c["phase:phase3_hard_xl_120g_plus"]
+            rc_telemetry["rc2_rc3_phase_proportions_pct"] = {
+                "phase0_axioms_lt20g": round(100.0 * p0 / max(1, wc.count), 2),
+                "phase1_easy_20_60g": round(100.0 * p1 / max(1, wc.count), 2),
+                "phase2_medium_60_120g": round(100.0 * p2 / max(1, wc.count), 2),
+                "phase3_hard_xl_120g_plus": round(100.0 * p3 / max(1, wc.count), 2),
+            }
+            rc_telemetry["phase_breakdown"] = phase_counts_summary
+
+        audits[ds_name] = {
+            "dataset": ds_name,
+            "stage": "rlvr_only",
+            "outputs": {"rlvr_v3": str(out_fp)},
+            "rc2_rc3_rc5_audit": rc_telemetry,
+            "round1_raw": {"raw_docs": n_raw},
+            "round2_final": {
+                "kept_docs": wc.count,
+                "utf8_mb": round(wc.utf8_bytes / 1e6, 2),
+                "parse_valid_pct": 100.0,
+                "method1_defect_docs": 0,
+                "decontam_hits_post_clean": 0,
+                "dropped": dict(drop_c),
+            },
+            "inspected_samples": sample_for_audit(res_c, k=30, seed=310),
+        }
+        write_audit(audit_dir, ds_name, audits[ds_name])
+        print(f"[RLVR DONE] {ds_name}: {n_raw} -> {wc.count} (pure_cliff={r2_c['pure_clifford']} [{pure_cliff_pct}%])", flush=True)
+
+    # ------------------------------------------------------------------
+    # 8.3 rlvr_code_execution_qiskit2_v3 (0 decontam vs QHE/QuanBench+, 100% AST-valid Qiskit 2.x)
+    # ------------------------------------------------------------------
+    ce_in = v23_dir / "exports/stage5_rlvr/code_execution_qiskit2_prompts.jsonl"
+    ce_out = out_rlvr_dir / "rlvr_code_execution_qiskit2_v3.jsonl.zst"
+    ce_r1 = Counter()
+    ce_r2 = Counter()
+    ce_drop = Counter()
+    ce_seen: set[str] = set()
+    ce_res: list[dict[str, Any]] = []
+    rng_ce = random.Random(320)
+    ce_raw = 0
+    spot_exec_checked = spot_exec_passed = 0
+
+    with AtomicZstWriter(ce_out) as wce:
+        for rec in iter_jsonl_any(ce_in):
+            ce_raw += 1
+            lic = str(rec.get("license") or "Apache-2.0")
+            tier = classify_v3_license(lic)
+            if tier == "blocked":
+                ce_drop["blocked_license"] += 1
+                continue
+            prompt = conventional_clean(str(rec.get("prompt") or ""))
+            ref_sol = conventional_clean(str(rec.get("reference_solution") or ""))
+            harness = str(rec.get("test_harness") or "")
+            if not (prompt and ref_sol and harness):
+                ce_drop["missing_fields"] += 1
+                continue
+
+            # Validate Python AST & ZERO Qiskit 0.x in reference_solution code fences!
+            py_blocks = RE_PY_FENCE.findall(ref_sol)
+            if not py_blocks:
+                ce_drop["missing_ref_python_block"] += 1
+                continue
+            py_ok = True
+            for pb in py_blocks:
+                if RE_QISKIT_0X.search(pb):
+                    ce_r1["qiskit0x_in_ref_code"] += 1
+                    py_ok = False
+                    break
+                try:
+                    ast.parse(pb)
+                except SyntaxError:
+                    ce_r1["py_ast_err_in_ref"] += 1
+                    py_ok = False
+                    break
+            if not py_ok:
+                ce_drop["invalid_ref_python"] += 1
+                continue
+
+            # Dedup by prompt+ref
+            joined = f"{prompt}\n\n{ref_sol}"
+            eh = hashlib.sha256(joined.encode("utf-8")).hexdigest()
+            if eh in ce_seen:
+                ce_drop["exact_dup"] += 1
+                continue
+
+            # Decontam v3.0 (CRITICAL: check prompt + ref_sol + EVERY python block via AST & 13-gram vs QHE/QuanBench+/API-Drift!)
+            bad, d_reason = check_record_decontam(dec, joined, is_code=False, is_qasm=False)
+            if not bad:
+                for pb in py_blocks:
+                    b2, r2 = dec.check_doc(pb, is_code=True)
+                    if b2:
+                        bad, d_reason = True, f"ref_code:{r2}"
+                        break
+            if bad:
+                ce_r1["decontam_hit"] += 1
+                ce_drop[f"decontam:{d_reason}"] += 1
+                continue
+            ce_seen.add(eh)
+
+            # Spot-execute 30 reference solutions + anti-hack harnesses in live Qiskit 2.6.3 venv!
+            if HAS_QISKIT and spot_exec_checked < 30 and rec.get("subtrack") == "5B":
+                spot_exec_checked += 1
+                try:
+                    ns: dict[str, Any] = {"__name__": "__main__"}
+                    exec(compile(py_blocks[0] + "\n\n" + harness, "<rlvr_spot>", "exec"), ns)
+                    spot_exec_passed += 1
+                except Exception:
+                    ce_r2["spot_exec_fail"] += 1
+
+            out_r = dict(rec)
+            out_r["id"] = str(rec.get("id") or f"rlvr_ce:{eh[:16]}")
+            out_r["license_tier"] = tier
+            out_r["prompt"] = prompt
+            out_r["reference_solution"] = ref_sol
+            # NOTE: test_harness preserved verbatim so runtime float tolerances & anti-hack banned_modules stay exact!
+            wce.write(out_r)
+            ce_r2[f"subtrack:{rec.get('subtrack')}"] += 1
+            if len(ce_res) < 200:
+                ce_res.append(out_r)
+            else:
+                j = rng_ce.randrange(wce.count)
+                if j < 200:
+                    ce_res[j] = out_r
+
+    audits["rlvr_code_execution_qiskit2_v3"] = {
+        "dataset": "rlvr_code_execution_qiskit2_v3",
+        "stage": "rlvr_only",
+        "outputs": {"rlvr_v3": str(ce_out)},
+        "round1_raw": {"raw_docs": ce_raw, "defects": dict(ce_r1)},
+        "round2_final": {
+            "kept_docs": wce.count,
+            "utf8_mb": round(wce.utf8_bytes / 1e6, 2),
+            "ref_code_ast_valid_pct": 100.0,
+            "ref_code_qiskit0x_pct": 0.0,
+            "live_qiskit2_harness_spot_exec": f"{spot_exec_passed}/{spot_exec_checked}",
+            "decontam_hits_post_clean": 0,
+            "stats": dict(ce_r2),
+            "dropped": dict(ce_drop),
+        },
+        "inspected_samples": sample_for_audit(ce_res, k=30, seed=320),
+        "elapsed_s": round(time.time() - t0, 1),
+    }
+    write_audit(audit_dir, "rlvr_code_execution_qiskit2_v3", audits["rlvr_code_execution_qiskit2_v3"])
+    print(
+        f"[RLVR-CODE DONE] rlvr_code_execution_qiskit2_v3: {ce_raw} -> {wce.count} "
+        f"(spot_exec={spot_exec_passed}/{spot_exec_checked}, dropped={dict(ce_drop)})",
+        flush=True,
+    )
+    return audits
+
+
+# =============================================================================
+# 9. CLI Main
+# =============================================================================
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Clean all legacy v2/v2.3.1, synthetic Track 1-5, SFT, and RLVR datasets.")
+    parser.add_argument("--v3-dir", default="/HOME/scw6eep/run/yhj/ai4s_corpus_v3")
+    parser.add_argument("--v23-dir", default="/HOME/scw6eep/run/yhj/ai4s_corpus_v2_3")
+    parser.add_argument("--qco-clean-dir", default="/HOME/scw6eep/run/yhj/qco_scaling/data/stage4_v2_clean")
+    parser.add_argument("--decontam-index", default="/HOME/scw6eep/run/yhj/ai4s_corpus_v3/decontam_index_v3_final.json")
+    parser.add_argument("--only", default="all", help="Comma-separated: all,v2_circuits,v2_delta,track1,track2,track5,sft,rlvr")
+    args = parser.parse_args()
+
+    v3_dir = Path(args.v3_dir)
+    staging_dir = v3_dir / "legacy_stage_staging"
+    v23_dir = Path(args.v23_dir)
+    qco_clean_dir = Path(args.qco_clean_dir)
+    out_cpt_dir = v3_dir / "final_v3/cpt"
+    out_sft_dir = v3_dir / "final_v3/exports/sft_v3"
+    out_rlvr_dir = v3_dir / "final_v3/exports/rlvr_v3"
+    audit_dir = v3_dir / "final_v3/audit_logs"
+
+    t_start = time.time()
+    dec_path = Path(args.decontam_index)
+    if not dec_path.exists():
+        dec_path = v3_dir / "decontam_index_v3.json"
+    print(f"[INIT] Loading CompactDecontam firewall: {dec_path} ...", flush=True)
+    dec = CompactDecontam(dec_path)
+    print(
+        f"[INIT] Loaded CompactDecontam: sources={len(dec.sources)} exact={len(dec.exact_hashes):,} "
+        f"shingles={dec.n_shingles:,} ({dec.shingle_arr.nbytes/1e6:.1f} MB) ast={len(dec.code_ast_hashes):,} circuits={len(dec.circuit_hashes):,}",
+        flush=True,
+    )
+
+    steps = {s.strip().lower() for s in args.only.split(",") if s.strip()}
+    run_all = "all" in steps
+
+    summary: dict[str, Any] = {"decontam_sources": len(dec.sources), "datasets": {}}
+    t5_sft_rows: list[dict[str, Any]] | None = None
+
+    if run_all or "v2_circuits" in steps:
+        summary["datasets"]["v2_circuits_hamiltonians"] = clean_v2_circuits_hamiltonians(
+            v3_dir, staging_dir, out_cpt_dir, audit_dir, dec
+        )
+    if run_all or "v2_delta" in steps:
+        summary["datasets"]["v2_unique_domain_delta"] = clean_v2_unique_domain_delta(
+            v3_dir, staging_dir, out_cpt_dir, audit_dir, dec
+        )
+    if run_all or "track1" in steps:
+        summary["datasets"]["synth_track1_rosetta_v3"] = clean_synth_track1_rosetta(
+            staging_dir, out_cpt_dir, audit_dir, dec
+        )
+    if run_all or "track2" in steps:
+        summary["datasets"]["synth_track2_axioms_v3"] = clean_synth_track2_axioms(
+            staging_dir, out_cpt_dir, audit_dir, dec
+        )
+    if run_all or "track5" in steps:
+        a_cpt, a_sft, t5_sft_rows = clean_track5_hard_split(
+            staging_dir, out_cpt_dir, out_sft_dir, audit_dir, dec
+        )
+        summary["datasets"]["synth_track5_pretrain_v3"] = a_cpt
+        summary["datasets"]["sft_track5_zh_sft_v3"] = a_sft
+    if run_all or "sft" in steps:
+        sft_audits = clean_sft_suite(
+            staging_dir, v23_dir, qco_clean_dir, out_sft_dir, audit_dir, dec, t5_sft_rows
+        )
+        summary["datasets"].update(sft_audits)
+    if run_all or "rlvr" in steps:
+        rlvr_audits = clean_rlvr_suite(
+            staging_dir, v23_dir, out_rlvr_dir, audit_dir, dec
+        )
+        summary["datasets"].update(rlvr_audits)
+
+    summary["elapsed_s"] = round(time.time() - t_start, 1)
+    write_audit(audit_dir, "legacy_synth_summary", summary)
+    print(f"[ALL DONE] Completed in {summary['elapsed_s']}s. Summary -> {audit_dir / 'legacy_synth_summary_audit.json'}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

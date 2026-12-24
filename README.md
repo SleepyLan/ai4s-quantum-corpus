@@ -2,7 +2,24 @@
 
 面向**量子计算、量子电路优化与中性原子编译**领域的大模型语料构建流水线与训练清单仓库，覆盖从原始开源数据采集、守恒清洗、形式化验证合成（全白盒门级 CoT + 中间状态快照）、通用防遗忘回放构建，到多阶段训练配比与即训集导出的完整工程链路。
 
-> **代码与数据分层托管**：本 Git 仓库仅存放干净的流水线代码、测试、Schema、统计清单、轻量宽松许可评测基准与文档图表（总计 **~7 MB**）；完整压缩语料包、实证闭环 SFT 快照与配套能力评测归档包（总计 **~425 MB**）挂载于本仓库的 [GitHub Release (`v2.3.1`)](https://github.com/SleepyLan/ai4s-quantum-corpus/releases/tag/v2.3.1) 附件，方便校验拉取且不污染 Git 历史；所有 `CC-BY-NC-SA` / `HF-gated` 外部受限基准严格**零原始题目入库**，仅留存去污染审计报告。
+> **代码与数据分层托管**：本 Git 仓库仅存放干净的流水线代码、测试、Schema、统计清单、轻量宽松许可评测基准与文档图表；完整压缩语料包挂载于集群与 [GitHub Release (`v2.3.1`)](https://github.com/SleepyLan/ai4s-quantum-corpus/releases/tag/v2.3.1) 附件，不污染 Git 历史；所有 `CC-BY-NC-SA` / `HF-gated` 外部受限基准严格**零原始题目入库**，仅留存去污染审计报告与单向哈希索引。
+
+---
+
+## v4.0 主线升级总览（Master Spec `L0–L4` · `Tier-S 3B` + Post-Cutoff + GPU 视觉 OCR）
+
+本仓库现已补充完整的 **`v3.0` → `v4.0` 领域持续预训练（CPT）数据工程流水线与红队审校清单**，面向 `L0–L4` 五层互斥语料架构、Post-Cutoff（`2025.05–2026.10`）增量数据源与五级抗同构去污染，全部模块可直接复用或嵌入外部 CPT/评测流水线：
+
+| 模块与代码入口 | 核心能力与实测产出（全部经独立红队抽样签字 + `129/129 pytest` 通过） | 清单 / 审计归档 |
+| :--- | :--- | :--- |
+| **`L0` 通用高密回放与 `Domain-First` 反向净身** [`pipeline/v4/l0_replay_v4.py`](pipeline/v4/l0_replay_v4.py) | 四桶 `1.038B` 唯一 `Qwen3` Tokens（`Code 341.9M` 含 `SwallowCode-v2`/`OpenCoder`/`Z3/SymPy/NetworkX/NumPy`、`Math 337.8M` 含 `LLM360/MegaMath`/`FineMath-4+`、`EN STEM 203.1M` 含 `92.3%` `peS2o`、`ZH STEM 155.2M`）；对 `L1∪L2` 反向剔除 **`0/816,671` 量子泄漏**、`0` `<\|im_start\|>` | [`manifests/v4/audit_logs/l0_replay_summary_audit.json`](manifests/v4/audit_logs/l0_replay_summary_audit.json) |
+| **`L1-A/B/D` 三层同心圆文献、规范与 SE** [`pipeline/v4/l1_literature_v4.py`](pipeline/v4/l1_literature_v4.py) | `305,818` 篇 / `680.94M` Tokens；`Tier-L1-QCompilation / QComputing / Quantum` 严格互斥 `0` 冲突，含 **`4,314` 篇 Post-Cutoff `2025.05–2026.10` 宏展开 `.tex` 论文**（保留 `quantikz` 与 17 位浮点）+ 非 PDF 规范/文档/百科 + `222,609` 篇 SE 问答；自动导出 `E1` 论文关联仓清单与 `arXiv` 排重索引 | [`manifests/v4/audit_logs/l1a_arxiv_v4_audit.json`](manifests/v4/audit_logs/l1a_arxiv_v4_audit.json) |
+| **`L1-B/C` GPU 视觉公式 OCR（零 `pdftotext`）** [`pipeline/v4/l1c_oa_theses_harvest.py`](pipeline/v4/l1c_oa_theses_harvest.py) · [`l1c_gpu_ocr.py`](pipeline/v4/l1c_gpu_ocr.py) | 基于 **`MinerU2.5-2509-1.2B`** 视觉解析 `279/279` 份纯 PDF（`45,009` 页 → `4,293` 章节 / `24.72M` Tokens / `478K` 公式块，括号不配平率 `0.0029%`）：覆盖 Steck / Tong / Preskill / Gottesman / Childs / Aaronson / Watrous 公开讲义 + **`206` 篇 31 校 OA 博士论文（`56.6%` 为 2025–2026）**；并预备 `3,016` 篇已去重 Tier-M 队列 | [`manifests/v4/audit_logs/l1c_oa_theses_audit.json`](manifests/v4/audit_logs/l1c_oa_theses_audit.json) |
+| **`L2` 112 旗舰仓 + Post-Cutoff PR + `E1/E3`** [`pipeline/v4/crawl_112_flagship.py`](pipeline/v4/crawl_112_flagship.py) · [`l2_code_v4.py`](pipeline/v4/l2_code_v4.py) · [`mine_flagship_prs.py`](pipeline/v4/mine_flagship_prs.py) | **`112/112` 旗舰仓零缺失** + **`7,131` 条编译仓 Merged PR/Issue（`83.94%` Post-Cutoff）** + **`1,612` 个非 Fork 社区仓**（`15,064` 条 Repo-Level `import` 拓扑拼接包 / `147.79M` Tokens）；AST 精准标注 `SDK >= 2.0` vs `Legacy 0.x`、`36,160/36,160` Python `ast.parse` **`100%`**、保留 17 位浮点、严守 GPL/No-License/专有头排雷黑名单 | [`manifests/v4/audit_logs/l2_final_reverify_report.json`](manifests/v4/audit_logs/l2_final_reverify_report.json) |
+| **`L3/L4` 独立 `Pool-CPT` 无偏合成** [`pipeline/v4/l3_l4_synthesizer_v4.py`](pipeline/v4/l3_l4_synthesizer_v4.py) | `278,515` 篇 / `1.345B` Tokens（`L3` 36 算法族 × 16 方言中英平行 `650.84M` + `L4` 基础态/双向门代数/硬件架构通识 `694.37M`），`seed ≥ 2,000,000` 零消耗 `Pool-SFT/RL`，`100%` Qiskit/SymPy/Stim 精确验算，零下游优化偏置 | [`manifests/v4/audit_logs/l3_bilingual_parallel_audit.json`](manifests/v4/audit_logs/l3_bilingual_parallel_audit.json) · [`l4_foundational_algebra_audit.json`](manifests/v4/audit_logs/l4_foundational_algebra_audit.json) |
+| **94-源五级抗同构防火墙、排他索引与 `Qwen3` 混池** [`pipeline/v4/decontam_v4.py`](pipeline/v4/decontam_v4.py) · [`export_domain_index.py`](pipeline/v4/export_domain_index.py) · [`mix_and_package_v4.py`](pipeline/v4/mix_and_package_v4.py) | 五级去污染（L1 223 禁入 arXiv + 35 NA-CompBench 文件 + `≥2026-11-01` 时间硬截断 / L2 精确+80c锚点+13-gram+AST / L3 16-门滑窗 / L4 WL-DAG 100% 抗重标 / L5 本征谱与海森堡光锥）；全池 **`3.2365B` 精确唯一 Qwen3 Tokens**，产出 `9/9` 套 `Tier-S (3B)` / `FIM-15%` / `Tier-M (15B)` 硬上限配比配方 | [`manifests/v4/recipes/v4_exact_qwen3_stats.json`](manifests/v4/recipes/v4_exact_qwen3_stats.json) · [`manifests/v4/recipes/`](manifests/v4/recipes/) · [`catalog/PDF_DATASETS_ACCOUNTING.md`](catalog/PDF_DATASETS_ACCOUNTING.md) |
+
+> **历史基线档案（`v2.3.1`）**：下方保留早期 `v2.3.1` 全链路说明、Release 附件清单与既有评测基准目录，便于追溯对照。
 
 ---
 

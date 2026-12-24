@@ -1,0 +1,351 @@
+{
+  "input": "/Users/sleepylan/.gemini/antigravity/brain/d9569147-365d-4251-baee-cd5f6b7cda27/scratch/r3_fix/l2b_community_e1_e3_t1.jsonl.zst",
+  "output": "/Users/sleepylan/.gemini/antigravity/brain/d9569147-365d-4251-baee-cd5f6b7cda27/scratch/r3_fix/l2b_community_e1_e3_t1_r3.jsonl.zst",
+  "round": 3,
+  "stats": {
+    "unique_repos_kept": 1612,
+    "repos_unchanged": 1418,
+    "repos_repacked": 209,
+    "repos_dropped_archived_0x": 29,
+    "files_moved_to_legacy_03x": 316,
+    "files_dropped_legacy_tutorials": 44,
+    "kept_packed_docs": 3331,
+    "constituent_files": 19863,
+    "utf8_mb": 159.97,
+    "compressed_mb": 32.61,
+    "sdk_generation_packs": {
+      "modern": 2896,
+      "legacy": 435
+    },
+    "by_channel": {
+      "E1_arxiv": 1648,
+      "E3_stackv2": 1683
+    },
+    "drop_reasons": {
+      "legacy_qiskit_0x_low_quality_tutorial": 44,
+      "archived_qiskit_0x_repo_dropped": 104
+    },
+    "float_truncation_applied": false,
+    "elapsed_s": 22.1
+  },
+  "inspected_samples": [
+    {
+      "id": "l2b_e1_arxiv:veriq-toolkit/Ancilla-Safety:pack_0004",
+      "repo": "veriq-toolkit/Ancilla-Safety",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "src/quokka_sharp/pauli2cnf_py_codegen.py",
+        "src/veriq_ancillaguard/_vendor.py",
+        "README.md",
+        "RELEASING.md",
+        "examples/benchmarks/README.md",
+        "examples/benchmarks/adder_n7_total13_dirty.qasm"
+      ],
+      "preview": "# [Repo: veriq-toolkit/Ancilla-Safety | SDK: qiskit>=2.0 | Weight: 1.2x | PackedFiles: 7 | Order: import-topo]\n\n# === File: src/quokka_sharp/pauli2cnf_py_codegen.py ===\nfrom sympy.logic.boolalg import *\nfrom sympy.logic import simplify_logic\nfrom sympy import symbols\n\nr    = symbols('r')\nR    = symbols('R')\n\nu    = symbols('u')\nU    = symbols('U')\nd    = symbols('d')\nD    = symbols('D')\n\nu1    = symbols('u1')\nu2    = symbols('u2')\n\n\nc = 0\nt = 1\nk"
+    },
+    {
+      "id": "l2b_e3_stackv2:alice4space/qutree:pack_0001",
+      "repo": "alice4space/qutree",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "qutree/__init__.py"
+      ],
+      "preview": "# [Repo: alice4space/qutree | SDK: quantum-sdk | Weight: 1.0x | PackedFiles: 1 | Order: import-topo]\n\n# === File: qutree/__init__.py ===\n\"\"\"Plot sets of multiqubit quantum pure states as a binary tree of Bloch spheres.\"\"\"\n\n__version__ = \"0.1.1\"\n__author__ = \"Alice Barthe\"\n__email__ = \"alice.barthe@cern.ch\"\n\nfrom pathlib import Path\nfrom typing import Optional, Tuple, Union\n\nimport matplotlib as mpl\nimport matplotlib.pyplot as plt\nimport numpy as "
+    },
+    {
+      "id": "l2b_e3_stackv2:Budapest-Quantum-Computing-Group/piquasso:pack_0001",
+      "repo": "Budapest-Quantum-Computing-Group/piquasso",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "benchmarks/gaussian_homodyne_benchmark.py",
+        "benchmarks/gaussian_threshold_detection_benchmark.py",
+        "benchmarks/purefock_beamsplitter_benchmark.py",
+        "benchmarks/purefock_beamsplitter_increasing_cutoff_benchmark.py",
+        "benchmarks/purefock_boson_sampling_benchmark.py",
+        "benchmarks/purefock_general_benchmark.py"
+      ],
+      "preview": "# [Repo: Budapest-Quantum-Computing-Group/piquasso | SDK: quantum-sdk | Weight: 1.0x | PackedFiles: 15 | Order: import-topo]\n\n# === File: benchmarks/gaussian_homodyne_benchmark.py ===\nimport pytest\n\nimport numpy as np\nimport piquasso as pq\nimport strawberryfields as sf\n\n\npytestmark = pytest.mark.benchmark(\n    group=\"gaussian-homodyne-measurement\",\n)\n\n\ndef piquasso_benchmark(benchmark, pq_gaussian_simulator, example_pq_gaussian_state):\n    @bench"
+    },
+    {
+      "id": "l2b_e3_stackv2:JuliaTagBot/YaoBenchmarks.jl:pack_0001",
+      "repo": "JuliaTagBot/YaoBenchmarks.jl",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "projectq/contexts.py",
+        "projectq/longlist.py",
+        "projectq/shortlist.py"
+      ],
+      "preview": "# [Repo: JuliaTagBot/YaoBenchmarks.jl | SDK: quantum-sdk | Weight: 1.0x | PackedFiles: 3 | Order: import-topo]\n\n# === File: projectq/contexts.py ===\n'''\nContext for applying gates.\n'''\n\nimport numpy as np\nimport os, pdb\n\ntry:\n    from projectq.cengines import MainEngine\n    from projectq.backends import CircuitDrawer, Simulator, IBMBackend\n    from projectq.ops import Measure, All\nexcept:\n    print('warning: fail to import projectq')\n\nTEX_FOLDER "
+    },
+    {
+      "id": "l2b_e1_arxiv:Qiskit/qiskit-addon-utils:pack_0003",
+      "repo": "Qiskit/qiskit-addon-utils",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "test/noise_management/bit_flip_checks/test_post_selection_summary.py",
+        "test/noise_management/bit_flip_checks/test_post_selector.py",
+        "test/noise_management/bit_flip_checks/passes/test_control_flow.py",
+        "test/noise_management/bit_flip_checks/passes/test_edge_passes.py",
+        "test/noise_management/bit_flip_checks/passes/test_node_passes.py",
+        "test/noise_management/post_selection/test_post_selection_summary.py"
+      ],
+      "preview": "# [Repo: Qiskit/qiskit-addon-utils | SDK: quantum-sdk | Weight: 1.2x | PackedFiles: 8 | Order: import-topo]\n\n# === File: test/noise_management/bit_flip_checks/test_post_selection_summary.py ===\n\"\"\"Tests for ``PostSelectionSummary``.\"\"\"\n\nfrom copy import deepcopy\n\nimport pytest\nfrom qiskit.circuit import ClassicalRegister, QuantumCircuit, QuantumRegister\nfrom qiskit_addon_utils.noise_management.bit_flip_checks import PostSelectionSummary\n\n_UNSET ="
+    },
+    {
+      "id": "l2b_e3_stackv2:DenisKatic/SelfDrivingQuantumHybrid:pack_0001",
+      "repo": "DenisKatic/SelfDrivingQuantumHybrid",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "ml/vqa_models.py"
+      ],
+      "preview": "# [Repo: DenisKatic/SelfDrivingQuantumHybrid | SDK: pennylane>=0.40 | Weight: 1.0x | PackedFiles: 1 | Order: import-topo]\n\n# === File: ml/vqa_models.py ===\nimport pennylane as qml\n\n\nclass MyVQAClass(object):\n    trained_rotations = None\n\n    def __init__(self, trained_rotations=None):\n        self.trained_rotations = trained_rotations\n\n    def create_two_layer_circuit(self, trainable=True):\n        n_qubits = 4\n        n_layers = 2\n        traine"
+    },
+    {
+      "id": "l2b_e1_arxiv:amazon-braket/amazon-braket-default-simulator-python:pack_0010",
+      "repo": "amazon-braket/amazon-braket-default-simulator-python",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "test/unit_tests/braket/default_simulator/openqasm/test_braket_gates.py",
+        "test/unit_tests/braket/default_simulator/openqasm/test_braket_pragmas.py",
+        "test/unit_tests/braket/default_simulator/openqasm/test_circuit.py",
+        "test/unit_tests/braket/default_simulator/openqasm/test_helpers.py",
+        "test/unit_tests/braket/default_simulator/openqasm/test_output.py",
+        "test/unit_tests/braket/default_simulator/openqasm/test_program_context.py"
+      ],
+      "preview": "# [Repo: amazon-braket/amazon-braket-default-simulator-python | SDK: quantum-sdk | Weight: 1.2x | PackedFiles: 12 | Order: import-topo]\n\n# === File: test/unit_tests/braket/default_simulator/openqasm/test_braket_gates.py ===\nimport numpy as np\nimport pytest\n\nfrom braket.default_simulator.gate_operations import (\n    CV,\n    CX,\n    CY,\n    CZ,\n    ECR,\n    MS,\n    XX,\n    XY,\n    YY,\n    ZZ,\n    CCNot,\n    CPhaseShift,\n    CPhaseShift00,\n    CPhas"
+    },
+    {
+      "id": "l2b_e3_stackv2:jhuber6/qcor:pack_0001",
+      "repo": "jhuber6/qcor",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "mlir/parsers/qasm3/tests/test_control_directives.cpp",
+        "mlir/parsers/qasm3/tests/test_subroutine.cpp"
+      ],
+      "preview": "# [Repo: jhuber6/qcor | SDK: openqasm3 | Weight: 1.0x | PackedFiles: 2 | Order: import-topo]\n\n# === File: mlir/parsers/qasm3/tests/test_control_directives.cpp ===\n#include \"gtest/gtest.h\"\n#include \"qcor_mlir_api.hpp\"\n\nTEST(qasm3VisitorTester, checkCtrlDirectives) {\n  const std::string uint_index = R\"#(OPENQASM 3;\ninclude \"qelib1.inc\";\n\nint[64] iterate_value = 0;\nint[64] hit_continue_value = 0;\nfor i in [0:10] {\n    iterate_value = i;\n    if (i =="
+    },
+    {
+      "id": "l2b_e1_arxiv:Quantinuum/pytket-cutensornet:pack_0005",
+      "repo": "Quantinuum/pytket-cutensornet",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "pytket/extensions/cutensornet/structured_state/mps_mpo.py",
+        "pytket/extensions/cutensornet/structured_state/ttn.py"
+      ],
+      "preview": "# [Repo: Quantinuum/pytket-cutensornet | SDK: pytket>=2.0 | Weight: 1.2x | PackedFiles: 2 | Order: import-topo]\n\n# === File: pytket/extensions/cutensornet/structured_state/mps_mpo.py ===\nfrom __future__ import annotations  # type: ignore\n\nimport warnings\n\nimport numpy as np  # type: ignore\n\ntry:\n    import cupy as cp  # type: ignore\nexcept ImportError:\n    warnings.warn(\"local settings failed to import cupy\", ImportWarning)  # noqa: B028\ntry:\n   "
+    },
+    {
+      "id": "l2b_e1_arxiv:QCFlow/QLLVM:pack_0009",
+      "repo": "QCFlow/QLLVM",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "mlir/parsers/qasm3/antlr/generated/qasm3Lexer.cpp"
+      ],
+      "preview": "# [Repo: QCFlow/QLLVM | SDK: quantum-sdk | Weight: 1.2x | PackedFiles: 1 | Order: import-topo]\n\n# === File: mlir/parsers/qasm3/antlr/generated/qasm3Lexer.cpp ===\n// Generated from qasm3.g4 by ANTLR 4.9.2\n\n\n#include \"qasm3Lexer.h\"\n\n\nusing namespace antlr4;\n\nusing namespace qasm3;\n\nqasm3Lexer::qasm3Lexer(CharStream *input) : Lexer(input) {\n  _interpreter = new atn::LexerATNSimulator(this, _atn, _decisionToDFA, _sharedContextCache);\n}\n\nqasm3Lexer::~"
+    },
+    {
+      "id": "l2b_e3_stackv2:sunchong137/pyscf_2017:pack_0002",
+      "repo": "sunchong137/pyscf_2017",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "dft/numint.py",
+        "fci/direct_spin1_symm.py",
+        "ftsolver/utils/clib/pyx/ftlanczos.pyx"
+      ],
+      "preview": "# [Repo: sunchong137/pyscf_2017 | SDK: quantum-sdk | Weight: 1.0x | PackedFiles: 3 | Order: import-topo]\n\n# === File: dft/numint.py ===\n#!/usr/bin/env python\n#\n# Author: Qiming Sun <osirpt.sun@gmail.com>\n#\n\nimport ctypes\nimport numpy\nimport scipy.linalg\nimport pyscf.lib\nfrom pyscf.lib import logger\ntry:\n    from pyscf.dft import libxc\nexcept (ImportError, OSError):\n    from pyscf.dft import xcfun as libxc\n\nlibdft = pyscf.lib.load_library('libdft'"
+    },
+    {
+      "id": "l2b_e3_stackv2:QuantumQuixxote/QuantQueue:legacy_pack_0001",
+      "repo": "QuantumQuixxote/QuantQueue",
+      "sdk_generation": "legacy",
+      "recommended_weight": 0.3,
+      "packed_files": [
+        "init.py"
+      ],
+      "preview": "# [Legacy SDK Warning: qiskit<1.0 | Repo: QuantumQuixxote/QuantQueue | Weight: 0.3x | PackedFiles: 1 | Order: import-topo]\n\n# === File: init.py ===\nname = \"qrng\"\n\nimport qiskit\nfrom qiskit import IBMQ\nimport math\nimport struct\n\n_circuit = None\n_bitCache = ''\ndef set_provider_as_IBMQ(token):\n  global provider\n  if token == '':\n    provider = qiskit.BasicAer\n  else:\n    IBMQ.save_account(token)\n    IBMQ.load_account()\n    provider = IBMQ.get_provid"
+    },
+    {
+      "id": "l2b_e1_arxiv:QCFlow/QLLVM:pack_0004",
+      "repo": "QCFlow/QLLVM",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "mlir/parsers/qasm3/antlr/generated/qasm3Listener.h",
+        "mlir/parsers/qasm3/antlr/generated/qasm3BaseListener.h",
+        "mlir/parsers/qasm3/antlr/generated/qasm3Visitor.h",
+        "mlir/parsers/qasm3/antlr/generated/qasm3BaseVisitor.h",
+        "mlir/parsers/qasm3/utils/qasm3_utils.hpp",
+        "mlir/parsers/qasm3/utils/expression_handler.hpp"
+      ],
+      "preview": "# [Repo: QCFlow/QLLVM | SDK: quantum-sdk | Weight: 1.2x | PackedFiles: 7 | Order: import-topo]\n\n# === File: mlir/parsers/qasm3/antlr/generated/qasm3Listener.h ===\n// Generated from qasm3.g4 by ANTLR 4.9.2\n\n#pragma once\n\n\n#include \"antlr4-runtime.h\"\n#include \"qasm3Parser.h\"\n\n\nnamespace qasm3 {\n\n/**\n * This interface defines an abstract listener for a parse tree produced by qasm3Parser.\n */\nclass  qasm3Listener : public antlr4::tree::ParseTreeListe"
+    },
+    {
+      "id": "l2b_e1_arxiv:AnimeshShaw/pqc-cost-of-delay:pack_0004",
+      "repo": "AnimeshShaw/pqc-cost-of-delay",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "methodology/FORMAL_METHOD.md",
+        "methodology/PARAMETERS.md",
+        "methodology/PARAMETERS_BY_ASSET.md",
+        "methodology/STATISTICS.md",
+        "results/case_study_tables.md",
+        "results/summary.md"
+      ],
+      "preview": "# [Repo: AnimeshShaw/pqc-cost-of-delay | SDK: stim | Weight: 1.2x | PackedFiles: 6 | Order: import-topo]\n\n# === File: methodology/FORMAL_METHOD.md ===\n# Formal method: definitions, propositions and proofs\n\nThis document states the model precisely, proves its properties, and says which automated test checks each proof. A proof is the argument given here; the tests in `tests/test_theory.py` are an independent safety net that checks every propositio"
+    },
+    {
+      "id": "l2b_e3_stackv2:Xyao2001/Quantum-Jump-Monte-Carlo-Adaptive-Algorithm:pack_0001",
+      "repo": "Xyao2001/Quantum-Jump-Monte-Carlo-Adaptive-Algorithm",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "QJMCExample.py",
+        "QJMCJumpUnitTests.py",
+        "twoLevel.py"
+      ],
+      "preview": "# [Repo: Xyao2001/Quantum-Jump-Monte-Carlo-Adaptive-Algorithm | SDK: quantum-sdk | Weight: 1.0x | PackedFiles: 3 | Order: import-topo]\n\n# === File: QJMCExample.py ===\n#Edited 12/3/17 Ben Everest\n#An example of a lattice system\nimport sys\nimport qutip\nimport QJMCMath\nimport scipy\nimport numpy as np\n\nimport QJMCAA\n\nclass Parameters:\n\tdef __init__(self):\n\t\tself.omega = 1.0\n\t\tself.kappa = 100.0\n\t\tself.gamma = 1.0\n\nclass Lattice:\n\tdef __init__(self):\n"
+    },
+    {
+      "id": "l2b_e3_stackv2:ax1/qclient_py:pack_0001",
+      "repo": "ax1/qclient_py",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "src/qclient/test.py"
+      ],
+      "preview": "# [Repo: ax1/qclient_py | SDK: openqasm2 | Weight: 1.0x | PackedFiles: 1 | Order: import-topo]\n\n# === File: src/qclient/test.py ===\nimport qclient\nfrom sys import argv\n\n#qclient.configure({ 'server': 'http://localhost:8080' })\ntoken = 'YOUR_TOKEN' if len(argv) < 2 else argv[1]\nqclient.configure({'token': token, 'server': 'http://localhost:8080'})\n\n# [optional] display file to be executed\nprint(qclient.get('bell'))  # default extension\n# print(qcl"
+    },
+    {
+      "id": "l2b_e3_stackv2:tknrsgym/quara:pack_0001",
+      "repo": "tknrsgym/quara",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.0,
+      "packed_files": [
+        "quara/interface/qiskit/qiskit_gate_typical.py",
+        "quara/interface/qulacs/conversion.py",
+        "quara/objects/circuit.py",
+        "quara/interface/qutip/conversion.py",
+        "quara/interface/forest/api.py",
+        "quara/interface/qutip/api.py"
+      ],
+      "preview": "# [Repo: tknrsgym/quara | SDK: quantum-sdk | Weight: 1.0x | PackedFiles: 11 | Order: import-topo]\n\n# === File: quara/interface/qiskit/qiskit_gate_typical.py ===\nfrom quara.objects.composite_system import CompositeSystem\nfrom typing import List, Union\nimport numpy as np\nfrom qiskit.circuit.library.standard_gates import rzx, x, y, z, swap\nfrom qiskit.quantum_info.operators.channel import Choi\nfrom quara.objects.composite_system_typical import gener"
+    },
+    {
+      "id": "l2b_e3_stackv2:wc-galiii/quantum-pi:legacy_pack_0001",
+      "repo": "wc-galiii/quantum-pi",
+      "sdk_generation": "legacy",
+      "recommended_weight": 0.3,
+      "packed_files": [
+        "src/quantum_pi/main.py"
+      ],
+      "preview": "# [Legacy SDK Warning: qiskit<1.0 | Repo: wc-galiii/quantum-pi | Weight: 0.3x | PackedFiles: 1 | Order: import-topo]\n\n# === File: src/quantum_pi/main.py ===\n#!/usr/bin/env python\n\n# * ---------------------- * #\n# * src/quantum_pi/main.py * #\n# * ---------------------- * #\n\n\"\"\"\nThis file that can serves as a starting point for a Python\nconsole script. To run this script uncomment the following lines in the\n[options.entry_points] section in setup.c"
+    },
+    {
+      "id": "l2b_e1_arxiv:iqm-finland/QDMI-on-IQM:pack_0001",
+      "repo": "iqm-finland/QDMI-on-IQM",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "include/http_client.hpp",
+        "include/iqm_api_config.hpp",
+        "include/iqm_auth.hpp",
+        "include/logging.hpp"
+      ],
+      "preview": "# [Repo: iqm-finland/QDMI-on-IQM | SDK: quantum-sdk | Weight: 1.2x | PackedFiles: 4 | Order: import-topo]\n\n# === File: include/http_client.hpp ===\n/** @file\n * @brief HTTP client used by the IQM QDMI device to talk to remote services.\n */\n\n#pragma once\n\n#include \"iqm_qdmi/constants.h\"\n\n#include \"cpr/bearer.h\"\n#include \"cpr/connection_pool.h\"\n#include \"cpr/cprtypes.h\"\n#include \"cpr/response.h\"\n\n#include <chrono>\n#include <cstdint>\n#include <functi"
+    },
+    {
+      "id": "l2b_e1_arxiv:BoltzmannEntropy/Qupertino:pack_0008",
+      "repo": "BoltzmannEntropy/Qupertino",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "tools/mps_report.py",
+        "tools/overlay_compare.py",
+        "tools/pennylane_baseline.py",
+        "tools/qiskit_aer_baseline.py",
+        "tools/trotter_error_validation.py",
+        "quantumstudio/tests/test_backend_api.py"
+      ],
+      "preview": "# [Repo: BoltzmannEntropy/Qupertino | SDK: stim | Weight: 1.2x | PackedFiles: 11 | Order: import-topo]\n\n# === File: tools/mps_report.py ===\n#!/usr/bin/env python3\n\"\"\"\nMPS Report Aggregator\n---------------------\n\nScans bench/ for per-benchmark MPS summary CSVs (<key>_mps_summary.csv)\nand emits two artifacts:\n\n- bench/mps_report.json: machine-readable aggregation with per-key stats\n- bench/mps_report.md: human-readable summary tables\n\nUsage:\n  pyth"
+    },
+    {
+      "id": "l2b_e1_arxiv:parkfinity/readout_kernel_identifiability:pack_0001",
+      "repo": "parkfinity/readout_kernel_identifiability",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "core_reproduction/core/compare_results.py",
+        "core_reproduction/core/journal_extension/dimension_extension/certificates.py",
+        "core_reproduction/core/journal_extension/timing_benchmark/test_certificates.py",
+        "core_reproduction/core/journal_extension/dimension_extension/check_nonlinear.py",
+        "core_reproduction/core/journal_extension/dimension_extension/exact_engine.py",
+        "core_reproduction/core/journal_extension/dimension_extension/experiment.py"
+      ],
+      "preview": "# [Repo: parkfinity/readout_kernel_identifiability | SDK: stim | Weight: 1.2x | PackedFiles: 7 | Order: import-topo]\n\n# === File: core_reproduction/core/compare_results.py ===\n#!/usr/bin/env python3\n\"\"\"Compare a fresh run of the two certificate computations against the stored reference results.\n\n    python3 compare_results.py --run-dir runs/<UTC>            # what run_all.sh calls\n    python3 compare_results.py --fresh-fourier DIR --fresh-kyriien"
+    },
+    {
+      "id": "l2b_e1_arxiv:TaiyiQ/luoshu:pack_0005",
+      "repo": "TaiyiQ/luoshu",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "ex/qasmbench/qft_n18.qasm",
+        "ex/qasmbench/qram_n20.qasm",
+        "ex/qasmbench/square_root_n18.qasm",
+        "README.md",
+        "doc/benchmark.md",
+        "doc/cli.md"
+      ],
+      "preview": "# [Repo: TaiyiQ/luoshu | SDK: quantum-sdk | Weight: 1.2x | PackedFiles: 10 | Order: import-topo]\n\n# === File: ex/qasmbench/qft_n18.qasm ===\nOPENQASM 3.0;\ninclude \"stdgates.inc\";\nbit[36] meas;\nqubit[18] q;\nrz(pi/4) q[1];\ncz q[1], q[0];\nrx(-pi/4) q[0];\ncz q[1], q[0];\nrx(pi/4) q[0];\nrz(pi/8) q[2];\ncz q[2], q[0];\nrx(-pi/8) q[0];\ncz q[2], q[0];\nrx(pi/8) q[0];\nrz(pi/4) q[2];\ncz q[2], q[1];\nrx(-pi/4) q[1];\ncz q[2], q[1];\nrx(pi/4) q[1];\nrz(pi/16) q[3];\nc"
+    },
+    {
+      "id": "l2b_e1_arxiv:mit-han-lab/torchquantum:pack_0011",
+      "repo": "mit-han-lab/torchquantum",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "torchquantum/node/nodes.py",
+        "torchquantum/noise_model/noise_models.py",
+        "torchquantum/operator/op_hamil_exp.py",
+        "torchquantum/operator/op_types.py",
+        "torchquantum/operator/standard_gates/ecr.py",
+        "torchquantum/operator/standard_gates/global_phase.py"
+      ],
+      "preview": "# [Repo: mit-han-lab/torchquantum | SDK: stim | Weight: 1.2x | PackedFiles: 21 | Order: import-topo]\n\n# === File: torchquantum/node/nodes.py ===\n\"\"\"\nMIT License\n\nCopyright (c) 2020-present TorchQuantum Authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use,"
+    },
+    {
+      "id": "l2b_e3_stackv2:rdguerrerom/ctrlq:legacy_pack_0001",
+      "repo": "rdguerrerom/ctrlq",
+      "sdk_generation": "legacy",
+      "recommended_weight": 0.3,
+      "packed_files": [
+        "mole/molecule.py"
+      ],
+      "preview": "# [Legacy SDK Warning: qiskit<1.0 | Repo: rdguerrerom/ctrlq | Weight: 0.3x | PackedFiles: 1 | Order: import-topo]\n\n# === File: mole/molecule.py ===\nfrom qiskit.chemistry.drivers import PySCFDriver, UnitsType\nfrom qiskit.chemistry import FermionicOperator\nfrom qiskit.aqua.operators import Z2Symmetries\nfrom qiskit.aqua.operators import op_converter\nimport numpy,time\n\n\ndef h2(dist=0.75):\n    mol = PySCFDriver(atom=\n                      'H 0.0 0.0 0"
+    },
+    {
+      "id": "l2b_e1_arxiv:srtweezer/qldpc-atom-arcade:pack_0001",
+      "repo": "srtweezer/qldpc-atom-arcade",
+      "sdk_generation": "modern",
+      "recommended_weight": 1.2,
+      "packed_files": [
+        "ACCURACY-REVIEW.md",
+        "KNOWLEDGE.md",
+        "README.md"
+      ],
+      "preview": "# [Repo: srtweezer/qldpc-atom-arcade | SDK: stim | Weight: 1.2x | PackedFiles: 3 | Order: import-topo]\n\n# === File: ACCURACY-REVIEW.md ===\n# Accuracy review of `KNOWLEDGE.md`\n\nStep 2 of the build. Before any of the knowledge base was baked into a playable level, it\nwas put through an adversarial review designed to *find errors*, not to confirm the text.\n\n## Method\n\nSix auditors, one per domain — coding-theory ladder, lifted products, AOD physics "
+    }
+  ]
+}

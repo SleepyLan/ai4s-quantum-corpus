@@ -1,0 +1,298 @@
+{
+  "version": "4.0.0",
+  "owner": "eval-bench-auditor",
+  "updated_at_epoch_s": 1798103018.6,
+  "code_sha256": {
+    "pipeline/v4/decontam_v4.py": "a702fd8eed91f5aacce3e01639849bfd00221b05f42fb1d5daec169eef57c105",
+    "pipeline/v4/build_decontam_v4.py": "66f5717521084bcb514a9b78b94a20561db7b57616358a908340e74301cd1006",
+    "pipeline/v4/export_domain_index.py": "804caf5b07005a676492b721a69ca80619e4479d84ac56da65d0fd521876a078",
+    "pipeline/v4/mix_and_package_v4.py": "34053c28b290a4e0d07ccd18b3c1dc3d929a6bf19677c957f4deae0eba41db57",
+    "tests/test_v4_pipeline.py": "077fdee590d7485d55cf0a113ef416dbf29e19e410d8efb9111bf051f91f78eb"
+  },
+  "deliverable_1_decontam_v4": {
+    "status": "VERIFIER_PASS (#837)",
+    "json_path": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+    "json_sha256": "1b9cf822cf58c9336e47f3b3e545af14cd51342c2071e5ea893ec6edd5f8105a",
+    "gz_sha256": "dcf673232883f5515a2ca599f7913e55c37e3f8fe8928898533b5903a64b9d0a",
+    "heldout_bpb_path": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/eval_isolated_v4/heldout_arxiv_2026_bpb.jsonl.zst",
+    "heldout_bpb_sha256": "7e712ee81d67702dc1d9778fe2cee1839f47d95f449758156068e961e918b553",
+    "counts": {
+      "n_sources": 94,
+      "L1_blocked_arxiv_ids": 223,
+      "L1_blocked_title_hashes": 222,
+      "L1_blocked_repo_files": 188,
+      "L1_blocked_unique_filenames": 143,
+      "L1_blocked_feynman_stems": 47,
+      "L1_blocked_path_patterns": 38,
+      "L2_exact_hashes": 178394,
+      "L2_raw_sha256_hashes": 3223,
+      "L2_anchor80_hashes": 279487,
+      "L2_shingle_13gram_hashes": 2920717,
+      "L2_code_ast_hashes": 15867,
+      "L3_window16_hashes": 32393,
+      "L3_norm_seq_hashes": 3002,
+      "L4_wl_dag_hashes": 2932,
+      "L4_skeleton_hashes": 614,
+      "L4_legacy_circuit_hashes": 21695,
+      "L4_repo_cleaner_hashes": 3435,
+      "L5_spectral_hashes": 583,
+      "L5_heisenberg_hashes": 483
+    }
+  },
+  "deliverable_2_domain_exclusion_index": {
+    "status": "FINAL_V4_VERIFIER_PASS (#859)",
+    "json_path": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/domain_exclusion_index_v4.json",
+    "json_sha256": "00e4cc9d890adb19c03dfe059c2ced1d396a0c57367f982b76b66feb60c8ace2",
+    "gz_sha256": "9af9ad881f603fe1da6f37dd1b93f293a53f0166c01f8c521269be25ddbe1730",
+    "counts": {
+      "mode": "final_v4",
+      "flagship_112_count": 112,
+      "l1_arxiv_ids": 24432,
+      "l1_dois": 983,
+      "l1_title_hashes": 271224,
+      "quantum_domains": 44,
+      "l2_repo_names": 1760,
+      "quantum_package_imports": 98,
+      "exact_text_sha256": 340239,
+      "minhash_band_keys": 749143,
+      "ingested_shards": 16
+    },
+    "direct_json_aliases_present": [
+      "exact_sha256",
+      "l2_repos"
+    ]
+  },
+  "deliverable_3_qwen3_mixer": {
+    "status": "FINAL_ALL_22_SHARDS_PACKAGED_READY_FOR_VERIFIER",
+    "recipes_dir": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/recipes",
+    "stats_json": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/recipes/v4_exact_qwen3_stats.json",
+    "stats_sha256": "3526ee47271486b3a746bbce30da887b4dd862b128153aba238acb258452b89d",
+    "tokenizer": {
+      "path": "/HOME/scw6eep/run/yhj/quantum_cpt/models/qwen3-4b-base/tokenizer.json",
+      "mode": "tokenizers_rust",
+      "vocab_size": 151665,
+      "fim_tokens_verified": true,
+      "special_token_ids": {
+        "<|fim_prefix|>": 151659,
+        "<|fim_middle|>": 151660,
+        "<|fim_suffix|>": 151661,
+        "<|endoftext|>": 151643
+      }
+    },
+    "global_summary": {
+      "total_shards": 22,
+      "total_docs": 1420361,
+      "total_exact_qwen3_tokens": 3236508437,
+      "total_tokens_billions": 3.2365,
+      "total_sft_chat_tag_leaks": 0,
+      "total_post_cutoff_leaks": 0,
+      "float17_truncation_events": 0
+    },
+    "by_layer": {
+      "L0": {
+        "shards": 4,
+        "docs": 816671,
+        "exact_qwen3_tokens": 1037848329,
+        "utf8_mb": 4126.17
+      },
+      "L1": {
+        "shards": 12,
+        "docs": 310111,
+        "exact_qwen3_tokens": 705659049,
+        "utf8_mb": 2364.98
+      },
+      "L2": {
+        "shards": 4,
+        "docs": 15064,
+        "exact_qwen3_tokens": 147786267,
+        "utf8_mb": 531.76
+      },
+      "L3": {
+        "shards": 1,
+        "docs": 84260,
+        "exact_qwen3_tokens": 650842250,
+        "utf8_mb": 1013.68
+      },
+      "L4": {
+        "shards": 1,
+        "docs": 194255,
+        "exact_qwen3_tokens": 694372542,
+        "utf8_mb": 1275.94
+      }
+    },
+    "recipe_sha256": {
+      "tier_m_15b_comp_focus.json": "06d1a99034b2adf63b2c2d2cce46d5d7de185ea16bd8b93867cbd3b9d5e493b9",
+      "tier_m_15b_default.json": "60e5cf9709029e5a996b38c084534ec536882a92ce3275771a9134b1bc09c298",
+      "tier_m_15b_fim15.json": "57416b1cccf4c1ee8c2aa64a3613f9bd5073d58c2e0d18b54f3e58490dab6dbf",
+      "tier_s_3b_comp_focus.json": "d947c571e3acd1deb60793d00f97e02a268f7df9b03d615fda366e3cf68034b6",
+      "tier_s_3b_comp_focus_hardcap35.json": "32a9e8c0c512dfc0af31dd8bd44f6319069e1af7a1612c9658d09d7daba0c9d4",
+      "tier_s_3b_default.json": "07558e83f14b03bf1c19621953afea00d4257135eabe74c31615c58579b22d45",
+      "tier_s_3b_default_hardcap35.json": "b4b6c48f529a41ab20a3c28a539770cd0995bca11733175fc67fb12fa3276ba9",
+      "tier_s_3b_fim15.json": "3bf84a4b843a0e5d5db05af140f848bd3503c75f5650887190799d99c92389a8",
+      "tier_s_3b_fim15_hardcap35.json": "79c105c11a27decbcabc86d39d9abdfa43e567cbd385075ebcd970d0764c669e"
+    },
+    "recipe_summaries": {
+      "tier_m_15b_comp_focus": {
+        "target_B": 15.0,
+        "alloc_B": 4.7317,
+        "shortfall_B": 10.2683,
+        "max_feasible_B": 2.3549,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 1.0,
+          "L1": 3.0,
+          "L2": 3.0,
+          "L3": 1.8,
+          "L4": 1.8
+        },
+        "fim_enabled": false,
+        "fim_rate": 0.0
+      },
+      "tier_m_15b_default": {
+        "target_B": 15.0,
+        "alloc_B": 4.7317,
+        "shortfall_B": 10.2683,
+        "max_feasible_B": 2.2077,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 1.0,
+          "L1": 3.0,
+          "L2": 3.0,
+          "L3": 1.8,
+          "L4": 1.8
+        },
+        "fim_enabled": false,
+        "fim_rate": 0.0
+      },
+      "tier_m_15b_fim15": {
+        "target_B": 15.0,
+        "alloc_B": 4.7317,
+        "shortfall_B": 10.2683,
+        "max_feasible_B": 2.2077,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 1.0,
+          "L1": 3.0,
+          "L2": 3.0,
+          "L3": 1.8,
+          "L4": 1.8
+        },
+        "fim_enabled": true,
+        "fim_rate": 0.15
+      },
+      "tier_s_3b_comp_focus": {
+        "target_B": 3.0,
+        "alloc_B": 2.9032,
+        "shortfall_B": 0.0968,
+        "max_feasible_B": 2.3549,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 0.7735,
+          "L1": 1.8128,
+          "L2": 3.0,
+          "L3": 0.7836,
+          "L4": 1.0801
+        },
+        "fim_enabled": false,
+        "fim_rate": 0.0
+      },
+      "tier_s_3b_comp_focus_hardcap35": {
+        "target_B": 3.0,
+        "alloc_B": 3.0,
+        "shortfall_B": 0.0,
+        "max_feasible_B": 3.4483,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 0.7735,
+          "L1": 1.8128,
+          "L2": 3.5,
+          "L3": 0.7836,
+          "L4": 1.0801
+        },
+        "fim_enabled": false,
+        "fim_rate": 0.0
+      },
+      "tier_s_3b_default": {
+        "target_B": 3.0,
+        "alloc_B": 2.8732,
+        "shortfall_B": 0.1268,
+        "max_feasible_B": 2.2077,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 0.7735,
+          "L1": 2.5178,
+          "L2": 3.0,
+          "L3": 0.6453,
+          "L4": 0.8641
+        },
+        "fim_enabled": false,
+        "fim_rate": 0.0
+      },
+      "tier_s_3b_default_hardcap35": {
+        "target_B": 3.0,
+        "alloc_B": 3.0,
+        "shortfall_B": 0.0,
+        "max_feasible_B": 3.2328,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 0.7735,
+          "L1": 2.5178,
+          "L2": 3.5,
+          "L3": 0.6453,
+          "L4": 0.8641
+        },
+        "fim_enabled": false,
+        "fim_rate": 0.0
+      },
+      "tier_s_3b_fim15": {
+        "target_B": 3.0,
+        "alloc_B": 2.8732,
+        "shortfall_B": 0.1268,
+        "max_feasible_B": 2.2077,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 0.7735,
+          "L1": 2.5178,
+          "L2": 3.0,
+          "L3": 0.6453,
+          "L4": 0.8641
+        },
+        "fim_enabled": true,
+        "fim_rate": 0.15
+      },
+      "tier_s_3b_fim15_hardcap35": {
+        "target_B": 3.0,
+        "alloc_B": 3.0,
+        "shortfall_B": 0.0,
+        "max_feasible_B": 3.2328,
+        "ceilings_all_passed": true,
+        "max_epoch_by_layer": {
+          "L0": 0.7735,
+          "L1": 2.5178,
+          "L2": 3.5,
+          "L3": 0.6453,
+          "L4": 0.8641
+        },
+        "fim_enabled": true,
+        "fim_rate": 0.15
+      }
+    },
+    "fim15_live_verification": {
+      "sampled": 1500,
+      "fim_applied": 238,
+      "psm": 112,
+      "spm": 126,
+      "float17_preserved": 238,
+      "float17_broken": 0,
+      "special_tokens_single_id_ok": 238,
+      "special_tokens_bad": 0
+    },
+    "verified_domain_whitelist": true,
+    "float17_truncation_allowed": false
+  },
+  "tests": {
+    "local_pytest_v3_v4": "11/11 PASSED",
+    "remote_scw6eep_v4": "6/6 PASSED",
+    "zero_raw_nc_in_git": true
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "dataset": "l2a_flagship_pr_issues_t1",
+  "round": 2,
+  "output": "/Users/sleepylan/.gemini/antigravity/brain/d9569147-365d-4251-baee-cd5f6b7cda27/scratch/l2_out/l2a_flagship_pr_issues_t1.jsonl.zst",
+  "stats": {
+    "repos_with_items": 44,
+    "kept_docs": 7131,
+    "utf8_mb": 16.5,
+    "compressed_mb": 4.9,
+    "post_cutoff_2025_2026_docs": 5986,
+    "post_cutoff_share_pct": 83.94,
+    "type_counts": {
+      "Merged-PR": 4532,
+      "Issue": 2599
+    },
+    "trivial_lgtm_sections_stripped": 0,
+    "float_truncation_applied": false,
+    "decontam_hits_remaining": 0,
+    "drop_reasons": {
+      "decontam:L5": 2,
+      "dup_id": 506,
+      "decontam:L2": 2,
+      "decontam:L3": 1,
+      "minhash_near_dup": 1
+    },
+    "elapsed_s": 135.9
+  },
+  "per_repo_counts": {
+    "NVIDIA/cuda-quantum": 440,
+    "PennyLaneAI/pennylane": 417,
+    "munich-quantum-toolkit/core": 399,
+    "PennyLaneAI/catalyst": 398,
+    "Qiskit/qiskit": 375,
+    "Quantinuum/guppylang": 341,
+    "quantumlib/Cirq": 322,
+    "tqec/tqec": 317,
+    "Qiskit/qiskit-ibm-runtime": 297,
+    "QuEraComputing/kirin": 270,
+    "QuEraComputing/bloqade-circuit": 261,
+    "QuEraComputing/bloqade-lanes": 250,
+    "microsoft/qdk": 244,
+    "quantumlib/Qualtran": 236,
+    "Quantinuum/hugr": 235,
+    "Quantinuum/tket2": 216,
+    "Quantinuum/tket": 215,
+    "TeamGraphix/graphix": 181,
+    "Qiskit/rustworkx": 175,
+    "pasqal-io/Pulser": 172,
+    "zxcalc/pyzx": 163,
+    "PennyLaneAI/pennylane-lightning": 154,
+    "quantumlib/Stim": 109,
+    "quantumlib/qsim": 97,
+    "QuEraComputing/bloqade": 96,
+    "Qiskit/qiskit-aer": 75,
+    "Quantinuum/pytket-qiskit": 70,
+    "BQSKit/bqskit": 66,
+    "munich-quantum-toolkit/syrec": 54,
+    "zxcalc/quizx": 50,
+    "munich-quantum-toolkit/qecc": 46,
+    "Quantinuum/pytket-quantinuum": 45,
+    "munich-quantum-toolkit/qcec": 45,
+    "quantum-compiler/quartz": 41,
+    "munich-quantum-toolkit/qmap": 40,
+    "qec-codes/ldpc": 39,
+    "openqasm/openqasm": 33,
+    "oscarhiggott/PyMatching": 32,
+    "QuEraComputing/bloqade-analog": 31,
+    "quantumlib/Chromobius": 25,
+    "Qiskit/qiskit-obp": 23,
+    "munich-quantum-toolkit/ionshuttler": 16,
+    "Qiskit/qiskit-mpf": 12,
+    "Qiskit/qiskit-qasm3-import": 8
+  },
+  "inspected_samples": [
+    {
+      "id": "l2a_pr_issue:oscarhiggott/PyMatching:issue:102",
+      "repo": "oscarhiggott/PyMatching",
+      "date": "2024-07-25",
+      "type": "Issue",
+      "chars": 655,
+      "preview": "# [Repo: oscarhiggott/PyMatching | Type: Issue | Number: #102 | Date: 2024-07-25 | SDK: pymatching | PostCutoff: false]\n# Support Numpy v2\n\nThe recent release of [numpy v2](https://numpy.org/devdocs/release/2.0.0-notes.html) is not yet supported by pymatching.\n\nThis should have been fixable simply by updating the pybind11 submodule to [v2.12](https://github.com/pybind/pybind11/releases/tag/v2.12.0) or later, however this same pyind11 update also "
+    },
+    {
+      "id": "l2a_pr_issue:oscarhiggott/PyMatching:issue:187",
+      "repo": "oscarhiggott/PyMatching",
+      "date": "2026-10-01",
+      "type": "Issue",
+      "chars": 1583,
+      "preview": "# [Repo: oscarhiggott/PyMatching | Type: Issue | Number: #187 | Date: 2026-10-01 | SDK: pymatching | PostCutoff: true]\n# Proposal: a one-second robustness test (saturated priors, true model must not hurt)\n\nWould you be interested in a small, self-contained test for PyMatching's test suite?\n\nIt checks two things on a distance-3 rotated surface code memory circuit from `stim.Circuit.generated`, with one ancilla fully randomized for one round (prior"
+    },
+    {
+      "id": "l2a_pr_issue:quantum-compiler/quartz:merged-pr:207",
+      "repo": "quantum-compiler/quartz",
+      "date": "2025-02-07",
+      "type": "Merged-PR",
+      "chars": 655,
+      "preview": "# [Repo: quantum-compiler/quartz | Type: Merged-PR | Number: #207 | Date: 2025-02-07 | SDK: quartz | PostCutoff: false]\n# [verifier] Remove unused qubits when verifying transformation steps\n\nThis PR removes unused qubits when verifying transformation steps, so that we don't need to create 2^40 variables in the verifier if the circuit contains 40 qubits but only 2 or 3 qubits are used.\n\nThis PR also lets `CircuitSeq::get_permuted_seq` support redu"
+    },
+    {
+      "id": "l2a_pr_issue:PennyLaneAI/pennylane:merged-pr:9762",
+      "repo": "PennyLaneAI/pennylane",
+      "date": "2026-07-06",
+      "type": "Merged-PR",
+      "chars": 1388,
+      "preview": "# [Repo: PennyLaneAI/pennylane | Type: Merged-PR | Number: #9762 | Date: 2026-07-06 | SDK: pennylane>=0.40 | PostCutoff: true]\n# fix: patch `_primitive_bind_call` for `SymbolicOp` and `CompositeOp` and their subclasses to tolerate `Operator2` instances\n\n**Context:**\n\nDuring our work on the port PR (https://github.com/PennyLaneAI/pennylane/pull/9684), we discovered that several symbolic and composite operator classes cannot properly handle `Operat"
+    },
+    {
+      "id": "l2a_pr_issue:BQSKit/bqskit:merged-pr:221",
+      "repo": "BQSKit/bqskit",
+      "date": "2024-02-15",
+      "type": "Merged-PR",
+      "chars": 902,
+      "preview": "# [Repo: BQSKit/bqskit | Type: Merged-PR | Number: #221 | Date: 2024-02-15 | SDK: bqskit | PostCutoff: false]\n# Hash structure of only multi-qubit gates\n\nThe `hash_structure` function in the `SeedLayerGenerator` assigns a unique hash to each circuit structure. Due to possible mismatches between the 1Q gates used in seed circuits and the 1Q gates used in the internal `layer_gen`, synthesis may revisit the same structure many times.\n\nExample:\nA see"
+    },
+    {
+      "id": "l2a_pr_issue:QuEraComputing/bloqade-circuit:merged-pr:218",
+      "repo": "QuEraComputing/bloqade-circuit",
+      "date": "2025-05-02",
+      "type": "Merged-PR",
+      "chars": 628,
+      "preview": "# [Repo: QuEraComputing/bloqade-circuit | Type: Merged-PR | Number: #218 | Date: 2025-05-02 | SDK: bloqade-circuit/kirin | PostCutoff: true]\n# Add a simple circuit fidelity analysis pass\n\n## Technical Discussion 1\n@david-pl The issue is that you are trying to use the `qasm2.main` dialect with the noise which isn't supported because we need `ilist`. if you use `qasm2.extended` it will actually execute beyond `ilist.New`. Also by default the analys"
+    },
+    {
+      "id": "l2a_pr_issue:quantumlib/Qualtran:merged-pr:1718",
+      "repo": "quantumlib/Qualtran",
+      "date": "2025-09-26",
+      "type": "Merged-PR",
+      "chars": 450,
+      "preview": "# [Repo: quantumlib/Qualtran | Type: Merged-PR | Number: #1718 | Date: 2025-09-26 | SDK: qualtran | PostCutoff: true]\n# Add `GF2MulMBUC` Bloq\n\nAdd Bloq for measurement based uncomputation of GF2 Multiplication circuits. The `Parity` bloq added to compute the parity of input bits should be generalized into a more general `CtrlSpec` that takes a bunch of control registers and uses their parity to control the operation. I'll open a new issue for it."
+    },
+    {
+      "id": "l2a_pr_issue:munich-quantum-toolkit/qmap:merged-pr:1163",
+      "repo": "munich-quantum-toolkit/qmap",
+      "date": "2026-09-11",
+      "type": "Merged-PR",
+      "chars": 470,
+      "preview": "# [Repo: munich-quantum-toolkit/qmap | Type: Merged-PR | Number: #1163 | Date: 2026-09-11 | SDK: mqt-qmap | PostCutoff: true]\n# ⬆️ Update workflows to v2.4.1\n\n## Description\n\n🤖 *AI text below* 🤖\n\nUpdate `munich-quantum-toolkit/workflows` to `v2.4.1`, with full commit SHA pins.\n\nCap MQT Core updates at major version 3 and remove the incompatible `update-to-head` option.\n\n## AI notice\n\nThis PR and its contents were created with the assistance of GP"
+    },
+    {
+      "id": "l2a_pr_issue:PennyLaneAI/pennylane-lightning:merged-pr:1190",
+      "repo": "PennyLaneAI/pennylane-lightning",
+      "date": "2025-06-30",
+      "type": "Merged-PR",
+      "chars": 1563,
+      "preview": "# [Repo: PennyLaneAI/pennylane-lightning | Type: Merged-PR | Number: #1190 | Date: 2025-06-30 | SDK: pennylane-lightning | PostCutoff: true]\n# LK-MPI documentation update\n\n### Before submitting\n\nPlease complete the following checklist when submitting a PR:\n\n      If you've fixed a bug or added code that should be tested, add a test to the\n      [`tests`](../tests) directory!\n\n      If you do make documentation changes, make sure that the docs bui"
+    },
+    {
+      "id": "l2a_pr_issue:quantumlib/Stim:merged-pr:1131",
+      "repo": "quantumlib/Stim",
+      "date": "2026-10-27",
+      "type": "Merged-PR",
+      "chars": 1539,
+      "preview": "# [Repo: quantumlib/Stim | Type: Merged-PR | Number: #1131 | Date: 2026-10-27 | SDK: stim | PostCutoff: true]\n# Fix various typos and bugs found by automated analysis\n\n- Fix `stim.FlipSimulator.broadcast_pauli_errors` missing shots when `batch_size % 64 != 0`\n- Fix `stim.FlipSimulator.broadcast_pauli_errors` treating `p=0` as if it were `p=1`\n- Fix build_clang ci actions not forcing clang\n- Fix `CircuitErrorLocation::is_simpler_than` comparing an"
+    },
+    {
+      "id": "l2a_pr_issue:Qiskit/qiskit:issue:15868",
+      "repo": "Qiskit/qiskit",
+      "date": "2026-03-24",
+      "type": "Issue",
+      "chars": 2269,
+      "preview": "# [Repo: Qiskit/qiskit | Type: Issue | Number: #15868 | Date: 2026-03-24 | SDK: qiskit>=2.0 | PostCutoff: true]\n# Remove redundant PBC rotations before measure\n\nAnalogous to `RemoveDiagonalBeforeMeasure` we can remove `PauliProductRotation`s preceding a `PauliProductMeasurement` if they commute, since it doesn't affect the measurement outcome and shifts the post measurement state by a global phase which is not preserved throughout the measurement"
+    },
+    {
+      "id": "l2a_pr_issue:NVIDIA/cuda-quantum:merged-pr:5760",
+      "repo": "NVIDIA/cuda-quantum",
+      "date": "2026-10-29",
+      "type": "Merged-PR",
+      "chars": 854,
+      "preview": "# [Repo: NVIDIA/cuda-quantum | Type: Merged-PR | Number: #5760 | Date: 2026-10-29 | SDK: cuda-quantum/quake | PostCutoff: true]\n# [CI] Don't build cudaq.logical when the runtime wheel is missing\n\nbuild_logical_wheel ran under !cancelled() and checked only that the devel wheel was available. When the runtime wheel build failed, its artifact_name output was empty, so cudaq_logical_build.yml passed an empty name to download-artifact, which then down"
+    },
+    {
+      "id": "l2a_pr_issue:quantumlib/Qualtran:merged-pr:1409",
+      "repo": "quantumlib/Qualtran",
+      "date": "2024-09-24",
+      "type": "Merged-PR",
+      "chars": 584,
+      "preview": "# [Repo: quantumlib/Qualtran | Type: Merged-PR | Number: #1409 | Date: 2024-09-24 | SDK: qualtran | PostCutoff: false]\n# Update Bartiq demo to work with version 0.6.0\n\nThis PR contains changes necessary for Baritq demo to work with Bartiq 0.6.0, which we plan to release soon.\n\n## Technical Discussion 1\n@mpharrigan – could you please make another PR to fix `qref==0.7.0` and `bartiq==0.6.0` to avoid issues with future releases?\n\n## Technical Discus"
+    },
+    {
+      "id": "l2a_pr_issue:PennyLaneAI/catalyst:merged-pr:2982",
+      "repo": "PennyLaneAI/catalyst",
+      "date": "2026-07-14",
+      "type": "Merged-PR",
+      "chars": 1510,
+      "preview": "# [Repo: PennyLaneAI/catalyst | Type: Merged-PR | Number: #2982 | Date: 2026-07-14 | SDK: catalyst/mlir | PostCutoff: true]\n# Add symbolic_array function\n\n**Context:**\n\nFor dry-runs and resource estimation, sometimes we will only have abstract information about the inputs, such as shape and dtype for the array input.  While the explicit inputs to the qnode can handle these conversions, we currently can't handle them inside the qnode. This just ad"
+    },
+    {
+      "id": "l2a_pr_issue:Qiskit/qiskit:merged-pr:16775",
+      "repo": "Qiskit/qiskit",
+      "date": "2026-09-02",
+      "type": "Merged-PR",
+      "chars": 2099,
+      "preview": "# [Repo: Qiskit/qiskit | Type: Merged-PR | Number: #16775 | Date: 2026-09-02 | SDK: qiskit>=2.0 | PostCutoff: true]\n# Implement `Drop` for `SymbolExpr` iteratively\n\nThe derived `Drop` impl is naturally recursive, which will take a long time and overflow the stack for deeply nested expressions. Instead, we do an iterative depth-first post-order traversal of any tree of `Binary` nodes, dropping the children and following temporary backrefs back up "
+    },
+    {
+      "id": "l2a_pr_issue:Qiskit/rustworkx:merged-pr:1637",
+      "repo": "Qiskit/rustworkx",
+      "date": "2026-07-20",
+      "type": "Merged-PR",
+      "chars": 6175,
+      "preview": "# [Repo: Qiskit/rustworkx | Type: Merged-PR | Number: #1637 | Date: 2026-07-20 | SDK: rustworkx | PostCutoff: true]\n# Fix graphviz_draw return type annotation and docstring (PIL.Image -> PIL.Image.Image)\n\n## Summary\n\n`graphviz_draw` was annotated and documented as returning the **`PIL.Image` module** instead of the **`PIL.Image.Image` class**. This fixes the runtime annotation and the docstring, and adds regression tests.\n\nFixes #1357.\n\n## Root c"
+    },
+    {
+      "id": "l2a_pr_issue:tqec/tqec:merged-pr:891",
+      "repo": "tqec/tqec",
+      "date": "2026-04-02",
+      "type": "Merged-PR",
+      "chars": 1146,
+      "preview": "# [Repo: tqec/tqec | Type: Merged-PR | Number: #891 | Date: 2026-04-02 | SDK: tqec | PostCutoff: true]\n# Add fixed boundary tests\n\n* Add tests for involved methods\n* Add `# pragma: no cover` comments to simple methods\n* Coverage now at 90%\n\n## Technical Discussion 1\n> Not sure if asserting the lengths is enough, but something is better than nothing.\n\nI agree, I was mostly adding these as a starting point. Some of these can probably be combined in"
+    },
+    {
+      "id": "l2a_pr_issue:quantumlib/Qualtran:merged-pr:1327",
+      "repo": "quantumlib/Qualtran",
+      "date": "2024-08-21",
+      "type": "Merged-PR",
+      "chars": 2372,
+      "preview": "# [Repo: quantumlib/Qualtran | Type: Merged-PR | Number: #1327 | Date: 2024-08-21 | SDK: qualtran | PostCutoff: false]\n# Make `Identity` an `n` qubit bloq\n\nfixes #1207\n\n- `Identity` now accepts a `bitsize`, and has a single register `q` of `QAny(bitsize)`.\n- `Identity(n).controlled(m)` is `Identity(n + m)`.\n\nmore discussion: https://github.com/quantumlib/Qualtran/pull/1322#issuecomment-2299989824\n\n## Technical Discussion 1\nI'm still a little conf"
+    },
+    {
+      "id": "l2a_pr_issue:Qiskit/qiskit-ibm-runtime:merged-pr:3526",
+      "repo": "Qiskit/qiskit-ibm-runtime",
+      "date": "2026-10-27",
+      "type": "Merged-PR",
+      "chars": 722,
+      "preview": "# [Repo: Qiskit/qiskit-ibm-runtime | Type: Merged-PR | Number: #3526 | Date: 2026-10-27 | SDK: qiskit>=2.0,runtime-v2 | PostCutoff: true]\n# Reintroduce and fix flaky `test_noise_learning_with_noise_injection`\n\n### Summary\n`test_noise_learning_with_noise_injection` was discovered to be flaky and through investigation the reason is most likely due to sampling effects. Rather than increasing the number of shots which will slow down the test we inste"
+    },
+    {
+      "id": "l2a_pr_issue:quantumlib/Qualtran:merged-pr:1373",
+      "repo": "quantumlib/Qualtran",
+      "date": "2024-09-30",
+      "type": "Merged-PR",
+      "chars": 487,
+      "preview": "# [Repo: quantumlib/Qualtran | Type: Merged-PR | Number: #1373 | Date: 2024-09-30 | SDK: qualtran | PostCutoff: false]\n# Flatten nested controls in `ControlledViaAnd`\n\nOverride `ControlledViaAnd.get_ctrl_system` so that `ControlledViaAnd(bloq, spec1).controlled(spec2)` now returns `ControlledViaAnd(bloq, spec)` where `spec` is the sequence of `spec1, spec2`.\n\n## Technical Discussion 1\nadd a test and ideally a little demo to the doc notebook.\n\nals"
+    },
+    {
+      "id": "l2a_pr_issue:munich-quantum-toolkit/qcec:merged-pr:1021",
+      "repo": "munich-quantum-toolkit/qcec",
+      "date": "2026-08-14",
+      "type": "Merged-PR",
+      "chars": 964,
+      "preview": "# [Repo: munich-quantum-toolkit/qcec | Type: Merged-PR | Number: #1021 | Date: 2026-08-14 | SDK: mqt-qcec | PostCutoff: true]\n# ➕ Depend on `nlohmann_json` directly\n\n## Description\n\n🤖 *AI text below* 🤖\n\nMQT QCEC exposes `nlohmann::json` throughout its own public API — `Configuration::json`, `EquivalenceCheckingManager::Results`, and the `json` hooks on the equivalence checkers — but never declared or linked the dependency. That only worked becaus"
+    },
+    {
+      "id": "l2a_pr_issue:QuEraComputing/bloqade-circuit:merged-pr:711",
+      "repo": "QuEraComputing/bloqade-circuit",
+      "date": "2026-04-01",
+      "type": "Merged-PR",
+      "chars": 9229,
+      "preview": "# [Repo: QuEraComputing/bloqade-circuit | Type: Merged-PR | Number: #711 | Date: 2026-04-01 | SDK: bloqade-circuit/kirin | PostCutoff: true]\n# feat: qasm3 module\n\n## Add OpenQASM 3.0 support\n\nThis PR adds a complete OpenQASM 3.0 workflow to bloqade-circuit: parsing, IR construction, emission, and conversion to squin.\n\n### What's included\n\n**QASM3 dialect definitions** (`src/bloqade/qasm3/dialects/`)\n- `core` — quantum/classical register operation"
+    },
+    {
+      "id": "l2a_pr_issue:munich-quantum-toolkit/core:issue:1427",
+      "repo": "munich-quantum-toolkit/core",
+      "date": "2026-01-08",
+      "type": "Issue",
+      "chars": 5116,
+      "preview": "# [Repo: munich-quantum-toolkit/core | Type: Issue | Number: #1427 | Date: 2026-01-08 | SDK: mqt-core | PostCutoff: true]\n# 🐛 MLIR - Fix one-use for modifiers in `QCO`\n\n### Problem Statement\n\nCurrently, the modifiers (specifically `CtrlOp`) in the `QCO` dialect accept the target qubits as its arguments and the same `mlir::Value`s are then used as operands for the operation contained in the modifier. This is a theoretical violation against the one"
+    },
+    {
+      "id": "l2a_pr_issue:Quantinuum/tket2:merged-pr:1783",
+      "repo": "Quantinuum/tket2",
+      "date": "2026-07-10",
+      "type": "Merged-PR",
+      "chars": 1221,
+      "preview": "# [Repo: Quantinuum/tket2 | Type: Merged-PR | Number: #1783 | Date: 2026-07-10 | SDK: tket2/hugr | PostCutoff: true]\n# feat: Metadata propagation policies for `ReplaceTypes`\n\nThis PR adds  `tket::passes::replace_types::MetadataPropagationPolicy`, which defines how metadata is handled when a node is replaced with a container by `LinkedHugr` or `CompoundOp`. This is motivated by and fixes #1651.\n\nEach `ReplaceTypes` pass has exactly one associated "
+    },
+    {
+      "id": "l2a_pr_issue:QuEraComputing/bloqade-lanes:merged-pr:839",
+      "repo": "QuEraComputing/bloqade-lanes",
+      "date": "2026-07-28",
+      "type": "Merged-PR",
+      "chars": 487,
+      "preview": "# [Repo: QuEraComputing/bloqade-lanes | Type: Merged-PR | Number: #839 | Date: 2026-07-28 | SDK: bloqade-lanes | PostCutoff: true]\n# build: bump development version to 0.12.0-dev\n\nBumps the workspace and Python package to the next development version now that `release-0-11` is cut.\n\n- `Cargo.toml` workspace version → `0.12.0-dev`\n- `pyproject.toml` version → `0.12.0-dev`\n- `uv.lock` synced (`bloqade-lanes==0.12.0.dev0`)\n\n🤖 Generated with [Claude "
+    }
+  ]
+}

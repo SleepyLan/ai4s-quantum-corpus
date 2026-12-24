@@ -1,0 +1,90 @@
+{
+  "dataset": "l1b_pdf_lectures",
+  "stage": "cpt",
+  "ocr_engine": "opendatalab/MinerU2.5-2509-1.2B (100% GPU visual OCR, zero pdftotext/PyPDF2)",
+  "timestamp": "2026-12-24T05:02:08Z",
+  "decontam_index": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+  "output_files": {
+    "tier2_research_sa": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/L1_literature/l1b_pdf_lectures_t2.jsonl.zst"
+  },
+  "summary": {
+    "source_pdfs_ocr_verified": 61,
+    "total_pages_visually_ocr": 4642,
+    "kept_docs_total": 642,
+    "tier1_docs": 0,
+    "tier2_docs": 642,
+    "tier1_utf8_mb": 0.0,
+    "tier2_utf8_mb": 12.18,
+    "total_utf8_mb": 12.18,
+    "decontam_hits_remaining": 0,
+    "nc_nd_docs_remaining": 0,
+    "l1a_arxiv_overlap_remaining": 0,
+    "pua_or_repl_rate_after": 0.0,
+    "math_blocks_total": 88527,
+    "math_brace_imbalance_rate": 2e-05
+  },
+  "by_tier": {
+    "Tier-L1-QComputing": 282,
+    "Tier-L1-QCompilation": 4,
+    "Tier-L1-Quantum": 356
+  },
+  "by_license": {
+    "tier2_research_sa:academic-open-lecture-notes": 642
+  },
+  "by_repo": {
+    "University of Oregon": 208,
+    "University of Cambridge (DAMTP)": 148,
+    "Caltech": 90,
+    "University of Maryland / Perimeter Institute": 61,
+    "Carnegie Mellon University": 51,
+    "University of Maryland": 34,
+    "University of Texas at Austin": 29,
+    "University of Waterloo (IQC)": 17,
+    "UC Berkeley": 4
+  },
+  "by_year": {
+    "2026": 74,
+    "2025": 51,
+    "2024": 357,
+    "2022": 39,
+    "2019": 4,
+    "2018": 1,
+    "2017": 1,
+    "2015": 74,
+    "2011": 19,
+    "2009": 3,
+    "2004": 7,
+    "2001": 8,
+    "1998": 4
+  },
+  "drop_reasons": {
+    "restricted_nc_or_nd_in_pdf_text": 2,
+    "decontam:L2:shingle_13gram_hits>=2": 1,
+    "exact_or_pref250_dup": 13,
+    "decontam:win:L2:shingle_13gram_hits>=2": 1
+  },
+  "sample_ids": [
+    "l1b:aaronson:qclec_v2#ch01",
+    "l1b:aaronson:qclec_v2#ch02",
+    "l1b:aaronson:qclec_v2#ch03",
+    "l1b:aaronson:qclec_v2#ch04",
+    "l1b:aaronson:qclec_v2#ch05",
+    "l1b:aaronson:qclec_v2#ch06",
+    "l1b:aaronson:qclec_v2#ch07",
+    "l1b:aaronson:qclec_v2#ch08",
+    "l1b:aaronson:qclec_v2#ch09",
+    "l1b:aaronson:qclec_v2#ch10",
+    "l1b:aaronson:qclec_v2#ch11",
+    "l1b:aaronson:qclec_v2#ch12",
+    "l1b:aaronson:qclec_v2#ch13",
+    "l1b:aaronson:qclec_v2#ch14",
+    "l1b:aaronson:qclec_v2#ch15"
+  ],
+  "decontam_index_sha256": "1b9cf822cf58c9336e47f3b3e545af14cd51342c2071e5ea893ec6edd5f8105a",
+  "decontam_mode": "full_doc + overlapping_16kb_stride1_windows",
+  "output_sha256": {
+    "l1b_pdf_lectures_t2.jsonl.zst": "02c708ade591369eed37d50aaaf3cc37333862a6964981c616fe109d33983169"
+  },
+  "manual_inspected_chapters": 16,
+  "compute_cluster": "para-5090-N50R5-scvi356 (RTX 5090 32GB, vLLM MinerU2.5-2509-1.2B visual OCR)"
+}

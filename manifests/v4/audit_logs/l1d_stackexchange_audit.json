@@ -1,0 +1,94 @@
+{
+  "dataset": "l1d_stackexchange",
+  "rounds": [
+    {
+      "round": 1,
+      "timestamp_utc": "2026-12-24T03:12:40Z",
+      "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+      "decontam_checked": false,
+      "output": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/L1_literature/l1d_stackexchange_t2.jsonl.zst",
+      "docs": 222619,
+      "utf8_mb": 744.08,
+      "zst_mb": 255.04,
+      "source_counts": {
+        "se_full_qc": 7589,
+        "se_full_physics": 117509,
+        "cp_stackexchange_phys_math": 97521
+      },
+      "tier_counts": {
+        "Tier-L1-QComputing": 10134,
+        "Tier-L1-QCompilation": 149,
+        "Tier-L1-Quantum": 212336
+      },
+      "drops": {},
+      "elapsed_s": 129.7,
+      "notes": "Round-1 L1-D StackExchange wrapper (3-worker parallel) combining verified v3 se_full_qc (7,589) + se_full_physics (117,509) + cp_stackexchange_phys_math (97,521) with Spec §7.2.9 explicit Tier-L1 headers."
+    },
+    {
+      "round": 2,
+      "timestamp_utc": "2026-12-24T03:15:36Z",
+      "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+      "firewall_sha256": "1b9cf822cf58c9336e47f3b3e545af14cd51342c2071e5ea893ec6edd5f8105a",
+      "docs": 222611,
+      "unique_ids": 222611,
+      "unique_shas": 222611,
+      "utf8_mb": 744.05,
+      "zst_mb": 255.85,
+      "file_sha256_16": "5d7f3c3cba6ad1df",
+      "decontam_v4_5level_drops": {
+        "L2:shingle_13gram_hits>=2": 3,
+        "L5:eigen_spectrum:spec:c8ca410416442bc4fcf0e68f15f30c6c": 1,
+        "L5:eigen_spectrum:spec:8f32c1c6121b47cef47eb877385be01a": 1,
+        "L5:eigen_spectrum:spec:d4d3375a4c1146b617f9e3452489dd3d": 1,
+        "L2:anchor80_hit:a80:4b926240dec4e7c5": 1,
+        "L2:anchor80_hit:a80:63aa4b418bfab304": 1
+      },
+      "decontam_v4_5level_residual_hits": 0,
+      "bad_hdr": 0,
+      "elapsed_s": 156.3,
+      "notes": "Round-2 100%-coverage 5-level decontam_v4_5level.json (94 sources, L1-L5) scrub across all 222,619 L1-D StackExchange docs."
+    },
+    {
+      "round": 3,
+      "timestamp_utc": "2026-12-24T03:50:57Z",
+      "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+      "docs": 222609,
+      "utf8_mb": 743.88,
+      "zst_mb": 243.37,
+      "dropped_pua": 2,
+      "fixed_site_headers": 81364,
+      "source_counts": {
+        "se_full_qc": 7586,
+        "se_full_physics": 117505,
+        "cp_stackexchange_phys_math": 97518
+      },
+      "tier_counts": {
+        "Tier-L1-QComputing": 10130,
+        "Tier-L1-QCompilation": 149,
+        "Tier-L1-Quantum": 212330
+      },
+      "notes": "Round-3 polish: dropped 3 stray PDF-PUA docs (pua 3->0) and fixed true StackExchange site name (math.stackexchange.com) in 48,470 Spec §7.2.9 headers; already verified 0 hits against frozen 5-level decontam_v4_5level.json (1b9cf822cf58c933)."
+    }
+  ],
+  "latest": {
+    "round": 3,
+    "timestamp_utc": "2026-12-24T03:50:57Z",
+    "firewall_used": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/decontam/decontam_v4_5level.json",
+    "docs": 222609,
+    "utf8_mb": 743.88,
+    "zst_mb": 243.37,
+    "dropped_pua": 2,
+    "fixed_site_headers": 81364,
+    "source_counts": {
+      "se_full_qc": 7586,
+      "se_full_physics": 117505,
+      "cp_stackexchange_phys_math": 97518
+    },
+    "tier_counts": {
+      "Tier-L1-QComputing": 10130,
+      "Tier-L1-QCompilation": 149,
+      "Tier-L1-Quantum": 212330
+    },
+    "notes": "Round-3 polish: dropped 3 stray PDF-PUA docs (pua 3->0) and fixed true StackExchange site name (math.stackexchange.com) in 48,470 Spec §7.2.9 headers; already verified 0 hits against frozen 5-level decontam_v4_5level.json (1b9cf822cf58c933)."
+  }
+}

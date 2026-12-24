@@ -1,0 +1,279 @@
+{
+  "dataset": "l0_stem_en_t1",
+  "output_path": "/HOME/scw6eep/run/yhj/ai4s_corpus_v4/L0_replay/l0_stem_en_t1.jsonl.zst",
+  "output_sha256": "4347021c433137be",
+  "domain_exclusion_index_sha256": "00e4cc9d890adb19",
+  "in_docs": 91552,
+  "kept_docs": 39044,
+  "utf8_mb": 912.2,
+  "compressed_mb": 263.47,
+  "qwen3_tokens_est": 204376065,
+  "long_8k_plus_docs": 7332,
+  "long_8k_plus_token_pct": 42.48,
+  "subsource_docs": {
+    "l0_stem_en_pes2o": 30306,
+    "l0_stem_en_fineweb_edu": 7078,
+    "l0_stem_en_essential_web": 1660
+  },
+  "subsource_utf8_mb": {
+    "l0_stem_en_pes2o": 841.57,
+    "l0_stem_en_fineweb_edu": 54.07,
+    "l0_stem_en_essential_web": 16.56
+  },
+  "drops": {
+    "domain_idx:domain_first:stim_qec_syntax": 54,
+    "domain_idx:domain_first:l1_title_hash": 43,
+    "over_32k_ctx_cap": 61,
+    "global_prefix250_dup": 199,
+    "prose_nc_body": 3,
+    "domain_idx:domain_first:minhash_lsh_hits=2": 1,
+    "domain_idx:domain_first:minhash_lsh_hits=4": 1,
+    "essential_low_stem_density": 31939,
+    "essential_forum_support_junk": 20187,
+    "essential_offtopic": 20
+  },
+  "decontam_hits_remaining": 0,
+  "elapsed_s": 955.9,
+  "inspected_samples": [
+    {
+      "id": "l0_stem_en:fineweb:<urn:uuid:2eb19b21-4f2b-4e46-9b80-a55059408cd2>",
+      "source": "l0_stem_en_fineweb_edu",
+      "license_raw": "odc-by",
+      "chars": 3925,
+      "preview_head": "By Ernesto Salcedo, PhD\nEarl and Wim write \"Is there an easy to understand schematic/diagram of how the brain processes scent/odor and what signals are involved? And when the brain stops perceiving odors (bad or good), what's happening?\"\nDear Earl and Wim,\nSmell is complex and fascinating, and I've been getting lots of",
+      "preview_tail": "or their achievements in olfactory research. The image shown above is from those references pages.\n~Dr. Salcedo, Resident Olfaction Expert of the Blue Tongue Blog\nBack to Main Page"
+    },
+    {
+      "id": "l0_stem_en:pes2o:228890886",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 22764,
+      "preview_head": "Fast Search Method Based on Vector Quantization for Raman Spectroscopy Identiﬁcation\n\n: In spectroscopy, matching a measured spectrum to a reference spectrum in a large database is often computationally intensive. To solve this problem, we propose a novel fast search algorithm that ﬁnds the most similar spectrum in the",
+      "preview_tail": " can be used appropriately. We expect that the proposed method and its variants will be a promising alternative to the spectral search problems in the above-mentioned applications."
+    },
+    {
+      "id": "l0_stem_en:pes2o:212500128",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 18695,
+      "preview_head": "Soliton-Like Spherical Symmetric Solutions of the Nonlinear Spinor Field equations in General Relativity\n\nIn this research work, we opt for the static spherical symmetric metric. Thus, taking into account the own gravitational field of elementary particles, we have obtained exact static spheric symmetric solutions of t",
+      "preview_tail": "arge and the total spin are finite quantities. The following paper will deal with the nonlinear spinor field equations of the invariant I T = S 2 − P 2 in the gravitational theory."
+    },
+    {
+      "id": "l0_stem_en:pes2o:227061906",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 43154,
+      "preview_head": "Electricity Price Forecasting for Cloud Computing Using an Enhanced Machine Learning Model\n\nCloud computing is rapidly taking over the information technology industry because it makes computing a lot easier without worries of buying the physical hardware needed for computations, rather, these services are hosted by com",
+      "preview_tail": "works will be other dimensions of extension. Additionally, clustering may help to identify a lower error of spikes and then Figure our missed/undesired spike error on the forecast."
+    },
+    {
+      "id": "l0_stem_en:pes2o:246699633",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 22428,
+      "preview_head": "Electron Thermalization and Electrostatic Turbulence Caused by Flow Reversal in Dipolarizing Flux Tubes\n\nDuring magnetic reconnection in Earth’s magnetotail, a dipolarizing flux tube (DFT) is formed and carries large amounts of energy toward the Earth to produce the aurora. Electrons inside the entire DFT are generally",
+      "preview_tail": " turbulence in each frequency band; (d), (h) correlation analysis result between Q in each energy range and the PSD of the parallel electrostatic turbulence in each frequency band."
+    },
+    {
+      "id": "l0_stem_en:pes2o:139828744",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 18231,
+      "preview_head": "Rapid growth of zinc oxide nanobars in presence of electric field by physical vapor deposition\n\nIn this contribution, electric field has some effects to increase growth for specific time duration on zinc oxide (ZnO) nanobars. First, the zinc (Zn) thin film has been prepared by 235,000 V/m electric field assisted physic",
+      "preview_tail": "hat this method is good for Schottky contacts or surgical instruments. Recent studies on ZnO compounds raise new questions which will undoubtedly be scrutinized in the near future."
+    },
+    {
+      "id": "l0_stem_en:pes2o:109330947",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 37351,
+      "preview_head": "Wear phenomena of grinding wheels with sol–gel alumina abrasive grains and glass–ceramic vitrified bond during internal cylindrical traverse grinding of 100Cr6 steel\n\nThis article presents the results from a traverse internal cylindrical grinding process conducted using grinding wheels with sol–gel alumina abrasive gra",
+      "preview_tail": "hedding of the oxide layer and the plastically deformed grain layer, as well as to the revealing of the crystals' sharp edges, located below the plastically deformed surface layer."
+    },
+    {
+      "id": "l0_stem_en:fineweb:<urn:uuid:e6644163-f1da-4e74-b3a9-9c87f2288589>",
+      "source": "l0_stem_en_fineweb_edu",
+      "license_raw": "odc-by",
+      "chars": 1229,
+      "preview_head": "View your list of saved words. (You can log in using Facebook.)\n: to make (something) smaller in size, amount, number, etc.\n: to cause (someone) to be in a specified state or condition\n: to cause (something) to be in a specified form by breaking it, burning it, etc.\nFull Definition of REDUCE\na: to draw together or caus",
+      "preview_tail": "r more electrons to (an atom or ion or molecule)\n: to become diminished or lessened; especially: to lose weight by dieting\n: to become reduced <ferrous iron reduces to ferric iron>"
+    },
+    {
+      "id": "l0_stem_en:pes2o:125458067",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 19898,
+      "preview_head": "Checking identifiability of covariance parameters in linear mixed effects models\n\nABSTRACT To build a linear mixed effects model, one needs to specify the random effects and often the associated parametrized covariance matrix structure. Inappropriate specification of the structures can result in the covariance paramete",
+      "preview_tail": " develop a way of model identifiability checking prior to any model fitting. We derive necessary and sufficient conditions of identifiability and the approach is easy to implement."
+    },
+    {
+      "id": "l0_stem_en:pes2o:247942856",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 70426,
+      "preview_head": "Testing tests before testing data: an untold tale of compound events and binary dependence\n\nIn any statistical investigation, we deal with the applications of probability theory to real problems, and the conclusions are inferences based on observations. To obtain plausible inferences, statistical analysis requires care",
+      "preview_tail": "xceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons. org/licenses/by/4.0/."
+    },
+    {
+      "id": "l0_stem_en:fineweb:<urn:uuid:b8b69415-976f-4ca7-8459-af651b594acf>",
+      "source": "l0_stem_en_fineweb_edu",
+      "license_raw": "odc-by",
+      "chars": 8009,
+      "preview_head": "Prototype of the German 120 mm-armed version, identifiable by the large fume extractor on the gun barrel.\n|Type||Main battle tank|\n|Place of origin|| United States|\nThe MBT-70 was a 1960s joint German -U.S.-project to develop a new main battle tank using a number of advanced design features. It used a kneeling suspensi",
+      "preview_tail": "or materials and the use of a gas turbine engine.\n|Wikimedia Commons has media related to MBT-70.|\n|This page uses Creative Commons Licensed content from Wikipedia (view authors).|"
+    },
+    {
+      "id": "l0_stem_en:pes2o:187210171",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 9530,
+      "preview_head": "Study on Key Techniques of Dynamic Text Recognition System\n\nKey techniques on dynamic text recognition system are studied in this paper. Rectangularization algorithm is adopted for text localization. Vertical projection based on a priori knowledge is used to achieve twice character segmentation. Coarse mesh feature and",
+      "preview_tail": "his paper can be used in the field of dynamic text recognition, such as logistics, banking, postal service, oil pipe pole identification, etc., and has broad application prospects."
+    },
+    {
+      "id": "l0_stem_en:pes2o:135927803",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 13148,
+      "preview_head": "Influence of metal inserts with microformed edges on subsequent injection assembly moulding for media tight electronic systems\n\nRecently, there is rising demand of electronic systems with functional density for industrial and automotive applications. Those components, which are typically manufactured by overmoulding bl",
+      "preview_tail": " for blanked parts. Based on thermo-mechanical FE-simulation it can be shown that the stress within the polymer can be reduced by half due to rounded edges compared to sharp edges."
+    },
+    {
+      "id": "l0_stem_en:pes2o:54818868",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 24400,
+      "preview_head": "Wear-Resistant Nanostructured Sol-Gel Coatings for Functional Applications\n\nImprovement of the wear resistance of functional surfaces is crucial in order to facilitate a variety of practical applications, such as self-cleaning or anti-fogging. This especially holds for functional surface nanostructures, whose tops can ",
+      "preview_tail": "lighted.\n\nFigure 10 :\nFigure 10: Water drop on sample #5 after applying a hydrophobic top layer (a) before applied wear, (b) after 100 cycles of wear, (c) after 150 cycles of wear."
+    },
+    {
+      "id": "l0_stem_en:pes2o:260393490",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 34216,
+      "preview_head": "Maximum Correntropy Square-Root Cubature Kalman Filter with State Estimation for Distributed Drive Electric Vehicles\n\n: For nonlinear systems, both the cubature Kalman filter (CKF) and square-root cubature Kalman filter (SCKF) can get good estimation performance under Gaussian noise. However, the actual driving environ",
+      "preview_tail": "ll attempt to apply the method to real vehicle tests and consider more dimensions of vehicle motion to obtain further improvements in estimation accuracy and real-time performance."
+    },
+    {
+      "id": "l0_stem_en:pes2o:55632697",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 15433,
+      "preview_head": "Rebuilding the Hubble Exposure Time Calculator\n\nAn Exposure Time Calculator (ETC) is an invaluable web tool for astronomers wishing to submit proposals to use the Hubble Space Telescope (HST). It provide a means of estimating how much telescope time will be needed to observe a specified source to the required accuracy.",
+      "preview_tail": "gineering, or management technique, is the management of the expectations of such customers, and resistance against such expectations driving software into an unmaintainable state."
+    },
+    {
+      "id": "l0_stem_en:pes2o:34065785",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 48762,
+      "preview_head": "Optimization Model of an Efficient Collaborative Power Dispatching System for Carbon Emissions Trading in China\n\nIn this paper, a collaborative power dispatching system (CPDS) was developed to maximize the profit of a regional biomass power system consisting of an independent power grid. A power generating, dispatching",
+      "preview_tail": "ass unit k at time t f k (P k,t )\n\nTable A1 .\nThe results of proposed dispatching optimization model.\n\nTable A1 .\nCont. : Biomass power units are all working at full capacity. Note"
+    },
+    {
+      "id": "l0_stem_en:fineweb:<urn:uuid:414f1128-9989-4545-b2c8-e56e4d0f5d83>",
+      "source": "l0_stem_en_fineweb_edu",
+      "license_raw": "odc-by",
+      "chars": 4355,
+      "preview_head": "Over the past four decades, integrated circuits have worked their way into our computers, televisions, phones, automobiles, appliances, and toys. They're in our air conditioners and airplanes, our cameras and copiers.\nNow imagine where else they could go if they weren't small and rigid.\nIf integrated electronics could ",
+      "preview_tail": "nology that can switch millions of times a second, rather than thousands of times a second. Faster transistors would allow a broader range of applications for flexible electronics."
+    },
+    {
+      "id": "l0_stem_en:fineweb:<urn:uuid:8887de09-7e69-4133-9802-216f35cbb8fa>",
+      "source": "l0_stem_en_fineweb_edu",
+      "license_raw": "odc-by",
+      "chars": 7902,
+      "preview_head": "Why Poverty Persists\n\"Changes in family structure - notably a doubling of the percent of families headed by a single woman - can account for a 3.7 percentage point increase in poverty rates, more than the entire rise in the poverty rate from 10.7 percent to 12.8 percent since 1980.\"\nOver the past 45 years, the United S",
+      "preview_tail": " responsiveness to macroeconomic indicators has changed over time.\n-- Linda GormanThe Digest is not copyrighted and may be reproduced freely with appropriate attribution of source."
+    },
+    {
+      "id": "l0_stem_en:fineweb:<urn:uuid:11ea31b2-f160-4af4-be8d-402dbcd40ded>",
+      "source": "l0_stem_en_fineweb_edu",
+      "license_raw": "odc-by",
+      "chars": 1264,
+      "preview_head": "In order to solve this question we first need to recall the definition of “moment” (torque):\nMoment = Force × Distance\nForce - the force vector (meaning the vertical component: F × sinα)\nDistance - the moment arm, which is the distance between the point where the force is applied and the axis of rotation (pivot).\nWe sh",
+      "preview_tail": "n opposite direction. However, in this case we were only interested in the absolute amount of force needed.\nTherefore, the correct answer is 1.\n1. Twice as strong\n2. Half as strong"
+    },
+    {
+      "id": "l0_stem_en:pes2o:59522539",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 34449,
+      "preview_head": "Research on dynamic load characteristics and active control strategy of electro-mechanical coupling powertrain of drum shearer cutting unit under impact load\n\nIn order to extend the service life of the long-chain gear transmission system of a drum shearer, an electro-mechanical coupling model of a drum shearer cutting ",
+      "preview_tail": "iation\n\nTable 4 .\nStatistic results of dynamic meshing force at the high-speed side under sudden decreasing load condition Minimum value Maximum value Mean value Standard deviation"
+    },
+    {
+      "id": "l0_stem_en:pes2o:218815167",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 18956,
+      "preview_head": "Model predictive control of a magnetic levitation system using two-level state feedback\n\nThe magnetic levitation system is a critical part to guarantee safe and reliable operations of a maglev train. In this paper, the control strategy is proposed for the magnetic levitation system based on the model predictive control",
+      "preview_tail": "surable using available high-resolution sensors. Consequently, the proposed control strategy provides a feasible computer-based control approach for the magnetic levitation system."
+    },
+    {
+      "id": "l0_stem_en:pes2o:55429543",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 15282,
+      "preview_head": "The method of adaptive selection of a wireless access network in a heterogeneous environment based on the theory of fuzzy sets\n\n: The method of choosing a wireless access network in a heterogeneous environment based on the theory of fuzzy sets has been improved. This method allows for a centralized, well-founded decisi",
+      "preview_tail": "tandard handover and video delay (c), jitter(d) for proposed handover\n\nTable 3 .\nCoefficient of parameter importance\n\nTable 4 .\nServices significance coefficient relative to others"
+    },
+    {
+      "id": "l0_stem_en:pes2o:54028359",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 15029,
+      "preview_head": "ARGO-YBJ : Highlights and Prospects\n\nThe ARGO-YBJ experiment has been in stable data taking for 5 years at the YangBaJing Cosmic Ray Laboratory (Tibet, P.R. China, 4300 m a.s.l., 606 g/cm). With a duty-cycle greater than 86% the detector collected about 5·10 events in a wide energy range, from few hundreds GeV up to th",
+      "preview_tail": " 2013, ICRC 2013, ID 586.DISCUSSION C. MUNOZ-TUNON: Could you extend a little on the details of the site for the new experiment in China ?\n\nTable 1 :\nLocation of the excess regions"
+    },
+    {
+      "id": "l0_stem_en:pes2o:202146537",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 27113,
+      "preview_head": "The clamped-free rod under inclined end forces and transitions between equilibrium configurations\n\nWe investigate the problem of the straight, inextensible and unshearable clamped-free elastic rod subjected to an inclined end force. Exact analytic solutions representing all equilibrium configurations of the deformed ro",
+      "preview_tail": " configuration representing the straight rod. 5. It is pointed out that transitions between equilibrium configurations under rigid loading may differ from those under dead loading."
+    },
+    {
+      "id": "l0_stem_en:pes2o:204229758",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 20847,
+      "preview_head": "On the Concept of Meaningfulness in Constrained Type-2 Fuzzy Sets\n\nConstrained type-2 fuzzy sets have been proposed as a tool to model type-2 fuzzy sets starting from a type-1 generator set with uncertainty. This constrained representation only defines as acceptable the embedded sets that have the same shape as the gen",
+      "preview_tail": "nted in this paper will make the CIT2 FSs more flexible and applicable in real case scenarios which require the use of multiple (but limited) shapes for the representation of data."
+    },
+    {
+      "id": "l0_stem_en:fineweb:<urn:uuid:1e595cea-9cb5-45d7-9139-8999425b40cb>",
+      "source": "l0_stem_en_fineweb_edu",
+      "license_raw": "odc-by",
+      "chars": 3832,
+      "preview_head": "[Haskell-cafe] specifying using type class\nryani.spam at gmail.com\nTue Jul 31 05:25:22 CEST 2012\nGenerally the way this is done in Haskell is that the interface to the type\nis specified in a typeclass (or, alternatively, in a module export list,\nfor concrete types), and the axioms are specified in a method to be tested",
+      "preview_tail": " clean.\n> Haskell-Cafe mailing list\n> Haskell-Cafe at haskell.org\n-------------- next part --------------\nAn HTML attachment was scrubbed...\nMore information about the Haskell-Cafe"
+    },
+    {
+      "id": "l0_stem_en:pes2o:240517560",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 42883,
+      "preview_head": "Vulnerability Management Models Using a Common Vulnerability Scoring System\n\nFeatured Application: The Vulnerability Management Center allows for the improvement of the quality and efﬁciency of operation for security operation centers. Abstract: Vulnerability prioritization is an essential element of the vulnerability ",
+      "preview_tail": "administration by bringing focus to genuine deficiencies present within the analyzed network infrastructure.\n\nAbbreviations\nThe following abbreviations are used in this manuscript:"
+    },
+    {
+      "id": "l0_stem_en:essential:-3996377520511632087",
+      "source": "l0_stem_en_essential_web",
+      "license_raw": "odc-by",
+      "chars": 45442,
+      "preview_head": "Super User\n\nSuper User\n\nPatrice Genevet, Daniel Wintz, Antonio Ambrosio, Alan She, Romain Blanchardand Federico Capasso\n\nNature Nanotechnology PUBLISHED ONLINE: 6 JULY 2015 | DOI: 10.1038/NNANO.2015.137\n\nWhen a charged particle travels faster than the phase speed of light in a medium, a photonic shock wave called Chere",
+      "preview_tail": " time to speak briefly about your unique SPM needs.\n\nThanks for visiting!\n\n \n\nJust before you go...\n\n \n\nWould you like to take a quick look at how you can improve your SPM results?"
+    },
+    {
+      "id": "l0_stem_en:pes2o:119275783",
+      "source": "l0_stem_en_pes2o",
+      "license_raw": "cc-by-4.0",
+      "chars": 52755,
+      "preview_head": "SU(5) grand unified theory with A4 modular symmetry\n\nWe present the first example of a grand unified theory (GUT) with a modular symmetry interpreted as a family symmetry. The theory is based on supersymmetric $SU(5)$ in 6d, where the two extra dimensions are compactified on a $T_2/\\mathbb{Z}_2$ orbifold. We have shown",
+      "preview_tail": "n be reabsorbed and we are left with only four physical phases ϕ 21 , ϕ 23 , ϕ 31 and ϕ 32 where the subscript refers to the entry in the mass matrix where we are adding the phase."
+    }
+  ]
+}
